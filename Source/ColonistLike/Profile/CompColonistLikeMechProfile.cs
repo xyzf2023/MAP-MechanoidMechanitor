@@ -103,8 +103,8 @@ namespace MAP_MechanoidMechanitor
                 pawn.story.HairColor = props.hairColor;
             }
 
-            // 读档早期只补 Tracker；合法的空成年背景也属于导入人格的一部分。
-            if (Scribe.mode != LoadSaveMode.Inactive || pawn.Dead || pawn.Destroyed
+            // 新建时健康 Tracker 尚未创建；读档早期只补 Tracker，导入人格的空成年背景也应保留。
+            if (Scribe.mode != LoadSaveMode.Inactive || pawn.health?.Dead == true || pawn.Destroyed
                 || MindMappingUtility.HasMappedPersonality(pawn))
             {
                 return;
