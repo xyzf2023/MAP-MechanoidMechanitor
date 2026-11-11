@@ -10,8 +10,8 @@ using Verse;
 namespace MAP_MechanoidMechanitor
 {
     /// <summary>
-    /// Full 模式下文化仪式参与资格与质量统计适配。
-    /// 统一原则：仅把原版 Humanlike 身份判断放宽为 “Humanlike 或 Full 模式正式机械族机械师”，
+    /// Full 模式下文化仪式参与资格与质量统计适配，另允许具备爵位资格的必需受爵者参加当前授勋。
+    /// 统一原则：仅放宽原版 Humanlike 身份判断，文化参与资格仍要求 Full，授勋目标独立判断，
     /// 之后交由原版控制流继续执行意识形态匹配、spectatorFilter、PawnCanFillRole、温度、精神状态、
     /// 倒地、受伤、Lord 占用、囚犯与其他全部原版条件；不删除拒绝字符串后直接返回可分配。
     /// </summary>
@@ -38,6 +38,15 @@ namespace MAP_MechanoidMechanitor
                     .CanServeAsIdeologyRoleOrRitualParticipant(pawn);
         }
 
+        /// <summary>观众身份检查额外识别当前授勋目标，其余原版参与限制仍由调用方执行。</summary>
+        public static bool IsHumanlikeOrSupportedRitualParticipant(
+            Pawn pawn,
+            RitualRoleAssignments? assignments)
+        {
+            return IsHumanlikeOrFullMechanitor(pawn)
+                || MechanoidMechanitorRoyaltyUtility.IsRequiredBestowingTarget(pawn, assignments);
+        }
+
         private static bool IsCallTo(CodeInstruction instruction, string methodName)
         {
             return (instruction.opcode == OpCodes.Call || instruction.opcode == OpCodes.Callvirt)
@@ -48,13 +57,17 @@ namespace MAP_MechanoidMechanitor
         /// <summary>
         /// 将方法中第一处 <c>pawn.RaceProps.Humanlike</c> 替换为
         /// <see cref="IsHumanlikeOrFullMechanitor"/>，保持其余原版指令与控制流不变。
+        /// 仅观众资格的两处调用传入分配上下文，以便同时识别当前授勋的必需受爵者。
         /// </summary>
         private static IEnumerable<CodeInstruction> RelaxFirstHumanlikeCheck(
-            IEnumerable<CodeInstruction> instructions)
+            IEnumerable<CodeInstruction> instructions,
+            OpCode? loadAssignments = null)
         {
             MethodInfo replacement = AccessTools.Method(
                 typeof(MechanoidMechanitorIdeologyRitualPatches),
-                nameof(IsHumanlikeOrFullMechanitor));
+                loadAssignments.HasValue
+                    ? nameof(IsHumanlikeOrSupportedRitualParticipant)
+                    : nameof(IsHumanlikeOrFullMechanitor));
 
             List<CodeInstruction> code = new List<CodeInstruction>(instructions);
             bool replaced = false;
@@ -65,11 +78,17 @@ namespace MAP_MechanoidMechanitor
                     && IsCallTo(code[i], "get_RaceProps")
                     && IsCallTo(code[i + 1], "get_Humanlike"))
                 {
-                    yield return new CodeInstruction(OpCodes.Call, replacement)
+                    CodeInstruction call = new CodeInstruction(OpCodes.Call, replacement);
+                    CodeInstruction first = loadAssignments.HasValue
+                        ? new CodeInstruction(loadAssignments.Value)
+                        : call;
+                    first.labels = code[i].labels;
+                    first.blocks = code[i].blocks;
+                    yield return first;
+                    if (loadAssignments.HasValue)
                     {
-                        labels = code[i].labels,
-                        blocks = code[i].blocks
-                    };
+                        yield return call;
+                    }
                     i++;
                     replaced = true;
                     continue;
@@ -97,7 +116,8 @@ namespace MAP_MechanoidMechanitor
             public static IEnumerable<CodeInstruction> Transpiler(
                 IEnumerable<CodeInstruction> instructions)
             {
-                return RelaxFirstHumanlikeCheck(instructions);
+                // 实例方法的第零参数为当前分配对象。
+                return RelaxFirstHumanlikeCheck(instructions, OpCodes.Ldarg_0);
             }
         }
 
@@ -131,7 +151,8 @@ namespace MAP_MechanoidMechanitor
             public static IEnumerable<CodeInstruction> Transpiler(
                 IEnumerable<CodeInstruction> instructions)
             {
-                return RelaxFirstHumanlikeCheck(instructions);
+                // 静态重载的第四个参数为当前分配对象。
+                return RelaxFirstHumanlikeCheck(instructions, OpCodes.Ldarg_3);
             }
         }
 

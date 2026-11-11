@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using RimWorld;
 using Verse;
+using Verse.AI.Group;
 
 namespace MAP_MechanoidMechanitor
 {
@@ -27,6 +28,41 @@ namespace MAP_MechanoidMechanitor
         public static bool IsColonistOrSupportedMechanicalRoyal(Pawn pawn)
         {
             return pawn.IsColonist || IsRoyaltyEligibleMechanitor(pawn);
+        }
+
+        /// <summary>
+        /// 只读识别当前授勋任务的必需受爵者，爵位资格不依赖文化适配档位。
+        /// 必须同时匹配必需名单中的授勋人及其实际任务，避免放宽其他无文化仪式。
+        /// </summary>
+        public static bool IsRequiredBestowingTarget(
+            Pawn? pawn,
+            RitualRoleAssignments? assignments)
+        {
+            if (!IsRoyaltyEligibleMechanitor(pawn)
+                || assignments == null
+                || assignments.Ritual != null
+                || !assignments.Required(pawn!))
+            {
+                return false;
+            }
+
+            List<Pawn>? requiredPawns = assignments.ExtraRequiredPawnsForReading;
+            if (requiredPawns == null)
+            {
+                return false;
+            }
+
+            foreach (Pawn requiredPawn in requiredPawns)
+            {
+                if (requiredPawn?.GetLord()?.LordJob is LordJob_BestowingCeremony ceremony
+                    && ReferenceEquals(ceremony.bestower, requiredPawn)
+                    && ReferenceEquals(ceremony.target, pawn))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         public static bool CanMeetRoyalApparelRequirements(Pawn? pawn)
