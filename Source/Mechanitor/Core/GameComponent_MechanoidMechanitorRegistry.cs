@@ -884,6 +884,8 @@ namespace MAP_MechanoidMechanitor
             if (removed || removedFromIndex)
             {
                 GameComponent_MechanoidMechanitorFeatureManager.NotifyMechanitorRosterChanged();
+                // 注销或初始化回滚后撤销派生接收器，由其自身安全清理，保留真实启灵神经。
+                MechanoidMechanitorPsycastUtility.SyncPsychicReceiver(pawn);
             }
         }
 

@@ -50,4 +50,14 @@ namespace MAP_MechanoidMechanitor
                 __instance.pawn);
         }
     }
+
+    [HarmonyPatch(typeof(Hediff_Psylink), nameof(Hediff_Psylink.PostRemoved))]
+    public static class Patch_Hediff_Psylink_PostRemoved_MechanoidMechanitor
+    {
+        [HarmonyPostfix]
+        public static void Postfix(Hediff_Psylink __instance)
+        {
+            MechanoidMechanitorPsycastUtility.SyncPsychicReceiver(__instance.pawn);
+        }
+    }
 }

@@ -443,6 +443,8 @@ namespace MAP_MechanoidMechanitor
                         MechanoidMechanitorRoleUtility.EnsureTimetableState(pawn);
                         // 非宿主先天机械师也要迁移新增工作；在安全阶段一次执行，保留玩家设置。
                         MechWorkSettingsUtility.SynchronizeGeneralWorkSettings(pawn);
+                        // 身份来源恢复后补齐授勋等途径启灵的旧档，重复恢复时保持幂等。
+                        MechanoidMechanitorPsycastUtility.EnsurePsycastInfrastructure(pawn);
                         PendingDynamicConsciousnessRefresh.Add(pawn);
                     }
                 }

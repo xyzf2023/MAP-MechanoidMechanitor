@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
+using MAP_MechanoidMechanitor.Compatibility.ThirdParty.VanillaPsycastsExpanded;
 using MAP_MechanoidMechanitor.Scenarios;
 using RimWorld;
 using UnityEngine;
@@ -595,12 +596,17 @@ namespace MAP_MechanoidMechanitor
                     amplifier.Destroy();
                 }
 
-                for (int level = target.GetPsylinkLevel();
-                    level < target.GetMaxPsylinkLevelByTitle();
-                    level++)
+                // 原方法被重放跳过时，显式复用上游授勋结算；未接管才沿用原版补足逻辑。
+                if (!VanillaPsycastsExpandedBestowingRuntime.TryApplyTitlePsylink(
+                        target, currentTitle, titleAwardedWhenUpdating))
                 {
-                    target.ChangePsylinkLevel(1, sendLetter: false);
-                    Find.History.Notify_PsylinkAvailable();
+                    for (int level = target.GetPsylinkLevel();
+                        level < target.GetMaxPsylinkLevelByTitle();
+                        level++)
+                    {
+                        target.ChangePsylinkLevel(1, sendLetter: false);
+                        Find.History.Notify_PsylinkAvailable();
+                    }
                 }
 
                 foreach (KeyValuePair<Pawn, int> item in totalPresence)

@@ -35,6 +35,8 @@ namespace MAP_MechanoidMechanitor
             if (pawn.royalty == null
                 && MechanoidMechanitorCapabilityUtility.HasCapability(pawn, MechanoidMechanitorCapability.Royalty))
                 MechanoidMechanitorRoyaltyUtility.EnsureRoyaltyInfrastructure(pawn);
+            // 复用生成及离图复活后的安全恢复入口，按现存启灵神经补齐派生接收器。
+            MechanoidMechanitorPsycastUtility.EnsurePsycastInfrastructure(pawn);
         }
     }
 }

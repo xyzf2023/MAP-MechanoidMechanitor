@@ -7,7 +7,50 @@ namespace MAP_MechanoidMechanitor
 {
     public class Hediff_MechanoidMechanitorPsychicReceiver : Hediff
     {
+        private bool pendingRecheck;
+
         public override bool Visible => false;
+
+        public override bool ShouldRemove
+        {
+            get
+            {
+                if (base.ShouldRemove)
+                {
+                    return true;
+                }
+
+                if (!pendingRecheck
+                    || !MechanoidMechanitorPsycastUtility.CanEvaluatePsychicReceiver(pawn))
+                {
+                    return false;
+                }
+
+                // 只由原版清理当前状态，避免在其他健康状态的移除回调中嵌套改动列表。
+                if (!MechanoidMechanitorPsycastUtility.ShouldHavePsychicReceiver(pawn))
+                {
+                    return true;
+                }
+
+                pendingRecheck = false;
+                return false;
+            }
+        }
+
+        internal void SetPendingRecheck(bool value)
+        {
+            pendingRecheck = value;
+        }
+
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            {
+                // 仅标记运行态复查；等身份恢复后再裁决，也覆盖旧档中已经除籍的残留状态。
+                pendingRecheck = true;
+            }
+        }
     }
 
     public static class MechanoidMechanitorPsycastUtility
@@ -66,7 +109,7 @@ namespace MAP_MechanoidMechanitor
 
         public static void SyncPsychicReceiver(Pawn? pawn)
         {
-            if (pawn?.health?.hediffSet == null || pawn.Destroyed)
+            if (!CanEvaluatePsychicReceiver(pawn))
             {
                 return;
             }
@@ -77,30 +120,51 @@ namespace MAP_MechanoidMechanitor
                 return;
             }
 
-            bool shouldHave = ModsConfig.RoyaltyActive
-                && !pawn.Dead
-                && pawn.RaceProps.IsMechanoid
-                && HasPsycastingCapability(pawn)
-                && PsychicCoreUtility.HasPsychicCore(pawn)
-                && pawn.def.GetStatValueAbstract(StatDefOf.PsychicSensitivity)
-                    <= float.Epsilon;
+            bool shouldHave = ShouldHavePsychicReceiver(pawn);
 
-            Hediff? existing = pawn.health.hediffSet.GetFirstHediffOfDef(receiverDef);
-            if (shouldHave)
+            bool hasReceiver = false;
+            var hediffs = pawn!.health.hediffSet.hediffs;
+            for (int i = 0; i < hediffs.Count; i++)
             {
-                if (existing == null)
+                Hediff existing = hediffs[i];
+                if (existing.def != receiverDef)
                 {
-                    pawn.health.AddHediff(receiverDef);
+                    continue;
                 }
 
-                return;
+                hasReceiver = true;
+                if (existing is Hediff_MechanoidMechanitorPsychicReceiver receiver)
+                {
+                    // 失效时标记全部实例，恢复资格时取消清理；同步本身不删除健康状态。
+                    receiver.SetPendingRecheck(!shouldHave);
+                }
             }
 
-            while (existing != null)
+            if (shouldHave && !hasReceiver)
             {
-                pawn.health.RemoveHediff(existing);
-                existing = pawn.health.hediffSet.GetFirstHediffOfDef(receiverDef);
+                pawn.health.AddHediff(receiverDef);
             }
+        }
+
+        internal static bool CanEvaluatePsychicReceiver(Pawn? pawn)
+        {
+            return pawn?.health?.hediffSet != null
+                && !pawn.Destroyed
+                && !pawn.Discarded
+                && !pawn.health.isBeingKilled
+                && Scribe.mode == LoadSaveMode.Inactive
+                && !MechanoidMechanitorPostLoadSafetyCoordinator.ShouldDeferPositiveRestore;
+        }
+
+        internal static bool ShouldHavePsychicReceiver(Pawn? pawn)
+        {
+            return pawn != null
+                && !pawn.Discarded
+                && CanMaintainPsycastInfrastructure(pawn)
+                // 直接查询健康列表，不依赖灵能追踪器的初始化顺序或当刻缓存。
+                && pawn.GetMainPsylinkSource() != null
+                && pawn.def.GetStatValueAbstract(StatDefOf.PsychicSensitivity)
+                    <= float.Epsilon;
         }
 
         public static bool IsPsytrainer(Thing? item)
