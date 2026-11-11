@@ -69,17 +69,16 @@ namespace MAP_MechanoidMechanitor
                 return null;
             }
 
-            if (!MechanoidMechanitorRechargeUtility.TryGetRechargeThresholds(
-                    pawn,
-                    out FloatRange thresholds))
+            if (!MechanoidMechanitorScheduledRechargeUtility.TryEvaluate(pawn, out bool shouldRecharge))
             {
                 return null;
             }
 
-            // Sleep 补电：开始判定为 energy 低于个人 max（向个人上限补齐），而非低于 min。
+            // 本段达标后只按下限重新出发；已经开始的作息充电仍需持续到上限。
             Need_MechEnergy energyNeed = pawn.needs.energy!;
-            float maxEnergy = pawn.RaceProps.maxMechEnergy * thresholds.max;
-            if (energyNeed.CurLevel >= maxEnergy)
+            bool continuing = MechanoidMechanitorTimetableUtility.IsExecutingManagedScheduledRecharge(pawn)
+                && energyNeed.CurLevel < MechanoidMechanitorRechargeUtility.GetStopRechargeEnergy(pawn);
+            if (!shouldRecharge && !continuing)
             {
                 return null;
             }

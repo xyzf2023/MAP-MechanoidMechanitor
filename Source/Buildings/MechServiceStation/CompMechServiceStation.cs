@@ -138,10 +138,12 @@ namespace MAP_MechanoidMechanitor
                 || !HasStationJob(p) || !p.CurJob.playerForced);
         }
 
-        public bool CanRequest(Pawn pawn, bool forced)
+        public bool CanRequest(Pawn pawn, bool forced) => CanRequest(pawn, forced, null);
+
+        internal bool CanRequest(Pawn pawn, bool forced, bool? automaticChargeNeed)
         {
             if (transferring || !Powered || !MechServicePolicyUtility.IsAllowed(this, pawn)
-                || !MechServicePolicyUtility.HasEntryNeed(this, pawn, forced)) return false;
+                || !MechServicePolicyUtility.HasEntryNeed(this, pawn, forced, automaticChargeNeed)) return false;
             if (!forced && manualQueue.Count > 0) return false;
             if (owner != null && owner != pawn
                 && MechServicePolicyUtility.Priority(this, pawn, forced)

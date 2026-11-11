@@ -63,13 +63,16 @@ namespace MAP_MechanoidMechanitor
 
         public CompMechServiceStation? FindStation(Pawn pawn)
         {
+            if (stations.Count == 0) return null;
             if (retryAfter.TryGetValue(pawn, out int tick) && Find.TickManager.TicksGame < tick) return null;
+            // 每轮选站只评估一次个人补电需求，各台共用，避免重复读取作息表。
+            bool automaticChargeNeed = MechServiceNeedUtility.NeedsAutomaticCharge(pawn);
             CompMechServiceStation? best = null;
             int bestOccupied = int.MaxValue;
             int bestDistance = int.MaxValue;
             foreach (CompMechServiceStation station in stations)
             {
-                if (!station.CanRequest(pawn, false)) continue;
+                if (!station.CanRequest(pawn, false, automaticChargeNeed)) continue;
                 int occupied = station.IsOccupied ? 1 : 0;
                 int distance = pawn.Position.DistanceToSquared(station.ServiceCell);
                 if (occupied < bestOccupied || occupied == bestOccupied && distance < bestDistance)

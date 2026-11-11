@@ -14,6 +14,7 @@ namespace MAP_MechanoidMechanitor
         private int waitTicks;
         private bool servicing;
         private bool undraftingForService;
+        private long nextRestObservationTicksAbs = -1;
         public override bool PlayerInterruptable => !undraftingForService && base.PlayerInterruptable;
         public CompMechServiceStation? Station => job.targetA.Thing?.TryGetComp<CompMechServiceStation>();
         public bool IsServicing => servicing && Station is CompMechServiceStation station
@@ -49,6 +50,7 @@ namespace MAP_MechanoidMechanitor
                     && pawn.Position != Station.ServiceCell));
             AddFinishAction(condition =>
             {
+                MechanoidMechanitorScheduledRechargeUtility.NotifyReachedUpperLimit(pawn);
                 servicing = false;
                 Station?.Release(pawn, job, token);
                 if (condition != JobCondition.Succeeded && pawn.Map != null)
@@ -91,6 +93,7 @@ namespace MAP_MechanoidMechanitor
                     finally { undraftingForService = false; }
                 }
                 servicing = true;
+                ObserveRestRecharge();
                 pawn.jobs.posture = pawn.Downed ? PawnPosture.LayingOnGroundNormal : PawnPosture.Standing;
                 job.overrideFacing = Rot4.South;
                 pawn.Rotation = Rot4.South;
@@ -134,6 +137,7 @@ namespace MAP_MechanoidMechanitor
         {
             CompMechServiceStation? station = Station;
             if (station == null || !IsServicing) return;
+            ObserveRestRecharge();
             pawn.Rotation = Rot4.South;
             if (station.Complete(pawn) && (!station.StandbyAfterService || station.Powered))
             {
@@ -150,7 +154,9 @@ namespace MAP_MechanoidMechanitor
             if (charging)
             {
                 Need_MechEnergy energy = pawn.needs.energy;
+                float previousEnergy = energy.CurLevel;
                 energy.CurLevel = Mathf.Min(energy.MaxLevel, energy.CurLevel + station.Props.energyPerTick);
+                MechanoidMechanitorScheduledRechargeUtility.NotifyEnergyGained(pawn, previousEnergy);
             }
             if (repairing && --repairTicks <= 0)
             {
@@ -160,6 +166,17 @@ namespace MAP_MechanoidMechanitor
             }
             station.Visuals.Tick(pawn, station.NeedsCharge(pawn), station.NeedsRepair(pawn));
             if (station.Complete(pawn)) CompleteService(station);
+        }
+
+        private void ObserveRestRecharge()
+        {
+            long now = GenTicks.TicksAbs;
+            if (now < nextRestObservationTicksAbs) return;
+            // 每 Tick 只比较整数；服务跨入新休息段时，在本地整点观察一次已达标状态。
+            // 此运行时边界不存档，读档后首个服务 Tick 自然重新观察。
+            nextRestObservationTicksAbs = now + GenDate.TicksPerHour
+                - GenLocalDate.DayTick(pawn) % GenDate.TicksPerHour;
+            MechanoidMechanitorScheduledRechargeUtility.NotifyReachedUpperLimit(pawn);
         }
 
         private void CompleteService(CompMechServiceStation station)
