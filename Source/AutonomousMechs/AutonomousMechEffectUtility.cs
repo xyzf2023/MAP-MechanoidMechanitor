@@ -30,7 +30,11 @@ namespace MAP_MechanoidMechanitor
             if (Scribe.mode != LoadSaveMode.Inactive
                 || MechanoidMechanitorPostLoadSafetyCoordinator.ShouldDeferPositiveRestore)
                 return false;
-            if (pawn.Discarded || pawn.Destroyed || pawn.Dead)
+            if (pawn.Discarded || pawn.Destroyed)
+                return true;
+            if (pawn.health == null)
+                return false;
+            if (pawn.health.Dead)
                 return true;
 
             RefreshWorkModeEffects(pawn);

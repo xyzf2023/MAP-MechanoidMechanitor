@@ -418,14 +418,10 @@ namespace MAP_MechanoidMechanitor
         /// </returns>
         internal static bool RemoveFailedGeneratedMechanitor(Pawn? pawn)
         {
+            bool rollbackAllowed = false;
+            bool succeeded = false;
             try
             {
-                GameComponent_MechanoidMechanitorRegistry? registry = CurrentRegistry;
-                if (registry == null)
-                {
-                    return false;
-                }
-
                 if (pawn == null)
                 {
                     return true;
@@ -439,27 +435,81 @@ namespace MAP_MechanoidMechanitor
                     return false;
                 }
 
-                registry.RemoveRecordForPawnInternal(pawn);
+                // 只有显式生成失败且宿主保护通过，才允许移除其他系统的派生记录。
+                rollbackAllowed = true;
+                GameComponent_MechanoidMechanitorRegistry? registry = CurrentRegistry;
+                if (registry == null)
+                {
+                    return false;
+                }
+
+                // 缓存失效和派生同步也可能抛错，先移除初始化事件，避免留下永久重试。
                 registry.pendingMechanitorInitializations.Remove(pawn);
+                registry.RemoveRecordForPawnInternal(pawn);
 
                 if (HasRecordForPawnIncludingDestroyed(pawn))
                 {
                     Log.Error(
                         "[MAP-机械族机械师] 失败生成 Pawn 注册表清理验证失败：记录仍存在，" +
-                        $"pawn={pawn.LabelShort}（{pawn.ThingID}），" +
+                        $"pawn={pawn.ThingID}，" +
                         $"pawnDestroyed={pawn.Destroyed}。");
-                    return false;
                 }
-
-                return true;
+                else
+                {
+                    succeeded = true;
+                }
             }
             catch (Exception ex)
             {
                 Log.Error(
                     "[MAP-机械族机械师] 失败生成 Pawn 注册表清理异常：" +
-                    $"pawn={pawn?.LabelShort ?? "null"}（{pawn?.ThingID ?? "null"}）：{ex}");
-                return false;
+                    $"pawn={pawn?.ThingID ?? "null"}：{ex}");
             }
+            finally
+            {
+                if (rollbackAllowed && pawn != null)
+                {
+                    // 身份删除会同步派生来源，最后再清理，防止重新创建授权与刷新事件。
+                    // 各套派生状态分别兜底，任一清理异常都不能覆盖原始生成异常。
+                    try
+                    {
+                        if (!MechanoidMechanitorWorkAuthorizationUtility
+                                .RemoveFailedGeneratedAuthorizations(pawn))
+                            succeeded = false;
+                    }
+                    catch (Exception ex)
+                    {
+                        succeeded = false;
+                        Log.Error("[MAP-机械族机械师] 失败生成 Pawn 工作授权清理异常："
+                            + $"pawn={pawn.ThingID}：{ex}");
+                    }
+
+                    try
+                    {
+                        GameComponent_AutonomousMechRegistry.RemoveFailedGeneratedPawn(pawn);
+                    }
+                    catch (Exception ex)
+                    {
+                        succeeded = false;
+                        Log.Error("[MAP-机械族机械师] 失败生成 Pawn 自律状态清理异常："
+                            + $"pawn={pawn.ThingID}：{ex}");
+                    }
+
+                    try
+                    {
+                        GameComponent_MechanoidMechanitorScheduledRecharge.Current
+                            ?.RemoveFailedGeneratedPawn(pawn);
+                    }
+                    catch (Exception ex)
+                    {
+                        succeeded = false;
+                        Log.Error("[MAP-机械族机械师] 失败生成 Pawn 补电记录清理异常："
+                            + $"pawn={pawn.ThingID}：{ex}");
+                    }
+                }
+            }
+
+            return succeeded;
         }
 
         /// <summary>
@@ -869,9 +919,9 @@ namespace MAP_MechanoidMechanitor
             initializationRetryTicks.Remove(pawn);
             initializationFailureCounts.Remove(pawn);
             bool removed = false;
-            for (int i = mechanitorRecords.Count - 1; i >= 0; i--)
+            for (int i = (mechanitorRecords?.Count ?? 0) - 1; i >= 0; i--)
             {
-                MechanoidMechanitorRecord? record = mechanitorRecords[i];
+                MechanoidMechanitorRecord? record = mechanitorRecords![i];
                 if (record != null && ReferenceEquals(record.Pawn, pawn))
                 {
                     mechanitorRecords.RemoveAt(i);

@@ -80,6 +80,15 @@ namespace MAP_MechanoidMechanitor
             }
         }
 
+        /// <summary>只供失败生成回滚：按引用删除全部动态记录，不读取健康状态或修复基础设施。</summary>
+        internal static void RemoveFailedGeneratedPawn(Pawn pawn)
+        {
+            GameComponent_WardenWorkRegistry? registry = CurrentRegistry;
+            if (registry == null) return;
+            registry.recordByPawn.Remove(pawn);
+            registry.authorizationRecords?.RemoveAll(record => ReferenceEquals(record?.Pawn, pawn));
+        }
+
         public static bool IsAuthorized(Pawn? pawn)
         {
             GameComponent_WardenWorkRegistry? registry = CurrentRegistry;

@@ -61,6 +61,13 @@ namespace MAP_MechanoidMechanitor
             records.Remove(record);
         }
 
+        /// <summary>生成失败回滚时移除该对象的补电记录，不影响正常死亡或离图记录。</summary>
+        internal void RemoveFailedGeneratedPawn(Pawn pawn)
+        {
+            byPawn.Remove(pawn);
+            records?.RemoveAll(record => ReferenceEquals(record?.Pawn, pawn));
+        }
+
         public override void ExposeData()
         {
             if (Scribe.mode == LoadSaveMode.Saving) RemoveDiscardedRecords();

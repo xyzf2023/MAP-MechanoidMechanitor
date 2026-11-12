@@ -45,6 +45,46 @@ namespace MAP_MechanoidMechanitor
             }
         }
 
+        /// <summary>生成失败时仅清理三类持久授权；半初始化和已丢弃对象也能安全回滚。</summary>
+        internal static bool RemoveFailedGeneratedAuthorizations(Pawn pawn)
+        {
+            bool succeeded = true;
+            try
+            {
+                GameComponent_WardenWorkRegistry.RemoveFailedGeneratedPawn(pawn);
+            }
+            catch (Exception ex)
+            {
+                succeeded = false;
+                Log.Error("[MAP-机械族机械师] 失败生成 Pawn 监管工作授权清理异常："
+                    + $"pawn={pawn.ThingID}：{ex}");
+            }
+
+            try
+            {
+                GameComponent_AnimalHandlingWorkRegistry.RemoveFailedGeneratedPawn(pawn);
+            }
+            catch (Exception ex)
+            {
+                succeeded = false;
+                Log.Error("[MAP-机械族机械师] 失败生成 Pawn 驯兽工作授权清理异常："
+                    + $"pawn={pawn.ThingID}：{ex}");
+            }
+
+            try
+            {
+                GameComponent_MechanicalChildcareRegistry.RemoveFailedGeneratedPawn(pawn);
+            }
+            catch (Exception ex)
+            {
+                succeeded = false;
+                Log.Error("[MAP-机械族机械师] 失败生成 Pawn 保育工作授权清理异常："
+                    + $"pawn={pawn.ThingID}：{ex}");
+            }
+
+            return succeeded;
+        }
+
         /// <summary>
         /// 统一撤销由机械族机械师身份授予的动态工作授权。
         /// 允许死亡或尸体中的 Pawn 清理持久记录；仅空引用与 Discarded 直接结束。

@@ -52,7 +52,9 @@ namespace MAP_MechanoidMechanitor
         /// <summary>在实际结束充电或整备台越过上限时记录，避免下次思考前掉电而漏记。</summary>
         internal static void NotifyReachedUpperLimit(Pawn? pawn)
         {
-            if (Scribe.mode != LoadSaveMode.Inactive || pawn == null || pawn.Dead || pawn.Destroyed || pawn.Discarded
+            // 创建机体时已经可以补齐作息，但原版尚未创建健康追踪器。
+            if (Scribe.mode != LoadSaveMode.Inactive || pawn == null || pawn.Destroyed || pawn.Discarded
+                || pawn.health == null || pawn.health.Dead
                 || pawn.needs?.energy is not Need_MechEnergy energy
                 || !MechanoidMechanitorCapabilityUtility.HasCapability(
                     pawn, MechanoidMechanitorCapability.ManagedSchedule)) return;
@@ -135,7 +137,7 @@ namespace MAP_MechanoidMechanitor
             if (Scribe.mode != LoadSaveMode.Inactive
                 || (__instance.GetAssignment(__0) == TimeAssignmentDefOf.Sleep) == __state) return;
             Pawn? pawn = MechanoidMechanitorTimetablePatches.PawnFieldRef(__instance);
-            if (pawn != null)
+            if (pawn?.health != null)
             {
                 GameComponent_MechanoidMechanitorScheduledRecharge.Current?.NotifyAssignmentChanged(pawn);
                 MechanoidMechanitorScheduledRechargeUtility.NotifyReachedUpperLimit(pawn);

@@ -13,6 +13,9 @@ namespace MAP_MechanoidMechanitor
         private readonly Dictionary<Pawn, AutonomousMechAuthorizationRecord> byPawn =
             new Dictionary<Pawn, AutonomousMechAuthorizationRecord>();
         private readonly Dictionary<Pawn, bool> pendingRefresh = new Dictionary<Pawn, bool>();
+        private readonly Dictionary<Pawn, int> refreshRetryTicks = new Dictionary<Pawn, int>();
+        private readonly Dictionary<Pawn, int> refreshFailureCounts = new Dictionary<Pawn, int>();
+        private readonly HashSet<Pawn> cancelledRefreshes = new HashSet<Pawn>();
         private readonly Dictionary<Pawn, HashSet<Pawn>> pendingOverseerEffectRefresh =
             new Dictionary<Pawn, HashSet<Pawn>>();
         // 旧档中节点 Comp 可能先于身份注册表恢复；仅对本次新建记录延后导入旧阈值。
@@ -268,14 +271,38 @@ namespace MAP_MechanoidMechanitor
 
         private void QueueRefresh(Pawn pawn, bool reevaluateJobs)
         {
+            if (refreshing && cancelledRefreshes.Contains(pawn)) return;
             pendingRefresh.TryGetValue(pawn, out bool previous);
             pendingRefresh[pawn] = previous || reevaluateJobs;
+        }
+
+        /// <summary>仅供新机体生成失败回滚使用；正常死亡、尸体和离图不得调用。</summary>
+        internal static void RemoveFailedGeneratedPawn(Pawn? pawn)
+        {
+            GameComponent_AutonomousMechRegistry? registry = CurrentRegistry;
+            if (pawn == null || registry == null) return;
+            for (int i = (registry.records?.Count ?? 0) - 1; i >= 0; i--)
+            {
+                AutonomousMechAuthorizationRecord record = registry.records![i];
+                if (record != null && ReferenceEquals(record.Pawn, pawn))
+                    registry.Remove(record);
+            }
+            registry.byPawn.Remove(pawn);
+            registry.pendingLegacyRechargeImport.RemoveWhere(record => ReferenceEquals(record.Pawn, pawn));
+            registry.pendingRefresh.Remove(pawn);
+            registry.pendingOverseerEffectRefresh.Remove(pawn);
+            registry.refreshRetryTicks.Remove(pawn);
+            registry.refreshFailureCounts.Remove(pawn);
+            if (registry.refreshing) registry.cancelledRefreshes.Add(pawn);
+            foreach (HashSet<Pawn> providers in registry.pendingOverseerEffectRefresh.Values)
+                providers.Remove(pawn);
+            MAPMechanitorNodeUtility.InvalidateVanillaControlNodeProfileCache();
         }
 
         internal static void QueueOverseerEffectRefresh(Pawn pawn, IEnumerable<Pawn> formerOverseers)
         {
             GameComponent_AutonomousMechRegistry? registry = CurrentRegistry;
-            if (registry == null) return;
+            if (registry == null || (registry.refreshing && registry.cancelledRefreshes.Contains(pawn))) return;
             if (!registry.pendingOverseerEffectRefresh.TryGetValue(pawn, out HashSet<Pawn>? providers))
             {
                 providers = new HashSet<Pawn>();
@@ -291,12 +318,20 @@ namespace MAP_MechanoidMechanitor
             if (registry == null
                 || !registry.pendingOverseerEffectRefresh.TryGetValue(pawn, out HashSet<Pawn>? formerOverseers))
                 return true;
-            // 成功后再移除：关系已解除后发生异常，重试仍能找到旧增益提供者。
-            if (AutonomousMechEffectUtility.RefreshAfterOverseerChange(pawn, formerOverseers))
+            // 先摘出本批，回调中新排入的提供者由新集合保存，不能随本批成功而丢失。
+            registry.pendingOverseerEffectRefresh.Remove(pawn);
+            try
             {
-                registry.pendingOverseerEffectRefresh.Remove(pawn);
-                return true;
+                if (AutonomousMechEffectUtility.RefreshAfterOverseerChange(pawn, formerOverseers))
+                    return true;
             }
+            catch
+            {
+                QueueOverseerEffectRefresh(pawn, formerOverseers);
+                registry.QueueRefresh(pawn, reevaluateJobs);
+                throw;
+            }
+            QueueOverseerEffectRefresh(pawn, formerOverseers);
             registry.QueueRefresh(pawn, reevaluateJobs);
             return false;
         }
@@ -318,30 +353,76 @@ namespace MAP_MechanoidMechanitor
             refreshing = true;
             try
             {
-                var pending = new List<KeyValuePair<Pawn, bool>>(pendingRefresh);
-                foreach (var entry in pending)
+                int currentTick = Find.TickManager?.TicksGame ?? 0;
+                List<Exception>? failures = null;
+                var pending = new List<Pawn>(pendingRefresh.Keys);
+                foreach (Pawn pawn in pending)
                 {
-                    pendingRefresh.Remove(entry.Key);
+                    // 前一项的刷新可能合并工作重评请求，或回滚并删除后一项；以当前队列为准。
+                    if (!pendingRefresh.TryGetValue(pawn, out bool reevaluateJobs)) continue;
+                    bool terminal = pawn.Destroyed || pawn.Discarded || pawn.health?.Dead == true;
+                    // 已确定死亡或销毁的目标不等待退避期，只清退运行事件，保留持久授权记录。
+                    if (!terminal && !allowLoadCoordinator && refreshRetryTicks.TryGetValue(pawn, out int retryTick)
+                        && currentTick < retryTick) continue;
+                    if (!terminal && (pawn.health == null || pawn.needs == null
+                        || pawn.mindState == null || pawn.jobs == null || pawn.kindDef == null))
+                    {
+                        // 生成或恢复尚未完成：保留事件，不能作为死亡目标清退监管效果。
+                        continue;
+                    }
+                    pendingRefresh.Remove(pawn);
                     try
                     {
-                        AutonomousMechUtility.RefreshRuntime(entry.Key, entry.Value && !allowLoadCoordinator);
+                        AutonomousMechUtility.RefreshRuntime(pawn, reevaluateJobs && !allowLoadCoordinator);
                         // 不再具备运行条件的个体可能提前返回；清退死亡/销毁目标的待处理事件。
-                        if (!CanRefreshLivingPawn(entry.Key))
-                            RefreshPendingOverseerEffects(entry.Key, entry.Value && !allowLoadCoordinator);
+                        if (!CanRefreshLivingPawn(pawn))
+                            RefreshPendingOverseerEffects(pawn, reevaluateJobs && !allowLoadCoordinator);
+                        refreshRetryTicks.Remove(pawn);
+                        refreshFailureCounts.Remove(pawn);
                     }
-                    catch
+                    catch (Exception ex)
                     {
-                        // 交给读档协调器或游戏的异常处理；失败项目不能被静默丢弃。
-                        QueueRefresh(entry.Key, entry.Value);
-                        throw;
+                        // 刷新副作用中已经明确回滚的失败对象，不得在异常分支重新入队。
+                        if (cancelledRefreshes.Contains(pawn))
+                        {
+                            if (allowLoadCoordinator)
+                                (failures ??= new List<Exception>()).Add(ex);
+                            else
+                                Log.Error("[MAP-机械族机械师] 自律机械体刷新中止，生成失败对象已回滚："
+                                    + $"pawn={pawn.ThingID}：{ex}");
+                            continue;
+                        }
+                        // 沿用机械师初始化队列的退避节奏；单个故障不能每帧报错或阻塞其余对象。
+                        QueueRefresh(pawn, reevaluateJobs);
+                        int count = refreshFailureCounts.TryGetValue(pawn, out int previous)
+                            ? Math.Min(previous + 1, 7) : 1;
+                        refreshFailureCounts[pawn] = count;
+                        int delay = count <= 3 ? 60 : count <= 6 ? 600 : 60000;
+                        refreshRetryTicks[pawn] = currentTick + delay;
+                        if (allowLoadCoordinator)
+                        {
+                            (failures ??= new List<Exception>()).Add(ex);
+                        }
+                        else
+                        {
+                            Log.Error("[MAP-机械族机械师] 自律机械体运行刷新失败，已延迟重试："
+                                + $"pawn={pawn.ThingID}，retryTicks={delay}：{ex}");
+                        }
                     }
                 }
+                // 读档恢复必须向协调器报告失败，保留其重试及安全释放机制。
+                if (failures != null)
+                    throw new AggregateException("自律机械体读档运行刷新失败。", failures);
             }
-            finally { refreshing = false; }
+            finally
+            {
+                refreshing = false;
+                cancelledRefreshes.Clear();
+            }
         }
 
         private static bool CanRefreshLivingPawn(Pawn pawn) =>
-            !pawn.Dead && !pawn.Destroyed && !pawn.Discarded;
+            !pawn.Destroyed && !pawn.Discarded && pawn.health != null && !pawn.health.Dead;
 
         public override void GameComponentUpdate()
         {
