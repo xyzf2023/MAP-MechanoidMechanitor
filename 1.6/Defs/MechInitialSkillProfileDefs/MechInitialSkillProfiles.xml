@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <!-- 后天升格与后天机械师导出人格后的默认技能；玩家设置可以逐项覆盖。 -->
+  <MAP_MechanoidMechanitor.MechInitialSkillProfileDef>
+    <defName>MAP_AcquiredMechanitorInitialSkills</defName>
+    <label>后天机械师升格</label>
+    <skillLevels>
+      <li><skill>Shooting</skill><level>18</level></li>
+      <li><skill>Melee</skill><level>16</level></li>
+      <li><skill>Social</skill><level>12</level></li>
+      <li><skill>Crafting</skill><level>16</level></li>
+      <li><skill>Construction</skill><level>10</level></li>
+      <li><skill>Mining</skill><level>6</level></li>
+      <li><skill>Cooking</skill><level>6</level></li>
+      <li><skill>Plants</skill><level>6</level></li>
+      <li><skill>Animals</skill><level>6</level></li>
+      <li><skill>Artistic</skill><level>10</level></li>
+      <li><skill>Medicine</skill><level>6</level></li>
+      <li><skill>Intellectual</skill><level>12</level></li>
+    </skillLevels>
+  </MAP_MechanoidMechanitor.MechInitialSkillProfileDef>
+</Defs>

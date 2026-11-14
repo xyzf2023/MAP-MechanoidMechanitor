@@ -120,6 +120,8 @@ namespace MAP_MechanoidMechanitor
                     DrawSettingsGroup(listing, "MAP_Settings.Group.Cores", DrawCoreSettings,
                         MAPSettingsSection.Cores);
                     DrawSettingsGroup(listing, "MAP_Settings.Group.SkillsAndOffspring", DrawSkillsAndOffspringSettings);
+                    DrawSettingsGroup(listing, "MAP_Settings.Group.InitialSkills", MechInitialSkillSettingsUI.Draw,
+                        MAPSettingsSection.InitialSkills);
                     DrawSettingsGroup(listing,
                         "MAP_MechanoidMechanitor.Settings.JusticeAbilities.Section", DrawJusticeAbilitySettings);
                     DrawSettingsGroup(listing,

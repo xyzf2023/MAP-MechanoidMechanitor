@@ -27,31 +27,34 @@ namespace MAP_MechanoidMechanitor
 
             ApplyBodyType(pawn, SkillProps);
             ApplyBackstories(pawn, SkillProps, initializeNewPawn: !skillsInitialized && !respawningAfterLoad);
-            EnsureSkillsInitialized(pawn, SkillProps);
+            EnsureInitialSkillsOnce();
         }
 
-        private void EnsureSkillsInitialized(Pawn pawn, CompProperties_CommanderSkills props)
+        internal bool EnsureInitialSkillsOnce()
         {
-            bool trackerWasMissing = pawn.skills == null;
-            if (trackerWasMissing)
-            {
-                pawn.skills = new Pawn_SkillTracker(pawn);
-            }
-
-            // 仅在首次初始化，或技能 Tracker 异常缺失时写入 XML 初始技能。
-            // 不以 respawningAfterLoad 判断：远行队 / 运输舱等重入图也会走 PostSpawnSetup。
-            if (!skillsInitialized || trackerWasMissing)
-            {
-                ApplySkillLevels(pawn, props);
-                if (MechanoidMechanitorRoleUtility.HasNativeMechanitorMarker(pawn))
-                {
-                    // 只在真正首次完成技能初始化时读取“最低为好奇”设置并应用兴趣下限；
-                    // 玩家之后修改设置、读档、组件重建或角色重入图都不会追溯调整既有兴趣。
-                    MechanoidMechanitorSkillUtility.ApplyConfiguredInitialPassionFloor(pawn);
-                }
-
+            if (parent is not Pawn pawn || SkillProps == null) return false;
+            // 已有后天机械师可能尚未首次入图；其升格数据不能被延迟执行的种族模板覆盖。
+            if (!skillsInitialized
+                && GameComponent_MechanoidMechanitorRegistry.TryGetAcquiredMechanitorRecord(pawn, out var record)
+                && record?.InitialSkillLevelsApplied == true)
                 skillsInitialized = true;
+            if (skillsInitialized)
+            {
+                if (pawn.skills == null) MechInitialSkillUtility.ReportMissingTracker(pawn);
+                return true;
             }
+
+            // 仅首次初始化读取玩家配置；已初始化对象的 Tracker 缺失不能成为重新赋值的理由。
+            // 机械师科研同步可能早于首次入图，两个生命周期入口共用同一个存档标记。
+            pawn.skills ??= new Pawn_SkillTracker(pawn);
+            if (!MechInitialSkillUtility.ApplyLevels(pawn, MechInitialSkillUtility.GetRaceProfile(pawn.def)))
+                return false;
+            if (MechanoidMechanitorRoleUtility.HasNativeMechanitorMarker(pawn))
+            {
+                MechanoidMechanitorSkillUtility.ApplyConfiguredInitialPassionFloor(pawn);
+            }
+            skillsInitialized = true;
+            return true;
         }
 
         private static void ApplyBodyType(Pawn pawn, CompProperties_CommanderSkills props)
@@ -95,36 +98,6 @@ namespace MAP_MechanoidMechanitor
             if (props.adulthoodBackstory != null && (initializeNewPawn || pawn.story.Adulthood == null))
             {
                 pawn.story.Adulthood = props.adulthoodBackstory;
-            }
-        }
-
-        private static void ApplySkillLevels(Pawn pawn, CompProperties_CommanderSkills props)
-        {
-            if (props.skillLevels == null || props.skillLevels.Count == 0)
-            {
-                return;
-            }
-
-            if (pawn.skills == null)
-            {
-                pawn.skills = new Pawn_SkillTracker(pawn);
-            }
-
-            for (int i = 0; i < props.skillLevels.Count; i++)
-            {
-                CommanderSkillLevel entry = props.skillLevels[i];
-                if (entry?.skill == null)
-                {
-                    continue;
-                }
-
-                SkillRecord? record = pawn.skills.GetSkill(entry.skill);
-                if (record == null)
-                {
-                    continue;
-                }
-
-                record.Level = entry.level;
             }
         }
     }

@@ -60,10 +60,9 @@ namespace MAP_MechanoidMechanitor
             EnsureStory(pawn, ProfileProps, initializeNewPawn);
 
             // 版本迁移不代表已有技能可以覆盖；旧档缺字段、复活和重入图均保留现有数据。
-            // 只有新建 Pawn 的首次配置或 Tracker 确实缺失时才应用种族初始技能。
-            bool shouldInitializeSkillLevels = pawn.skills == null
-                || (initializeNewPawn && initializedProfileVersion < ProfileProps.profileVersion);
-            EnsureSkills(pawn, ProfileProps, shouldInitializeSkillLevels);
+            // 只有新建 Pawn 的首次配置才应用初始技能；Tracker 缺失属于异常，不触发重新赋值。
+            bool shouldInitializeSkillLevels = initializeNewPawn && initializedProfileVersion == 0;
+            EnsureSkills(pawn, shouldInitializeSkillLevels);
 
             EnsureRelations(pawn, ProfileProps);
             EnsureInteractions(pawn, ProfileProps);
@@ -123,57 +122,21 @@ namespace MAP_MechanoidMechanitor
 
         private static void EnsureSkills(
             Pawn pawn,
-            CompProperties_ColonistLikeMechProfile props,
             bool initializeLevels)
         {
-            pawn.skills ??= new Pawn_SkillTracker(pawn);
-
             if (!initializeLevels)
             {
+                if (pawn.skills == null) MechInitialSkillUtility.ReportMissingTracker(pawn);
                 return;
             }
 
-            List<SkillDef> allSkills = DefDatabase<SkillDef>.AllDefsListForReading;
-            for (int i = 0; i < allSkills.Count; i++)
+            pawn.skills ??= new Pawn_SkillTracker(pawn);
+            // 保留档案组件原有语义：首次生成时未列出的技能为零。
+            foreach (SkillRecord record in pawn.skills.skills)
             {
-                SkillRecord? record = pawn.skills.GetSkill(allSkills[i]);
-                if (record != null)
-                {
-                    record.Level = 0;
-                }
+                if (record != null) record.Level = 0;
             }
-
-            if (props.skillLevels == null)
-            {
-                return;
-            }
-
-            for (int i = 0; i < props.skillLevels.Count; i++)
-            {
-                ColonistLikeMechSkillLevel entry = props.skillLevels[i];
-                if (entry?.skill == null)
-                {
-                    continue;
-                }
-
-                SkillRecord? record = pawn.skills.GetSkill(entry.skill);
-                if (record == null)
-                {
-                    continue;
-                }
-
-                int level = entry.level;
-                if (level < 0)
-                {
-                    level = 0;
-                }
-                else if (level > 20)
-                {
-                    level = 20;
-                }
-
-                record.Level = level;
-            }
+            MechInitialSkillUtility.ApplyLevels(pawn, MechInitialSkillUtility.GetRaceProfile(pawn.def));
         }
 
         private static void EnsureRelations(Pawn pawn, CompProperties_ColonistLikeMechProfile props)
@@ -235,6 +198,7 @@ namespace MAP_MechanoidMechanitor
     public class ColonistLikeMechSkillLevel
     {
         public SkillDef? skill;
+        // XML 默认等级；首次初始化由玩家设置解析实际值。
         public int level;
     }
 

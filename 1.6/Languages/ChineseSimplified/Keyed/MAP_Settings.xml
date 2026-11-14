@@ -29,6 +29,10 @@
   <MAP_Settings.SunSkillsWhileMoving.Label>允许「太阳」在移动时释放技能</MAP_Settings.SunSkillsWhileMoving.Label>
   <MAP_Settings.SunSkillsWhileMoving.Description>开启后，允许「太阳」在移动时继续释放技能。仅对玩家方「太阳」生效。</MAP_Settings.SunSkillsWhileMoving.Description>
   <MAP_Settings.Group.SkillsAndOffspring>技能与繁育</MAP_Settings.Group.SkillsAndOffspring>
+  <MAP_Settings.Group.InitialSkills>初始技能等级</MAP_Settings.Group.InitialSkills>
+  <MAP_Settings.InitialSkills.Empty>当前没有可配置的初始技能类型。</MAP_Settings.InitialSkills.Empty>
+  <MAP_Settings.InitialSkills.ResetProfile>恢复此类型的默认等级</MAP_Settings.InitialSkills.ResetProfile>
+  <MAP_Settings.InitialSkills.Level>{0}：{1}（默认：{2}）</MAP_Settings.InitialSkills.Level>
 
   <!-- 模块：工作标签页 -->
   <MAP_MechanoidMechanitor.Settings.WorkTab.Label>将机械族机械师显示在工作标签页</MAP_MechanoidMechanitor.Settings.WorkTab.Label>

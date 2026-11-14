@@ -14,6 +14,8 @@ namespace MAP_MechanoidMechanitor
                 return;
             }
 
+            if (record.InitialSkillLevelsApplied && pawn.skills == null)
+                MechInitialSkillUtility.ReportMissingTracker(pawn);
             MechanoidMechanitorWorkAuthorizationUtility.GrantAndEnsureInfrastructure(pawn);
 
             if (pawn.story == null)

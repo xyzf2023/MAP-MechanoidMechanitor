@@ -194,6 +194,10 @@ namespace MAP_MechanoidMechanitor
                 pawn.story!.bodyType ??= BodyTypeDefOf.Male;
             }
 
+            // 未入图的隐者也可能首次升格，必须先完成种族初始技能，再执行只补足的升格配置。
+            CompCommanderSkills? initialSkills = pawn.GetComp<CompCommanderSkills>();
+            if (initialSkills != null && !initialSkills.EnsureInitialSkillsOnce())
+                throw new InvalidOperationException("[MAP-机械族机械师] 角色初始化时的种族技能配置失败。");
             EnsureAcquiredSkillProfile(pawn);
             EnsureWorkSettings(pawn);
 
@@ -521,64 +525,18 @@ namespace MAP_MechanoidMechanitor
 
         private static void EnsureAcquiredSkillProfile(Pawn pawn)
         {
-            if (!IsAcquiredMechanoidMechanitor(pawn) || pawn.skills == null)
+            if (!GameComponent_MechanoidMechanitorRegistry.TryGetAcquiredMechanitorRecord(pawn, out var record)
+                || record == null || record.InitialSkillLevelsApplied)
             {
                 return;
             }
 
-            SetSkillLevel(pawn, SkillDefOf.Shooting, 18);      // 射击
-            SetSkillLevel(pawn, SkillDefOf.Melee, 16);         // 格斗
-            SetSkillLevel(pawn, SkillDefOf.Social, 12);        // 社交
-            SetSkillLevel(pawn, SkillDefOf.Crafting, 16);      // 制作
-            SetSkillLevel(pawn, SkillDefOf.Construction, 10);  // 建造
-            SetSkillLevel(pawn, SkillDefOf.Mining, 6);        // 采矿
-            SetSkillLevel(pawn, SkillDefOf.Cooking, 6);       // 烹饪
-            SetSkillLevel(pawn, SkillDefOf.Plants, 6);        // 种植
-            SetSkillLevel(pawn, SkillDefOf.Animals, 6);       // 驯兽
-            SetSkillLevel(pawn, SkillDefOf.Artistic, 10);      // 艺术
-            SetSkillLevel(pawn, SkillDefOf.Medicine, 6);      // 医疗
-            SetSkillLevel(pawn, SkillDefOf.Intellectual, 12);  // 智识
-        }
-
-        private static void SetSkillLevel(Pawn pawn, SkillDef skill, int level)
-        {
-            if (pawn.skills == null)
+            // 在科研最终化之前完成一次补足，之后读档、状态维护及人格导出均不再补级。
+            if (!MechInitialSkillUtility.ApplyLevels(pawn, MechInitialSkillUtility.GetAcquiredProfile(), onlyRaise: true))
             {
-                return;
+                throw new InvalidOperationException("[MAP-机械族机械师] 首次升格技能初始化失败，缺少技能记录或默认模板。");
             }
-
-            if (pawn.skills.skills == null)
-            {
-                pawn.skills.skills = new List<SkillRecord>();
-            }
-
-            List<SkillRecord> skillsList = pawn.skills.skills;
-            SkillRecord? record = null;
-            for (int i = 0; i < skillsList.Count; i++)
-            {
-                SkillRecord? candidate = skillsList[i];
-                if (candidate != null && candidate.def == skill)
-                {
-                    record = candidate;
-                    break;
-                }
-            }
-
-            if (record != null)
-            {
-                if (record.Level < level)
-                {
-                    record.Level = level;
-                }
-
-                return;
-            }
-
-            record = new SkillRecord(pawn, skill)
-            {
-                Level = level
-            };
-            skillsList.Add(record);
+            record.InitialSkillLevelsApplied = true;
         }
     }
 }

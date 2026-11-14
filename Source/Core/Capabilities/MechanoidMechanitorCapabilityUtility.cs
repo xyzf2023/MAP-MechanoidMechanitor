@@ -244,7 +244,8 @@ namespace MAP_MechanoidMechanitor
 
         private static bool HasIndividualSkills(Pawn pawn) =>
             GameComponent_MechanoidMechanitorRegistry.TryGetMechanitorRecord(pawn, out _)
-            || pawn.GetComp<CompCommanderSkills>() != null;
+            || pawn.GetComp<CompCommanderSkills>() != null
+            || pawn.GetComp<CompColonistLikeMechProfile>() != null;
 
         private static bool HasCharacterTab(Pawn pawn) =>
             GameComponent_MechanoidMechanitorRegistry.TryGetMechanitorRecord(pawn, out _)

@@ -147,6 +147,10 @@ namespace MAP_MechanoidMechanitor
         /// </summary>
         private static void SyncPawnResearchState(Pawn pawn)
         {
+            // 新正义可能尚未入图；先完成一次初始技能，避免随后入图覆盖轨道备份。
+            CompCommanderSkills? initialSkills = pawn.GetComp<CompCommanderSkills>();
+            if (initialSkills != null && !initialSkills.EnsureInitialSkillsOnce())
+                throw new InvalidOperationException("[MAP-机械族机械师] 科研同步前的初始技能配置尚未完成。");
             ManagedResearchAbilitySyncUtility.SyncPawn(pawn);
 
             // 轨道数据网络：合并新机械师技能、下发历史备份、统一兴趣并同步机械意识。

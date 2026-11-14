@@ -24,6 +24,9 @@ namespace MAP_MechanoidMechanitor
         // RoleWorkSettingsInitialized / HasMappedPersonality 替代。
         public bool InitialPassionPolicyApplied;
 
+        // 首次升格技能只补足一次；旧档缺少字段时按已处理读取，不追溯补级。
+        public bool InitialSkillLevelsApplied;
+
         // 每个机械族机械师自己的充电阈值（0~1 比例）。
         // 默认值必须直接来自原版 MechanitorControlGroup.DefaultMechRechargeThresholds，
         // 不复制另一份“权威默认值”。旧存档没有该字段时由 Scribe 默认值自动补齐。
@@ -62,6 +65,10 @@ namespace MAP_MechanoidMechanitor
             Scribe_Values.Look(
                 ref InitialPassionPolicyApplied,
                 "initialPassionPolicyApplied",
+                true);
+            Scribe_Values.Look(
+                ref InitialSkillLevelsApplied,
+                "initialSkillLevelsApplied",
                 true);
 
             // 个人充电阈值：使用与原版 MechanitorControlGroup 保存

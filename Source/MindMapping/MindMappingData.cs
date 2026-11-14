@@ -542,8 +542,12 @@ namespace MAP_MechanoidMechanitor
             traitSet.RecalculateSuppression();
         }
 
-        internal static void ResetToAcquiredBaseline(Pawn pawn)
+        internal static void ResetToConfiguredBaseline(Pawn pawn)
         {
+            // 主动导出精确恢复操作当时的配置，不复用首次升格的“只补足”策略。
+            MechInitialSkillProfile? profile = MechInitialSkillUtility.GetResetProfile(pawn);
+            if (profile == null)
+                throw new InvalidOperationException("[MAP-机械族机械师] 缺少人格导出所需的初始技能模板。");
             EnsurePersonalityTrackers(pawn);
             SetBackstories(pawn, null, null);
             MechanoidBackstoryUtility.RestoreBaselineBackstories(pawn);
@@ -557,18 +561,7 @@ namespace MAP_MechanoidMechanitor
                 records[i].xpSinceMidnight = 0f;
             }
 
-            SetExactSkill(pawn, SkillDefOf.Shooting, 18);
-            SetExactSkill(pawn, SkillDefOf.Melee, 16);
-            SetExactSkill(pawn, SkillDefOf.Social, 12);
-            SetExactSkill(pawn, SkillDefOf.Crafting, 16);
-            SetExactSkill(pawn, SkillDefOf.Construction, 10);
-            SetExactSkill(pawn, SkillDefOf.Mining, 6);
-            SetExactSkill(pawn, SkillDefOf.Cooking, 6);
-            SetExactSkill(pawn, SkillDefOf.Plants, 6);
-            SetExactSkill(pawn, SkillDefOf.Animals, 6);
-            SetExactSkill(pawn, SkillDefOf.Artistic, 10);
-            SetExactSkill(pawn, SkillDefOf.Medicine, 6);
-            SetExactSkill(pawn, SkillDefOf.Intellectual, 12);
+            MechInitialSkillUtility.ApplyLevels(pawn, profile);
 
             pawn.Name = null;
             pawn.GenerateNecessaryName();
@@ -578,14 +571,6 @@ namespace MAP_MechanoidMechanitor
             }
 
             NotifyPersonalityChanged(pawn);
-        }
-
-        private static void SetExactSkill(Pawn pawn, SkillDef def, int level)
-        {
-            SkillRecord skill = GetOrCreateSkill(pawn, def);
-            skill.Level = level;
-            skill.xpSinceLastLevel = 0f;
-            skill.xpSinceMidnight = 0f;
         }
 
         private static void SetBackstories(

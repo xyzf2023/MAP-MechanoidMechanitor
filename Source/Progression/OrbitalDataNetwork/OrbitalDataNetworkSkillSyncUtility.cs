@@ -128,6 +128,8 @@ namespace MAP_MechanoidMechanitor
                 return false;
             }
 
+            // 全量读档同步和备用机体下发也可能早于首次入图，先完成真正未初始化的种族技能。
+            if (!EnsureInitialSkillsBeforeSync(pawn)) return false;
             Pawn_SkillTracker? tracker = pawn.skills;
             if (tracker?.skills == null || tracker.skills.Count == 0)
             {
@@ -248,6 +250,8 @@ namespace MAP_MechanoidMechanitor
             Pawn pawn,
             GameComponent_OrbitalDataNetworkState state)
         {
+            // 必须在采集前执行，避免先收集零值、后初始化导致备份遗漏新配置。
+            if (!EnsureInitialSkillsBeforeSync(pawn)) return false;
             Pawn_SkillTracker? tracker = pawn.skills;
             if (tracker?.skills == null)
             {
@@ -287,6 +291,13 @@ namespace MAP_MechanoidMechanitor
             }
 
             return allSucceeded;
+        }
+
+        private static bool EnsureInitialSkillsBeforeSync(Pawn pawn)
+        {
+            // 历史备份包含死亡及半初始化对象，不在这些对象上补做首次初始化。
+            if (!GameComponent_MechanoidMechanitorRegistry.IsPawnAliveAndInitialized(pawn)) return true;
+            return pawn.GetComp<CompCommanderSkills>()?.EnsureInitialSkillsOnce() ?? true;
         }
 
         /// <summary>

@@ -14,6 +14,7 @@ namespace MAP_MechanoidMechanitor
         Implants,
         Cores,
         SkillsAndOffspring,
+        InitialSkills,
         JusticeAbilities,
         Recreation,
         GeneralScenario,
@@ -115,6 +116,9 @@ namespace MAP_MechanoidMechanitor
                     settings.ensureMechanoidMechanitorMinimumMinorPassion = defaults.ensureMechanoidMechanitorMinimumMinorPassion;
                     settings.preventMechanoidMechanitorSkillDecay = defaults.preventMechanoidMechanitorSkillDecay;
                     settings.syntheticOffspringInheritXenogenes = defaults.syntheticOffspringInheritXenogenes;
+                    break;
+                case MAPSettingsSection.InitialSkills:
+                    settings.initialSkillLevels = new MechInitialSkillSettings();
                     break;
                 case MAPSettingsSection.JusticeAbilities:
                     settings.allowUnlockMechRecode = defaults.allowUnlockMechRecode;

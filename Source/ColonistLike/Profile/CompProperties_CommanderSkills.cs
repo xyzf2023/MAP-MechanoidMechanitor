@@ -7,6 +7,7 @@ namespace MAP_MechanoidMechanitor
     public class CommanderSkillLevel
     {
         public SkillDef? skill;
+        // XML 默认等级；首次初始化由玩家设置解析实际值。
         public int level;
     }
 

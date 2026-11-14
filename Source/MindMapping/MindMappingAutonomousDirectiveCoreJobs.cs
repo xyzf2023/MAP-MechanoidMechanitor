@@ -372,7 +372,7 @@ namespace MAP_MechanoidMechanitor
             MindMappingData data = MindMappingData.Capture(pawn);
             try
             {
-                MindMappingData.ResetToAcquiredBaseline(pawn);
+                MindMappingData.ResetToConfiguredBaseline(pawn);
             }
             finally
             {

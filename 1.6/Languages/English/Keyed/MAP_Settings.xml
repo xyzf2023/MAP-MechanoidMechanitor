@@ -26,6 +26,10 @@
   <MAP_Settings.SunSkillsWhileMoving.Label>Allow Sun to cast abilities while moving</MAP_Settings.SunSkillsWhileMoving.Label>
   <MAP_Settings.SunSkillsWhileMoving.Description>When enabled, Sun can continue casting abilities while moving. Applies only to player-controlled Suns.</MAP_Settings.SunSkillsWhileMoving.Description>
   <MAP_Settings.Group.SkillsAndOffspring>Skills and reproduction</MAP_Settings.Group.SkillsAndOffspring>
+  <MAP_Settings.Group.InitialSkills>Initial skill levels</MAP_Settings.Group.InitialSkills>
+  <MAP_Settings.InitialSkills.Empty>No initial skill configurations are available.</MAP_Settings.InitialSkills.Empty>
+  <MAP_Settings.InitialSkills.ResetProfile>Restore default levels for this type</MAP_Settings.InitialSkills.ResetProfile>
+  <MAP_Settings.InitialSkills.Level>{0}: {1} (default: {2})</MAP_Settings.InitialSkills.Level>
   <MAP_MechanoidMechanitor.Settings.WorkTab.Label>Show mechanoid mechanitors in the Work tab</MAP_MechanoidMechanitor.Settings.WorkTab.Label>
   <MAP_MechanoidMechanitor.Settings.WorkTab.Description>When enabled, eligible mechanoid mechanitors appear in the vanilla "Work" tab for adjusting work priorities. Disable this if it conflicts with mods that alter the Work tab or work priority interface.</MAP_MechanoidMechanitor.Settings.WorkTab.Description>
   <MAP_MechanoidMechanitor.Settings.PortraitDisplayForAllSaves.Label>Enable mechanoid "Show portrait" in all saves</MAP_MechanoidMechanitor.Settings.PortraitDisplayForAllSaves.Label>
