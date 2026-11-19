@@ -43,9 +43,11 @@ namespace MAP_MechanoidMechanitor
                 if (!MechTransformationWorldPawnStorage.IsAvailable)
                     throw new InvalidOperationException("形态世界暂存阵营保护未安装，无法初始化建筑形态。");
 
+                float? initialAge = building.def.defName == "MAP_Building_Sun" ? 0f : null;
                 source = PawnGenerator.GeneratePawn(new PawnGenerationRequest(
                     kind, building.Faction, forceGenerateNewPawn: true,
-                    allowDead: false, allowDowned: false, canGeneratePawnRelations: false));
+                    allowDead: false, allowDowned: false, canGeneratePawnRelations: false,
+                    fixedBiologicalAge: initialAge, fixedChronologicalAge: initialAge));
                 GameComponent_AutonomousMechRegistry.NotifyPawnLifecycle(source);
 
                 if (!GameComponent_MechTransformationRegistry.TryBeginTransition(
