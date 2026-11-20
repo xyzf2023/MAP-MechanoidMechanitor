@@ -412,8 +412,16 @@ namespace MAP_MechanoidMechanitor.Scenarios
             bool thingUnlocked = PurgeDirectiveRatingUtility.IsThingUnlocked(entry.Def);
             int thingRequiredLevel = PurgeDirectiveRatingUtility.RequiredLevelForThing(entry.Def);
 
+            Rect infoButton = new Rect(x, y, Widgets.InfoCardButtonSize, Widgets.InfoCardButtonSize);
+            if (Widgets.ButtonImage(infoButton, TexButton.Info))
+            {
+                OpenInfoCard(entry);
+            }
+
+            float nameLeft = infoButton.xMax + 4f;
+            float nameRight = inner.xMax - (selectedCount > 0 ? 128f : 0f);
             MechanoidOvermindUiStyle.DrawLabel(
-                new Rect(x, y, inner.width - (selectedCount > 0 ? 128f : 0f), 22f),
+                new Rect(nameLeft, y, nameRight - nameLeft, 22f),
                 entry.Def.LabelCap,
                 GameFont.Small);
             if (selectedCount > 0
@@ -510,6 +518,33 @@ namespace MAP_MechanoidMechanitor.Scenarios
                     TooltipHandler.TipRegion(details, (showDetailedPrice
                         ? "MAP_OvermindEconomy.DetailsTip" : "MAP_OvermindEconomy.PriceTip").Translate());
                 }
+            }
+        }
+
+        private void OpenInfoCard(MechanoidOvermindThingCatalogEntry entry)
+        {
+            MechanoidOvermindThingSpec? spec = BuildCurrentSpec(entry);
+            if (spec == null)
+            {
+                return;
+            }
+
+            if (!spec.HasQuality)
+            {
+                Find.WindowStack.Add(new Dialog_InfoCard(spec.Def, spec.Stuff));
+                return;
+            }
+
+            Thing? preview;
+            // 预览物品的初始化可能用到随机数，避免影响后续实际交付。
+            using (Rand.Block(spec.Def.shortHash))
+            {
+                preview = MechanoidOvermindDeliveryService.CreateConfiguredThing(spec, 1);
+            }
+
+            if (preview != null)
+            {
+                Find.WindowStack.Add(new Dialog_InfoCard(preview));
             }
         }
 
