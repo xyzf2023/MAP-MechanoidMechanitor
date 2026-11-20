@@ -16,7 +16,7 @@
     <stages>
       <li>
         <capMods>
-          <li>
+          <li Class="MAP_MechanoidMechanitor.PawnCapacityModifier_WhitelistedConsciousnessCap">
             <capacity>Consciousness</capacity>
             <postFactor>0.5</postFactor>
             <setMax>1.0</setMax>

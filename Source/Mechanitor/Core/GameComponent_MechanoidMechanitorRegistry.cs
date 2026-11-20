@@ -1365,6 +1365,18 @@ namespace MAP_MechanoidMechanitor
                 DefDatabase<HediffDef>.GetNamedSilentFail(NativeMechanitorHediffDefName);
         }
 
+        internal static bool HasMechanitorIdentityHediff(HediffSet hediffSet)
+        {
+            HediffDef? native = GetNativeMechanitorHediffDef();
+            HediffDef? acquired = MechanoidMechanitorRoleUtility.GetAcquiredIdentityDef();
+            foreach (Hediff hediff in hediffSet.hediffs)
+            {
+                if (hediff.def == native || hediff.def == acquired)
+                    return true;
+            }
+            return false;
+        }
+
         private void SynchronizeAcquiredMechanitorHediffs()
         {
             if (Current.Game == null)
