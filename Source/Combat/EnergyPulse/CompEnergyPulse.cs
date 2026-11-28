@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using RimWorld;
 using UnityEngine;
@@ -90,8 +91,16 @@ namespace MAP_MechanoidMechanitor
 
         public override IEnumerable<Gizmo> CompGetGizmosExtra()
         {
-            if (!(parent is Pawn actor) || actor.Faction != Faction.OfPlayer) yield break;
-            if (actor.Drafted)
+            if (!(parent is Pawn actor) || actor.Faction != Faction.OfPlayer) return Array.Empty<Gizmo>();
+
+            bool showPulse = actor.Drafted;
+            bool showReset = DebugSettings.ShowDevGizmos && actor.def.defName == "MAP_Mech_Sun";
+            return showPulse || showReset ? GetPlayerGizmos(actor, showPulse, showReset) : Array.Empty<Gizmo>();
+        }
+
+        private IEnumerable<Gizmo> GetPlayerGizmos(Pawn actor, bool showPulse, bool showReset)
+        {
+            if (showPulse)
             {
                 Command_Action command = new Command_Action
                 {
@@ -100,11 +109,7 @@ namespace MAP_MechanoidMechanitor
                         (Props.warmupTicks / 60f).ToString("0.##"), Props.radius.ToString("0.##"),
                         (Props.stunTicks / 60f).ToString("0.##")).Resolve(),
                     icon = ContentFinder<Texture2D>.Get(Props.iconPath),
-                    action = () =>
-                    {
-                        Job? job = TryMakeCastJob();
-                        if (job != null) actor.jobs.TryTakeOrderedJob(job, JobTag.Misc);
-                    }
+                    action = OrderEnergyPulse
                 };
                 if (!CanOperate(actor)) command.Disable("MAP_EnergyPulse.Disabled.Unavailable".Translate());
                 else if (IsCharging) command.Disable("MAP_EnergyPulse.Disabled.Charging".Translate());
@@ -114,10 +119,20 @@ namespace MAP_MechanoidMechanitor
                 yield return command;
             }
 
-            if (actor.def.defName != "MAP_Mech_Sun" || !DebugSettings.ShowDevGizmos) yield break;
+            if (showReset) yield return MakeDevResetCommand(actor);
+        }
+
+        private void OrderEnergyPulse()
+        {
+            Job? job = TryMakeCastJob();
+            if (job != null) ((Pawn)parent).jobs.TryTakeOrderedJob(job, JobTag.Misc);
+        }
+
+        private Command_Action MakeDevResetCommand(Pawn actor)
+        {
             CompHighEnergyLaserBeam? laser = actor.GetComp<CompHighEnergyLaserBeam>();
             CompAnnihilationCannon? cannon = actor.GetComp<CompAnnihilationCannon>();
-            yield return new Command_Action
+            return new Command_Action
             {
                 defaultLabel = "DEV：重置冷却",
                 // 与脉冲按钮共用生成入口，但排在太阳的常规组件按钮之后。
