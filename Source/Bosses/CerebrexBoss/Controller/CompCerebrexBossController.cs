@@ -2144,14 +2144,17 @@ namespace MAP_MechanoidMechanitor
 
         public override IEnumerable<Gizmo> CompGetGizmosExtra()
         {
-            foreach (Gizmo g in base.CompGetGizmosExtra())
-            {
-                yield return g;
-            }
+            IEnumerable<Gizmo> original = base.CompGetGizmosExtra();
+            return ModsConfig.OdysseyActive && DebugSettings.godMode
+                ? AppendDevGizmos(original)
+                : original;
+        }
 
-            if (!ModsConfig.OdysseyActive || !DebugSettings.godMode)
+        private IEnumerable<Gizmo> AppendDevGizmos(IEnumerable<Gizmo> original)
+        {
+            foreach (Gizmo gizmo in original)
             {
-                yield break;
+                yield return gizmo;
             }
 
             if (!parent.Spawned || parent.Map == null)
