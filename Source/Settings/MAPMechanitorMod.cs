@@ -405,13 +405,6 @@ namespace MAP_MechanoidMechanitor
                     .Translate());
 
             listing.CheckboxLabeled(
-                "MAP_MechanoidMechanitor.Settings.LoadDeathDiagnostics.Label"
-                    .Translate(),
-                ref settings.enableLoadDeathDiagnosticLogging,
-                "MAP_MechanoidMechanitor.Settings.LoadDeathDiagnostics.Description"
-                    .Translate());
-
-            listing.CheckboxLabeled(
                 "MAP_MechanoidMechanitor.Settings.Compatibility.DetailedLogging.Label"
                     .Translate(),
                 ref settings.enableCompatibilityDetailedLogging,

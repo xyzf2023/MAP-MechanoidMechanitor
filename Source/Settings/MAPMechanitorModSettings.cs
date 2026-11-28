@@ -76,14 +76,6 @@ namespace MAP_MechanoidMechanitor
         public bool enableImmediateDraftStateRefresh = true;
 
         /// <summary>
-        /// 临时诊断开关，默认关闭。
-        /// 仅用于诊断旧存档加载时机械族机械师突然死亡：开启后会输出较详细的加载顺序、
-        /// Hediff 与调用栈日志，以帮助定位 Pawn 从存活变为死亡的具体方法与步骤。
-        /// 不影响任何游戏逻辑；诊断完成后应关闭以避免日志堆积。
-        /// </summary>
-        public bool enableLoadDeathDiagnosticLogging = false;
-
-        /// <summary>
         /// 默认关闭。开启后，仅在第三方兼容补丁加载失败时构造并输出详细诊断，
         /// 包括失败阶段、反射目标、异常链，以及已知 Harmony 补丁与其可能所属 MOD。
         /// 关闭时失败日志只保留补丁名称。
@@ -590,10 +582,6 @@ namespace MAP_MechanoidMechanitor
                 ref enableImmediateDraftStateRefresh,
                 "enableImmediateDraftStateRefresh",
                 true);
-            Scribe_Values.Look(
-                ref enableLoadDeathDiagnosticLogging,
-                "enableLoadDeathDiagnosticLogging",
-                false);
             Scribe_Values.Look(
                 ref enableCompatibilityDetailedLogging,
                 "enableCompatibilityDetailedLogging",

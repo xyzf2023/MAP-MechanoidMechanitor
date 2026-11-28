@@ -45,8 +45,6 @@
   <!-- 模块：数据处理 -->
   <MAP_MechanoidMechanitor.Settings.DataProcessing.ImmediateDraftRefresh.Label>切换征召状态时立即刷新动态分配</MAP_MechanoidMechanitor.Settings.DataProcessing.ImmediateDraftRefresh.Label>
   <MAP_MechanoidMechanitor.Settings.DataProcessing.ImmediateDraftRefresh.Description>开启后，启用动态分配的机械族在切换征召状态时立刻执行一次状态检测。</MAP_MechanoidMechanitor.Settings.DataProcessing.ImmediateDraftRefresh.Description>
-  <MAP_MechanoidMechanitor.Settings.LoadDeathDiagnostics.Label>启用加载期死亡诊断日志</MAP_MechanoidMechanitor.Settings.LoadDeathDiagnostics.Label>
-  <MAP_MechanoidMechanitor.Settings.LoadDeathDiagnostics.Description>这是一项开发者功能。如果你的机械族机械师在存档加载期间意外死亡，可以使用该功能生成日志并发送给作者检查。</MAP_MechanoidMechanitor.Settings.LoadDeathDiagnostics.Description>
   <MAP_MechanoidMechanitor.Settings.PreventLoadDeath.Label>阻止机械族机械师在存档加载时死亡</MAP_MechanoidMechanitor.Settings.PreventLoadDeath.Label>
   <MAP_MechanoidMechanitor.Settings.PreventLoadDeath.Description>开启后，阻止加载存档期间原本存活的机械族机械师因奇妙の逻辑冲突意外死亡。</MAP_MechanoidMechanitor.Settings.PreventLoadDeath.Description>
 

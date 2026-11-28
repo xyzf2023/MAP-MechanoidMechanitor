@@ -225,23 +225,6 @@ namespace MAP_MechanoidMechanitor
                 $"，GUARD_ACTIVE={active}" +
                 $"，LOAD_IN_PROGRESS={MechanoidMechanitorPostLoadSafetyCoordinator.LoadInProgress}" +
                 $"，PROGRAM={Current.ProgramState}");
-
-            try
-            {
-                if (LoadDeathDiagnosticUtility.Active)
-                {
-                    LoadDeathDiagnosticUtility.Write(
-                        "LoadDeathGuard.BlockedKill",
-                        pawn,
-                        "DAMAGE=" + (dinfo.HasValue ? dinfo.Value.ToString() : "null")
-                        + " EXACT_CULPRIT=" + culprit,
-                        false);
-                }
-            }
-            catch
-            {
-                // 忽略诊断写入失败，不影响保护本身。
-            }
         }
 
         [HarmonyPatch(

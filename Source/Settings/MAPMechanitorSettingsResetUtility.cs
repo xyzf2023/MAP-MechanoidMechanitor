@@ -199,7 +199,6 @@ namespace MAP_MechanoidMechanitor
                 case MAPSettingsSection.Diagnostics:
                     settings.enableStartupDetailedLogging = defaults.enableStartupDetailedLogging;
                     settings.preventMechanoidMechanitorDeathDuringLoad = defaults.preventMechanoidMechanitorDeathDuringLoad;
-                    settings.enableLoadDeathDiagnosticLogging = defaults.enableLoadDeathDiagnosticLogging;
                     settings.enableCompatibilityDetailedLogging = defaults.enableCompatibilityDetailedLogging;
                     settings.enableJusticeBossDiagnosticLogging = defaults.enableJusticeBossDiagnosticLogging;
                     break;
