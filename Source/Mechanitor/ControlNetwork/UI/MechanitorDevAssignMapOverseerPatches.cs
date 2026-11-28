@@ -17,17 +17,20 @@ namespace MAP_MechanoidMechanitor
         [HarmonyPostfix]
         public static IEnumerable<Gizmo> Postfix(IEnumerable<Gizmo> __result, CompOverseerSubject __instance)
         {
-            foreach (Gizmo gizmo in __result)
+            return DebugSettings.ShowDevGizmos
+                ? AppendAssignOverseerGizmo(__result, __instance)
+                : __result;
+        }
+
+        private static IEnumerable<Gizmo> AppendAssignOverseerGizmo(
+            IEnumerable<Gizmo> original, CompOverseerSubject comp)
+        {
+            foreach (Gizmo gizmo in original)
             {
                 yield return gizmo;
             }
 
-            if (!DebugSettings.ShowDevGizmos)
-            {
-                yield break;
-            }
-
-            Pawn subject = __instance.Parent;
+            Pawn subject = comp.Parent;
             if (subject == null || subject.Map == null)
             {
                 yield break;

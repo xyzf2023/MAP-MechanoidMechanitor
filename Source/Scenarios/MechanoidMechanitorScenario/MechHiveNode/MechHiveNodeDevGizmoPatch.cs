@@ -20,7 +20,7 @@ namespace MAP_MechanoidMechanitor.Scenarios
 
         private static void Postfix(WorldObject __instance, ref IEnumerable<Gizmo> __result)
         {
-            if (!(__instance is MAPMechHiveNode node))
+            if (!DebugSettings.ShowDevGizmos || !(__instance is MAPMechHiveNode node))
             {
                 return;
             }
@@ -35,11 +35,6 @@ namespace MAP_MechanoidMechanitor.Scenarios
             foreach (Gizmo gizmo in original)
             {
                 yield return gizmo;
-            }
-
-            if (!DebugSettings.ShowDevGizmos)
-            {
-                yield break;
             }
 
             yield return DevSiteRemovalUtility.CreateRemoveGizmo(node);
