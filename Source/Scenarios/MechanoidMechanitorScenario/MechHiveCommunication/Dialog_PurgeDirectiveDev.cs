@@ -33,7 +33,7 @@ namespace MAP_MechanoidMechanitor.Scenarios
 
         public override void DoWindowContents(Rect inRect)
         {
-            if (!Prefs.DevMode)
+            if (!owner.DevPanelEnabled)
             {
                 Close(doCloseSound: false);
                 return;

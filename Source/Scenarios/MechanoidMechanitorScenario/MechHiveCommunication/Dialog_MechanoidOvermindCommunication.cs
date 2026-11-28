@@ -855,7 +855,7 @@ namespace MAP_MechanoidMechanitor.Scenarios
                 dialogueRect.yMax + Gap,
                 rightRect.width,
                 Mathf.Max(0f, rightRect.yMax - (dialogueRect.yMax + Gap)));
-            bool showDevEntry = Prefs.DevMode && devControlsEnabled;
+            bool showDevEntry = DevPanelEnabled;
             MechanoidOvermindPageKind? selected = homePage.Draw(
                 cardsRect,
                 inputEnabled: true,
@@ -1371,9 +1371,11 @@ namespace MAP_MechanoidMechanitor.Scenarios
             }
         }
 
+        internal bool DevPanelEnabled => Prefs.DevMode && devControlsEnabled;
+
         private void OpenPurgeDirectiveDevPanel()
         {
-            if (Prefs.DevMode && devControlsEnabled)
+            if (DevPanelEnabled)
             {
                 Find.WindowStack.Add(new Dialog_PurgeDirectiveDev(this));
             }
