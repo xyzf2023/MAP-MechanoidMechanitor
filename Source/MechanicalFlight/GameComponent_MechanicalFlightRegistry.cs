@@ -13,6 +13,7 @@ namespace MAP_MechanoidMechanitor
 
         private List<MechanicalFlightAuthorizationRecord> authorizationRecords = new();
         private Dictionary<Pawn, MechanicalFlightAuthorizationRecord> recordByPawn = new();
+        private bool awaitingLoadedRecordIndex;
         private List<MechanicalFlightAuthorizationRecord> activeRecords = new();
         private readonly List<MechanicalFlightAuthorizationRecord> tickSnapshot = new();
         internal List<GroupFlightSession> GroupFlights = new();
@@ -372,11 +373,19 @@ namespace MAP_MechanoidMechanitor
             if (Scribe.mode == LoadSaveMode.Saving)
             {
                 CleanupDiscardedRecords();
-                CleanupInvalidRecords();
+                RebuildAuthorizationIndex();
+            }
+            else if (Scribe.mode == LoadSaveMode.LoadingVars)
+            {
+                // 存档将替换授权列表，记录中的 Pawn 引用随后才解析。
+                awaitingLoadedRecordIndex = true;
+                recordByPawn.Clear();
+                activeRecords.Clear();
             }
 
             Scribe_Collections.Look(ref authorizationRecords,
                 "mechanicalFlightAuthorizationRecords", LookMode.Deep);
+            authorizationRecords ??= new();
             Scribe_Collections.Look(ref GroupFlights, "mechanicalGroupFlights", LookMode.Deep);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
@@ -483,7 +492,8 @@ namespace MAP_MechanoidMechanitor
             Pawn? pawn = record.Pawn;
             authorizationRecords.Remove(record);
             activeRecords.Remove(record);
-            if (pawn != null)
+            if (pawn != null && recordByPawn.TryGetValue(pawn, out var indexed)
+                && ReferenceEquals(indexed, record))
             {
                 recordByPawn.Remove(pawn);
             }
@@ -492,11 +502,13 @@ namespace MAP_MechanoidMechanitor
 
         private MechanicalFlightAuthorizationRecord? FindRecord(Pawn pawn)
         {
-            if (recordByPawn.TryGetValue(pawn, out MechanicalFlightAuthorizationRecord? record))
+            if (recordByPawn.TryGetValue(pawn, out MechanicalFlightAuthorizationRecord? record)
+                || !awaitingLoadedRecordIndex)
             {
                 return record;
             }
 
+            // 先天组件可能先于本注册表完成读档登记，复用列表中已解析的原记录。
             for (int i = 0; i < authorizationRecords.Count; i++)
             {
                 MechanicalFlightAuthorizationRecord? candidate = authorizationRecords[i];
@@ -526,34 +538,43 @@ namespace MAP_MechanoidMechanitor
             }
         }
 
-        private void CleanupInvalidRecords()
+        private void RebuildAuthorizationIndex()
         {
-            authorizationRecords ??= new List<MechanicalFlightAuthorizationRecord>();
-            HashSet<Pawn> seen = new();
+            int originalCount = authorizationRecords.Count;
+            Dictionary<Pawn, MechanicalFlightAuthorizationRecord> index = new(originalCount);
             for (int i = authorizationRecords.Count - 1; i >= 0; i--)
             {
                 MechanicalFlightAuthorizationRecord? record = authorizationRecords[i];
                 Pawn? pawn = record?.Pawn;
                 if (record == null || pawn == null || pawn.Discarded
                     || (!record.IsRuntimeActive && !record.HasSelfFlightAuthorization)
-                    || !seen.Add(pawn))
+                    || index.ContainsKey(pawn))
                 {
                     authorizationRecords.RemoveAt(i);
+                    continue;
                 }
+                index.Add(pawn, record);
+            }
+            recordByPawn = index;
+            awaitingLoadedRecordIndex = false;
+
+            if (authorizationRecords.Count != originalCount)
+            {
+                // 保存时也会清理记录，按保留的实例剔除失效项，保持其余活跃记录的顺序。
+                activeRecords.RemoveAll(record => record.Pawn is not Pawn pawn
+                    || !recordByPawn.TryGetValue(pawn, out var retained)
+                    || !ReferenceEquals(retained, record));
             }
         }
 
         private void RebuildCaches()
         {
-            CleanupInvalidRecords();
-            recordByPawn = new Dictionary<Pawn, MechanicalFlightAuthorizationRecord>();
             activeRecords = new List<MechanicalFlightAuthorizationRecord>();
+            RebuildAuthorizationIndex();
             GroupFlightUtility.RebuildIndex(this);
             for (int i = 0; i < authorizationRecords.Count; i++)
             {
                 MechanicalFlightAuthorizationRecord record = authorizationRecords[i];
-                Pawn pawn = record.Pawn!;
-                recordByPawn[pawn] = record;
                 if (record.IsRuntimeActive)
                 {
                     activeRecords.Add(record);
