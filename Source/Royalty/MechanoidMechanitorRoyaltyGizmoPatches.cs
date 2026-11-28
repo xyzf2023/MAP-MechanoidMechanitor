@@ -55,18 +55,23 @@ namespace MAP_MechanoidMechanitor
             if (DebugSettings.ShowDevGizmos
                 && permits.Exists(permit => permit.OnCooldown))
             {
-                yield return new Command_Action
-                {
-                    defaultLabel = "Reset permit cooldowns",
-                    action = delegate
-                    {
-                        for (int i = 0; i < permits.Count; i++)
-                        {
-                            permits[i].ResetCooldown();
-                        }
-                    }
-                };
+                yield return CreateResetPermitCooldownsGizmo(permits);
             }
+        }
+
+        private static Command_Action CreateResetPermitCooldownsGizmo(List<FactionPermit> permits)
+        {
+            return new Command_Action
+            {
+                defaultLabel = "Reset permit cooldowns",
+                action = delegate
+                {
+                    for (int i = 0; i < permits.Count; i++)
+                    {
+                        permits[i].ResetCooldown();
+                    }
+                }
+            };
         }
     }
 }
