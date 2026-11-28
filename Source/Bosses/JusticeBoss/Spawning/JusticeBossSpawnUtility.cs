@@ -322,13 +322,17 @@ namespace MAP_MechanoidMechanitor
             }
             catch (Exception exception)
             {
-                JusticeBossLaunchTracePatchManager.WriteException(
-                    "WAVE_LAUNCH_EXCEPTION",
-                    "event=" + justiceEventId
-                        + " wave=" + waveIndex
-                        + " role=Assault"
-                        + " requested=" + result.RequestedPawnCount,
-                    exception);
+                if (JusticeBossLaunchTracePatchManager.Active)
+                {
+                    JusticeBossLaunchTracePatchManager.WriteException(
+                        "WAVE_LAUNCH_EXCEPTION",
+                        "event=" + justiceEventId
+                            + " wave=" + waveIndex
+                            + " role=Assault"
+                            + " requested=" + result.RequestedPawnCount,
+                        exception);
+                }
+
                 throw;
             }
         }
@@ -495,12 +499,16 @@ namespace MAP_MechanoidMechanitor
             }
             catch (Exception exception)
             {
-                JusticeBossLaunchTracePatchManager.WriteException(
-                    "GUARD_LAUNCH_EXCEPTION",
-                    "event=" + justiceEventId
-                        + " wave=0 role=Guard"
-                        + " requested=" + result.RequestedPawnCount,
-                    exception);
+                if (JusticeBossLaunchTracePatchManager.Active)
+                {
+                    JusticeBossLaunchTracePatchManager.WriteException(
+                        "GUARD_LAUNCH_EXCEPTION",
+                        "event=" + justiceEventId
+                            + " wave=0 role=Guard"
+                            + " requested=" + result.RequestedPawnCount,
+                        exception);
+                }
+
                 throw;
             }
         }
@@ -644,21 +652,25 @@ namespace MAP_MechanoidMechanitor
             }
             catch (Exception exception)
             {
-                string exceptionDetail =
-                    baseDetail
-                    ?? BuildPawnTraceDetail(
-                        justiceEventId,
-                        waveIndex,
-                        role,
-                        pawnIndex,
-                        attempt,
-                        kind);
-                JusticeBossLaunchTracePatchManager.WriteException(
-                    "GENERATE_PAWN_EXCEPTION",
-                    exceptionDetail
-                        + " elapsedMs="
-                        + JusticeBossTraceFormatting.FormatElapsed(started),
-                    exception);
+                if (JusticeBossLaunchTracePatchManager.Active)
+                {
+                    string exceptionDetail =
+                        baseDetail
+                        ?? BuildPawnTraceDetail(
+                            justiceEventId,
+                            waveIndex,
+                            role,
+                            pawnIndex,
+                            attempt,
+                            kind);
+                    JusticeBossLaunchTracePatchManager.WriteException(
+                        "GENERATE_PAWN_EXCEPTION",
+                        exceptionDetail
+                            + " elapsedMs="
+                            + JusticeBossTraceFormatting.FormatElapsed(started),
+                        exception);
+                }
+
                 Log.Warning(
                     "[MAP-机械族机械师] 正义 BOSS： 生成失败，种类="
                         + kind?.defName
@@ -1089,15 +1101,19 @@ namespace MAP_MechanoidMechanitor
             }
             catch (Exception exception)
             {
-                JusticeBossLaunchTracePatchManager.WriteException(
-                    "MAKE_DROP_POD_EXCEPTION",
-                    "event=" + justiceEventId
-                        + " wave=" + waveIndex
-                        + " role=" + role
-                        + " podIndex=" + podIndex
-                        + " groupCount=" + group.Count
-                        + " cell=" + JusticeBossTraceFormatting.DescribeCell(cell),
-                    exception);
+                if (JusticeBossLaunchTracePatchManager.Active)
+                {
+                    JusticeBossLaunchTracePatchManager.WriteException(
+                        "MAKE_DROP_POD_EXCEPTION",
+                        "event=" + justiceEventId
+                            + " wave=" + waveIndex
+                            + " role=" + role
+                            + " podIndex=" + podIndex
+                            + " groupCount=" + group.Count
+                            + " cell=" + JusticeBossTraceFormatting.DescribeCell(cell),
+                        exception);
+                }
+
                 Log.Warning(
                     "[MAP-机械族机械师] 正义 BOSS： 空投舱创建失败："
                         + exception.Message);
