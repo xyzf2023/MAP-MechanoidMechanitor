@@ -92,14 +92,14 @@ namespace MAP_MechanoidMechanitor
 
         public override void MapComponentTick()
         {
-            if (pending.Count == 0 || !map.IsHashIntervalTick(10))
+            int pendingBefore = pending.Count;
+            if (pendingBefore == 0 || !map.IsHashIntervalTick(10))
             {
                 return;
             }
 
             bool diagnostics = JusticeBossDiagnosticUtility.Enabled;
-            int pendingBefore = pending.Count;
-            int landedBefore = landedAndAssignedCount;
+            int landedBefore = diagnostics ? landedAndAssignedCount : 0;
             long startedTimestamp =
                 diagnostics ? Stopwatch.GetTimestamp() : 0L;
             Dictionary<string, int>? kindCounts =
@@ -110,7 +110,7 @@ namespace MAP_MechanoidMechanitor
 
             try
             {
-                for (int i = pending.Count - 1; i >= 0; i--)
+                for (int i = pendingBefore - 1; i >= 0; i--)
                 {
                     PendingJusticeBossDrop entry = pending[i];
                     Pawn? pawn = entry.pawn;
