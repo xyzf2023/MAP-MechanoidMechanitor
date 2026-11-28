@@ -27,17 +27,11 @@ namespace MAP_MechanoidMechanitor
                 yield break;
             }
 
-            bool anyPermitOnCooldown = false;
             List<FactionPermit> permits =
                 __instance.royalty.AllFactionPermits;
             for (int i = 0; i < permits.Count; i++)
             {
                 FactionPermit factionPermit = permits[i];
-                if (factionPermit.OnCooldown)
-                {
-                    anyPermitOnCooldown = true;
-                }
-
                 IEnumerable<Gizmo>? permitGizmos =
                     factionPermit.Permit.Worker.GetPawnGizmos(
                         __instance,
@@ -59,7 +53,7 @@ namespace MAP_MechanoidMechanitor
             }
 
             if (DebugSettings.ShowDevGizmos
-                && anyPermitOnCooldown)
+                && permits.Exists(permit => permit.OnCooldown))
             {
                 yield return new Command_Action
                 {

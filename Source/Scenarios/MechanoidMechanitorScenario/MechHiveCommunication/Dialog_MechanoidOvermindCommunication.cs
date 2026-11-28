@@ -855,11 +855,12 @@ namespace MAP_MechanoidMechanitor.Scenarios
                 dialogueRect.yMax + Gap,
                 rightRect.width,
                 Mathf.Max(0f, rightRect.yMax - (dialogueRect.yMax + Gap)));
+            bool showDevEntry = Prefs.DevMode && devControlsEnabled;
             MechanoidOvermindPageKind? selected = homePage.Draw(
                 cardsRect,
                 inputEnabled: true,
-                showDevEntry: Prefs.DevMode && devControlsEnabled,
-                openDevPanel: OpenPurgeDirectiveDevPanel);
+                showDevEntry: showDevEntry,
+                openDevPanel: showDevEntry ? OpenPurgeDirectiveDevPanel : null);
             if (selected.HasValue)
             {
                 BeginTransitionTo(selected.Value);

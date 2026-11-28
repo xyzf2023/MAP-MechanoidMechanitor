@@ -52,7 +52,12 @@ namespace MAP_MechanoidMechanitor
 
         public override IEnumerable<Gizmo> CompGetGizmosExtra()
         {
-            if (DebugSettings.ShowDevGizmos && !GameComponent_AntiparticleResearch.Discovered)
+            return DebugSettings.ShowDevGizmos ? GetDevGizmos() : Array.Empty<Gizmo>();
+        }
+
+        private IEnumerable<Gizmo> GetDevGizmos()
+        {
+            if (!GameComponent_AntiparticleResearch.Discovered)
                 yield return new Command_Action
                 {
                     defaultLabel = "MAP_Antiparticle.DevComplete".Translate(),

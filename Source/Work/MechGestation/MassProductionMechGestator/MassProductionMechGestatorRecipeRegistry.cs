@@ -80,11 +80,7 @@ namespace MAP_MechanoidMechanitor
             List<RecipeDef> accepted = new List<RecipeDef>();
             HashSet<RecipeDef> acceptedSet = new HashSet<RecipeDef>();
 
-            List<string> rejectedNoProduct = new List<string>();
-            List<string> rejectedNotPawn = new List<string>();
-            List<string> rejectedNotMechanoid = new List<string>();
-            List<string> rejectedNoPawnKind = new List<string>();
-            List<string> rejectedBadCount = new List<string>();
+            RejectedRecipeGroups? rejected = Prefs.DevMode ? new RejectedRecipeGroups() : null;
 
             int productionRecipeCount = 0;
             int resurrectionRecipeCount = 0;
@@ -116,13 +112,18 @@ namespace MAP_MechanoidMechanitor
                 // 普通机械培育配方仍维持严格校验，避免误收其他自主工作台配方。
                 if (!TryGetSingleProduct(recipe, out ThingDefCountClass? productEntry, out string? rejectReason))
                 {
+                    if (rejected == null)
+                    {
+                        continue;
+                    }
+
                     if (rejectReason == "noProduct")
                     {
-                        rejectedNoProduct.Add(recipe.defName);
+                        rejected.NoProduct.Add(recipe.defName);
                     }
                     else if (rejectReason == "badCount")
                     {
-                        rejectedBadCount.Add(recipe.defName);
+                        rejected.BadCount.Add(recipe.defName);
                     }
 
                     continue;
@@ -131,19 +132,19 @@ namespace MAP_MechanoidMechanitor
                 ThingDef productDef = productEntry!.thingDef;
                 if (productDef.category != ThingCategory.Pawn)
                 {
-                    rejectedNotPawn.Add(recipe.defName);
+                    rejected?.NotPawn.Add(recipe.defName);
                     continue;
                 }
 
                 if (productDef.race == null || !productDef.race.IsMechanoid)
                 {
-                    rejectedNotMechanoid.Add(recipe.defName);
+                    rejected?.NotMechanoid.Add(recipe.defName);
                     continue;
                 }
 
                 if (!HasMatchingPawnKind(productDef))
                 {
-                    rejectedNoPawnKind.Add(recipe.defName);
+                    rejected?.NoPawnKind.Add(recipe.defName);
                     continue;
                 }
 
@@ -173,13 +174,13 @@ namespace MAP_MechanoidMechanitor
             }
 
             // 警告保留原有开发者模式条件，不受启动详细日志开关影响。
-            if (Prefs.DevMode)
+            if (rejected != null)
             {
-                LogRejectedGroup("无产物", rejectedNoProduct);
-                LogRejectedGroup("产物数量不等于 1", rejectedBadCount);
-                LogRejectedGroup("产物不是角色", rejectedNotPawn);
-                LogRejectedGroup("产物不是机械族", rejectedNotMechanoid);
-                LogRejectedGroup("没有匹配的 PawnKindDef", rejectedNoPawnKind);
+                LogRejectedGroup("无产物", rejected.NoProduct);
+                LogRejectedGroup("产物数量不等于 1", rejected.BadCount);
+                LogRejectedGroup("产物不是角色", rejected.NotPawn);
+                LogRejectedGroup("产物不是机械族", rejected.NotMechanoid);
+                LogRejectedGroup("没有匹配的 PawnKindDef", rejected.NoPawnKind);
             }
 
             return accepted;
@@ -296,6 +297,15 @@ namespace MAP_MechanoidMechanitor
                 + reason
                 + "）："
                 + string.Join(", ", defNames));
+        }
+
+        private sealed class RejectedRecipeGroups
+        {
+            internal readonly List<string> NoProduct = new List<string>();
+            internal readonly List<string> BadCount = new List<string>();
+            internal readonly List<string> NotPawn = new List<string>();
+            internal readonly List<string> NotMechanoid = new List<string>();
+            internal readonly List<string> NoPawnKind = new List<string>();
         }
     }
 }

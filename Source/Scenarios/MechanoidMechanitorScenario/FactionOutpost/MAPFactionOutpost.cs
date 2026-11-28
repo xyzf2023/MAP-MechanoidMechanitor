@@ -111,14 +111,15 @@ namespace MAP_MechanoidMechanitor.Scenarios
 
         public override IEnumerable<Gizmo> GetGizmos()
         {
-            foreach (Gizmo gizmo in base.GetGizmos())
+            IEnumerable<Gizmo> original = base.GetGizmos();
+            return DebugSettings.ShowDevGizmos ? AppendDevGizmos(original) : original;
+        }
+
+        private IEnumerable<Gizmo> AppendDevGizmos(IEnumerable<Gizmo> original)
+        {
+            foreach (Gizmo gizmo in original)
             {
                 yield return gizmo;
-            }
-
-            if (!DebugSettings.ShowDevGizmos)
-            {
-                yield break;
             }
 
             yield return DevSiteRemovalUtility.CreateRemoveGizmo(this);

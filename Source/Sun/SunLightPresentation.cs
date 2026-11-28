@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -15,11 +16,16 @@ namespace MAP_MechanoidMechanitor
     {
         private bool Ancient => ((CompProperties_SunBuildingLight)props).ancient;
 
-        public override System.Collections.Generic.IEnumerable<Gizmo> CompGetGizmosExtra()
+        public override IEnumerable<Gizmo> CompGetGizmosExtra()
         {
-            foreach (Gizmo gizmo in base.CompGetGizmosExtra()) yield return gizmo;
-            if (!((CompProperties_SunBuildingLight)props).ancient || !DebugSettings.ShowDevGizmos || !(parent is Building core)
-                || core.Destroyed || !core.Spawned) yield break;
+            IEnumerable<Gizmo> original = base.CompGetGizmosExtra();
+            return DebugSettings.ShowDevGizmos && Ancient ? AppendDevActivationGizmo(original) : original;
+        }
+
+        private IEnumerable<Gizmo> AppendDevActivationGizmo(IEnumerable<Gizmo> original)
+        {
+            foreach (Gizmo gizmo in original) yield return gizmo;
+            if (!(parent is Building core) || core.Destroyed || !core.Spawned) yield break;
 
             MapComponent_SunBossArena arena = core.Map.GetComponent<MapComponent_SunBossArena>();
             Command_Action command = new Command_Action

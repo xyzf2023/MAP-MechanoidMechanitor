@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using RimWorld;
 using Verse;
@@ -38,11 +39,11 @@ namespace MAP_MechanoidMechanitor
 
         public override IEnumerable<Gizmo> CompGetGizmosExtra()
         {
-            if (!DebugSettings.ShowDevGizmos)
-            {
-                yield break;
-            }
+            return DebugSettings.ShowDevGizmos ? GetDevGizmos() : Array.Empty<Gizmo>();
+        }
 
+        private IEnumerable<Gizmo> GetDevGizmos()
+        {
             if (IsBlank)
             {
                 yield return new Command_Action
