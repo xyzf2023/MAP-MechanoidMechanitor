@@ -19,6 +19,7 @@ namespace MAP_MechanoidMechanitor
         private List<MechanoidMechanitorRecord> mechanitorRecords = new List<MechanoidMechanitorRecord>();
         private Dictionary<Pawn, MechanoidMechanitorRecord> recordByPawn =
             new Dictionary<Pawn, MechanoidMechanitorRecord>();
+        private bool awaitingLoadedRecordIndex;
         private List<Pawn>? registeredMechanitorsCache;
         private ReadOnlyCollection<Pawn>? registeredMechanitorsReadOnlyCache;
         private bool registeredMechanitorsCacheNeedsRetry;
@@ -59,6 +60,8 @@ namespace MAP_MechanoidMechanitor
 
         public GameComponent_MechanoidMechanitorRegistry(Game game)
         {
+            // 读档会在同一 Game 中替换组件，后续迁移必须取得新注册表。
+            CurrentGameComponentCache<GameComponent_MechanoidMechanitorRegistry>.Invalidate();
         }
 
         public static Pawn? CurrentMechanicalConsciousnessHost =>
@@ -160,20 +163,8 @@ namespace MAP_MechanoidMechanitor
             GameComponent_MechanoidMechanitorRegistry? registry = CurrentRegistry;
             if (pawn.Discarded || registry == null)
                 return false;
-            if (registry.recordByPawn.TryGetValue(pawn, out record))
-                return true;
-            if (registry.mechanitorRecords != null)
-            {
-                foreach (MechanoidMechanitorRecord candidate in registry.mechanitorRecords)
-                {
-                    if (candidate != null && ReferenceEquals(candidate.Pawn, pawn))
-                    {
-                        record = candidate;
-                        return true;
-                    }
-                }
-            }
-            return false;
+            record = registry.FindRecordForPawn(pawn, cacheDuringLoad: false);
+            return record != null;
         }
 
         /// <summary>
@@ -523,22 +514,7 @@ namespace MAP_MechanoidMechanitor
                 return false;
             }
 
-            if (registry.recordByPawn.ContainsKey(pawn))
-            {
-                return true;
-            }
-
-            List<MechanoidMechanitorRecord> records = registry.mechanitorRecords;
-            for (int i = 0; i < records.Count; i++)
-            {
-                MechanoidMechanitorRecord? record = records[i];
-                if (record != null && ReferenceEquals(record.Pawn, pawn))
-                {
-                    return true;
-                }
-            }
-
-            return false;
+            return registry.FindRecordForPawn(pawn, cacheDuringLoad: false) != null;
         }
 
         internal static bool GrantAcquiredMechanitorIdentity(Pawn? pawn)
@@ -770,21 +746,25 @@ namespace MAP_MechanoidMechanitor
             if (Scribe.mode == LoadSaveMode.Saving)
             {
                 // 仅清理永久 Discarded；不得因 Destroyed/Dead 误删可复活尸体中的记录。
-                CleanupRecords();
+                RebuildRecordIndex();
+            }
+            else if (Scribe.mode == LoadSaveMode.LoadingVars)
+            {
+                awaitingLoadedRecordIndex = true;
+                recordByPawn.Clear();
             }
 
             Scribe_Collections.Look(
                 ref mechanitorRecords,
                 "mechanitorRecords",
                 LookMode.Deep);
+            mechanitorRecords ??= new List<MechanoidMechanitorRecord>();
             Scribe_References.Look(
                 ref mechanicalConsciousnessHost,
                 "mechanicalConsciousnessHost");
 
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
-                mechanitorRecords ??= new List<MechanoidMechanitorRecord>();
-                CleanupRecords();
                 RebuildRecordIndex();
 
                 // 读档后立即补齐 timetable，保证机械族机械师在进入首个游戏 Tick /
@@ -836,8 +816,6 @@ namespace MAP_MechanoidMechanitor
         public override void StartedNewGame()
         {
             base.StartedNewGame();
-            mechanitorRecords ??= new List<MechanoidMechanitorRecord>();
-            CleanupRecords();
             RebuildRecordIndex();
             TryRepairMechanicalConsciousnessHost();
         }
@@ -845,8 +823,6 @@ namespace MAP_MechanoidMechanitor
         public override void LoadedGame()
         {
             base.LoadedGame();
-            mechanitorRecords ??= new List<MechanoidMechanitorRecord>();
-            CleanupRecords();
             RebuildRecordIndex();
             RestoreAcquiredRecordsAfterLoad();
             SynchronizeAcquiredMechanitorHediffs();
@@ -945,7 +921,7 @@ namespace MAP_MechanoidMechanitor
         /// 不可用 Destroyed 判断：尸体中的 InnerPawn 同样处于 Destroyed，但仍可复活。
         /// 永久清理应使用 Discarded。
         /// </summary>
-        private void CleanupRecords()
+        private bool CleanupRecords()
         {
             mechanitorRecords ??= new List<MechanoidMechanitorRecord>();
             int countBefore = mechanitorRecords.Count;
@@ -978,17 +954,17 @@ namespace MAP_MechanoidMechanitor
                 }
             }
 
-            if (mechanitorRecords.Count != countBefore)
-            {
-                GameComponent_MechanoidMechanitorFeatureManager.NotifyMechanitorRosterChanged();
-            }
+            return mechanitorRecords.Count != countBefore;
         }
 
         private void RebuildRecordIndex()
         {
-            int previousActiveCount = CountActiveRegisteredInRecords();
+            bool removedRecords = CleanupRecords();
+            bool saving = Scribe.mode == LoadSaveMode.Saving;
+            if (saving && !removedRecords)
+                return;
 
-            recordByPawn = new Dictionary<Pawn, MechanoidMechanitorRecord>();
+            var index = new Dictionary<Pawn, MechanoidMechanitorRecord>(mechanitorRecords.Count);
             for (int i = 0; i < mechanitorRecords.Count; i++)
             {
                 MechanoidMechanitorRecord record = mechanitorRecords[i];
@@ -996,10 +972,25 @@ namespace MAP_MechanoidMechanitor
                 // 排除永久 Discarded；尸体中的死亡 Pawn（Destroyed 但仍可复活）保留索引。
                 if (pawn != null && !pawn.Discarded)
                 {
-                    recordByPawn[pawn] = record;
+                    index[pawn] = record;
                 }
             }
+            recordByPawn = index;
+            awaitingLoadedRecordIndex = false;
 
+            if (removedRecords)
+            {
+                GameComponent_MechanoidMechanitorFeatureManager.NotifyMechanitorRosterChanged();
+            }
+            if (saving)
+            {
+                // 标记活跃名单和节点分类失效，避免在写存档期间触发自律授权迁移。
+                registeredMechanitorsReadOnlyCache = null;
+                MAPMechanitorNodeUtility.InvalidateVanillaControlNodeProfileCache();
+                return;
+            }
+
+            int previousActiveCount = CountActiveRegisteredInRecords();
             InvalidateDerivedCaches();
 
             int newActiveCount = CountActiveRegisteredInRecords();
@@ -1118,19 +1109,21 @@ namespace MAP_MechanoidMechanitor
             }
         }
 
-        private MechanoidMechanitorRecord? FindRecordForPawn(Pawn pawn)
+        private MechanoidMechanitorRecord? FindRecordForPawn(Pawn pawn, bool cacheDuringLoad = true)
         {
-            if (recordByPawn.TryGetValue(pawn, out MechanoidMechanitorRecord? indexed))
+            if (recordByPawn.TryGetValue(pawn, out MechanoidMechanitorRecord? indexed)
+                || !awaitingLoadedRecordIndex)
             {
                 return indexed;
             }
 
+            // 自律能力迁移和先天登记可能先于本组件的 PostLoadInit，但已解析的记录应当可见。
             for (int i = 0; i < mechanitorRecords.Count; i++)
             {
                 MechanoidMechanitorRecord candidate = mechanitorRecords[i];
                 if (candidate != null && ReferenceEquals(candidate.Pawn, pawn))
                 {
-                    if (!pawn.Discarded)
+                    if (cacheDuringLoad && !pawn.Discarded)
                     {
                         recordByPawn[pawn] = candidate;
                     }
