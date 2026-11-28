@@ -33,18 +33,20 @@ namespace MAP_MechanoidMechanitor
             if (partners.Count == 0)
             {
                 string? reason = SyntheticRelationshipFeedback.PursuitMessage(pawn);
-                List<FloatMenuOption>? options = null;
-                if (reason == null)
-                {
-                    options = BuildPursuitOptions(pawn, out bool hasAvailableTarget);
-                    if (!hasAvailableTarget) reason = (Key + "NoCandidate").Translate();
-                }
+                if (reason == null && !HasAvailablePursuitTarget(pawn))
+                    reason = (Key + "NoCandidate").Translate();
                 // 与原版一致：不可用时变暗，但允许点击以显示拒绝原因。
                 GUI.color = reason == null ? Color.white : ColoredText.SubtleGrayColor;
                 if (Widgets.ButtonText(rect, (Key + "Pursue").Translate()))
                 {
-                    if (reason == null && options != null) Find.WindowStack.Add(new FloatMenu(options));
-                    else Messages.Message(reason, pawn, MessageTypeDefOf.RejectInput, historical: false);
+                    if (reason == null)
+                    {
+                        var options = BuildPursuitOptions(pawn, out bool hasAvailableTarget);
+                        if (hasAvailableTarget) Find.WindowStack.Add(new FloatMenu(options));
+                        else reason = (Key + "NoCandidate").Translate();
+                    }
+                    if (reason != null)
+                        Messages.Message(reason, pawn, MessageTypeDefOf.RejectInput, historical: false);
                 }
                 TooltipHandler.TipRegion(rect, reason ?? (Key + "PursueDescription").Translate().ToString());
                 return;
@@ -76,6 +78,26 @@ namespace MAP_MechanoidMechanitor
                 () => SyntheticCompanionRelationshipUtility.TryEndRelationship(pawn, partner), destructive: true));
         }
 
+        private static bool IsPursuitMenuCandidate(Pawn pawn, Pawn target)
+        {
+            return target != pawn && target.RaceProps.Humanlike && !target.RaceProps.IsMechanoid
+                && (target.ageTracker == null || target.ageTracker.AgeBiologicalYearsFloat >= 16f);
+        }
+
+        private static bool HasAvailablePursuitTarget(Pawn pawn)
+        {
+            if (pawn.Map == null) return false;
+            var candidates = pawn.Map.mapPawns.FreeColonistsSpawned;
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                Pawn target = candidates[i];
+                if (IsPursuitMenuCandidate(pawn, target)
+                    && SyntheticCompanionRelationshipUtility.PursuitReason(pawn, target) == null)
+                    return true;
+            }
+            return false;
+        }
+
         private static List<FloatMenuOption> BuildPursuitOptions(Pawn pawn, out bool hasAvailableTarget)
         {
             var options = new List<FloatMenuOption>();
@@ -86,8 +108,7 @@ namespace MAP_MechanoidMechanitor
                 candidates.Sort((a, b) => string.CompareOrdinal(a.LabelShort, b.LabelShort));
                 foreach (Pawn target in candidates)
                 {
-                    if (target == pawn || !target.RaceProps.Humanlike || target.RaceProps.IsMechanoid) continue;
-                    if (target.ageTracker != null && target.ageTracker.AgeBiologicalYearsFloat < 16f) continue;
+                    if (!IsPursuitMenuCandidate(pawn, target)) continue;
                     Pawn selected = target;
                     string? reason = SyntheticRelationshipFeedback.PursuitMessage(pawn, target);
                     if (reason == null) hasAvailableTarget = true;
