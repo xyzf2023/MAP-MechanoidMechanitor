@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using System.Runtime.CompilerServices;
+using WeakPawnReference = System.WeakReference<Verse.Pawn>;
 using UnityEngine;
 using RimWorld;
 using Verse;
@@ -41,10 +41,9 @@ namespace MAP_MechanoidMechanitor
 
         /// <summary>
         /// DEV 临时标记：请求目标 Pawn 下一次空闲时强制尝试娱乐。
-        /// 不需要保存；以 Pawn 弱引用为键，避免换局后 ThingID 复用误消费旧标记。
+        /// 仅在有请求时保留弱引用，避免换局后 ThingID 复用误消费旧标记。
         /// </summary>
-        private static readonly ConditionalWeakTable<Pawn, object> debugForceNextRecreationPawns =
-            new ConditionalWeakTable<Pawn, object>();
+        private static List<WeakPawnReference>? debugForceNextRecreationPawns;
 
         private static void EnsureCaches()
         {
@@ -371,7 +370,11 @@ namespace MAP_MechanoidMechanitor
                 return;
             }
 
-            debugForceNextRecreationPawns.GetOrCreateValue(pawn);
+            debugForceNextRecreationPawns ??= new List<WeakPawnReference>();
+            if (FindPendingRecreationPawn(debugForceNextRecreationPawns, pawn) < 0)
+            {
+                debugForceNextRecreationPawns.Add(new WeakPawnReference(pawn));
+            }
         }
 
         /// <summary>
@@ -380,12 +383,37 @@ namespace MAP_MechanoidMechanitor
         /// </summary>
         public static bool TryConsumeDebugForceNextRecreation(Pawn pawn)
         {
-            if (pawn == null)
+            if (debugForceNextRecreationPawns == null || pawn == null)
             {
                 return false;
             }
 
-            return debugForceNextRecreationPawns.Remove(pawn);
+            int index = FindPendingRecreationPawn(debugForceNextRecreationPawns, pawn);
+            if (index >= 0)
+            {
+                debugForceNextRecreationPawns.RemoveAt(index);
+            }
+            if (debugForceNextRecreationPawns.Count == 0)
+            {
+                debugForceNextRecreationPawns = null;
+            }
+            return index >= 0;
+        }
+
+        private static int FindPendingRecreationPawn(List<WeakPawnReference> pending, Pawn pawn)
+        {
+            for (int i = pending.Count - 1; i >= 0; i--)
+            {
+                if (!pending[i].TryGetTarget(out Pawn target))
+                {
+                    pending.RemoveAt(i);
+                }
+                else if (ReferenceEquals(target, pawn))
+                {
+                    return i;
+                }
+            }
+            return -1;
         }
     }
 }
