@@ -47,7 +47,8 @@ namespace MAP_MechanoidMechanitor
 
         public void ExposeData()
         {
-            Scribe_References.Look(ref Pawn, "pawn");
+            // 尸体仍保存着可复活的 Pawn；这里需要写出其引用，永久丢弃的记录由注册表清理。
+            Scribe_References.Look(ref Pawn, "pawn", saveDestroyedThings: true);
             Scribe_Values.Look(ref Origin, "origin", MechanoidMechanitorOrigin.Native);
             Scribe_Values.Look(ref ChipBandwidthBonus, "chipBandwidthBonus", 0);
             Scribe_Defs.Look(ref SelfWorkMode, "selfWorkMode");
