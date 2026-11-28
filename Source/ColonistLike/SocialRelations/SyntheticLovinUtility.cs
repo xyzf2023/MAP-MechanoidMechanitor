@@ -642,7 +642,8 @@ namespace MAP_MechanoidMechanitor
             Pawn? syntheticCompanion,
             Building_Bed bed)
         {
-            return EvaluateEnabledSyntheticCompanionForRemoteLovin(humanSpouse, syntheticCompanion, bed, null) == null;
+            // 普通资格判定只区分成功（null）和失败，不需要格式化失败详情。
+            return EvaluateRemoteCompanion(humanSpouse, syntheticCompanion, bed, null, describeFailure: false) == null;
         }
 
         public static string? EvaluateEnabledSyntheticCompanionForRemoteLovin(
@@ -650,6 +651,16 @@ namespace MAP_MechanoidMechanitor
             Pawn? syntheticCompanion,
             Building_Bed? bed,
             List<string>? failures)
+        {
+            return EvaluateRemoteCompanion(humanSpouse, syntheticCompanion, bed, failures, describeFailure: true);
+        }
+
+        private static string? EvaluateRemoteCompanion(
+            Pawn humanSpouse,
+            Pawn? syntheticCompanion,
+            Building_Bed? bed,
+            List<string>? failures,
+            bool describeFailure)
         {
             bool collecting = failures != null;
             string? first = null;
@@ -773,10 +784,11 @@ namespace MAP_MechanoidMechanitor
                 }
             }
 
-            string? intimacyReason = SyntheticRelationshipFeedback.DiagnosticReason(SyntheticCompanionRelationshipUtility.IntimacyReason(humanSpouse, syntheticCompanion));
-            if (intimacyReason != null)
+            SyntheticRelationshipFailure? intimacyFailure =
+                SyntheticCompanionRelationshipUtility.IntimacyReason(humanSpouse, syntheticCompanion);
+            if (intimacyFailure.HasValue)
             {
-                Fail(intimacyReason);
+                Fail(describeFailure ? SyntheticRelationshipFeedback.DiagnosticReason(intimacyFailure)! : string.Empty);
                 if (!collecting) return first;
             }
 
@@ -825,7 +837,7 @@ namespace MAP_MechanoidMechanitor
                 }
             }
 
-            string? interruptFail = EvaluateCurrentJobInterruptible(syntheticCompanion, failures);
+            string? interruptFail = EvaluateJobInterruptibility(syntheticCompanion, failures, describeFailure);
             if (interruptFail != null && !collecting)
             {
                 return first ?? interruptFail;
@@ -855,11 +867,12 @@ namespace MAP_MechanoidMechanitor
                     }
                 }
 
-                string? bedFail = EvaluateCanSyntheticCompanionUseBedForRemoteLovin(
+                string? bedFail = EvaluateBedUse(
                     humanSpouse,
                     syntheticCompanion,
                     bed,
-                    failures);
+                    failures,
+                    describeFailure);
                 if (bedFail != null && !collecting)
                 {
                     return first ?? bedFail;
@@ -892,6 +905,16 @@ namespace MAP_MechanoidMechanitor
             Pawn syntheticCompanion,
             Building_Bed bed,
             List<string>? failures)
+        {
+            return EvaluateBedUse(humanSpouse, syntheticCompanion, bed, failures, describeFailure: true);
+        }
+
+        private static string? EvaluateBedUse(
+            Pawn humanSpouse,
+            Pawn syntheticCompanion,
+            Building_Bed bed,
+            List<string>? failures,
+            bool describeFailure)
         {
             bool collecting = failures != null;
             string? first = null;
@@ -988,9 +1011,9 @@ namespace MAP_MechanoidMechanitor
 
                 if (syntheticCompanion.BodySize > bedDef.building.bed_maxBodySize)
                 {
-                    Fail(
-                        $"授权机械体体型 {syntheticCompanion.BodySize} 超过床铺 bed_maxBodySize "
-                        + $"{bedDef.building.bed_maxBodySize}。");
+                    Fail(describeFailure
+                        ? $"授权机械体体型 {syntheticCompanion.BodySize} 超过床铺 bed_maxBodySize {bedDef.building.bed_maxBodySize}。"
+                        : string.Empty);
                     if (!collecting)
                     {
                         return first;
@@ -1030,9 +1053,9 @@ namespace MAP_MechanoidMechanitor
             bool forSlave = guestStatus == GuestStatus.Slave;
             if (bed.ForPrisoners != forPrisoner)
             {
-                Fail(
-                    $"囚犯床属性不匹配（床 ForPrisoners={bed.ForPrisoners}，"
-                    + $"授权机械体 Prisoner={forPrisoner}）。");
+                Fail(describeFailure
+                    ? $"囚犯床属性不匹配（床 ForPrisoners={bed.ForPrisoners}，授权机械体 Prisoner={forPrisoner}）。"
+                    : string.Empty);
                 if (!collecting)
                 {
                     return first;
@@ -1041,9 +1064,9 @@ namespace MAP_MechanoidMechanitor
 
             if (bed.ForSlaves != forSlave)
             {
-                Fail(
-                    $"奴隶床属性不匹配（床 ForSlaves={bed.ForSlaves}，"
-                    + $"授权机械体 Slave={forSlave}）。");
+                Fail(describeFailure
+                    ? $"奴隶床属性不匹配（床 ForSlaves={bed.ForSlaves}，授权机械体 Slave={forSlave}）。"
+                    : string.Empty);
                 if (!collecting)
                 {
                     return first;
@@ -1079,6 +1102,12 @@ namespace MAP_MechanoidMechanitor
 
         public static string? EvaluateCurrentJobInterruptible(Pawn syntheticCompanion, List<string>? failures)
         {
+            return EvaluateJobInterruptibility(syntheticCompanion, failures, describeFailure: true);
+        }
+
+        private static string? EvaluateJobInterruptibility(
+            Pawn syntheticCompanion, List<string>? failures, bool describeFailure)
+        {
             bool collecting = failures != null;
             string? first = null;
 
@@ -1096,8 +1125,9 @@ namespace MAP_MechanoidMechanitor
 
             if (curJob.playerForced)
             {
-                Fail(
-                    $"当前 Job 为玩家强制（playerForced，JobDef={curJob.def?.defName ?? "null"}）。");
+                Fail(describeFailure
+                    ? $"当前 Job 为玩家强制（playerForced，JobDef={curJob.def?.defName ?? "null"}）。"
+                    : string.Empty);
                 if (!collecting)
                 {
                     return first;
@@ -1114,9 +1144,9 @@ namespace MAP_MechanoidMechanitor
             }
             else if (curJob.def.forceCompleteBeforeNextJob)
             {
-                Fail(
-                    $"当前 JobDef 要求完成后才能接下一个任务（forceCompleteBeforeNextJob，"
-                    + $"{curJob.def.defName}）。");
+                Fail(describeFailure
+                    ? $"当前 JobDef 要求完成后才能接下一个任务（forceCompleteBeforeNextJob，{curJob.def.defName}）。"
+                    : string.Empty);
                 if (!collecting)
                 {
                     return first;
@@ -1125,9 +1155,9 @@ namespace MAP_MechanoidMechanitor
 
             if (syntheticCompanion.jobs != null && !syntheticCompanion.jobs.IsCurrentJobPlayerInterruptible())
             {
-                Fail(
-                    $"IsCurrentJobPlayerInterruptible 不允许中断（JobDef="
-                    + $"{curJob.def?.defName ?? "null"}）。");
+                Fail(describeFailure
+                    ? $"IsCurrentJobPlayerInterruptible 不允许中断（JobDef={curJob.def?.defName ?? "null"}）。"
+                    : string.Empty);
             }
 
             return collecting ? (failures!.Count > 0 ? first : null) : first;
