@@ -2026,6 +2026,8 @@ namespace MAP_MechanoidMechanitor
         /// </summary>
         private sealed class ReferencePawnEqualityComparer : IEqualityComparer<Pawn>
         {
+            public static readonly ReferencePawnEqualityComparer Instance = new ReferencePawnEqualityComparer();
+
             public bool Equals(Pawn? x, Pawn? y)
             {
                 return ReferenceEquals(x, y);
@@ -3727,7 +3729,6 @@ namespace MAP_MechanoidMechanitor
                 dynamicAllocationRecords ??= new List<DataProcessingDynamicAllocationRecord>();
                 dynamicTargetRecords ??= new List<DataProcessingDynamicTargetRecord>();
                 records.RemoveAll(record => record == null || record.steps <= 0);
-                specializationRecords.RemoveAll(record => record == null);
                 dynamicAllocationRecords.RemoveAll(record => record == null);
                 dynamicTargetRecords.RemoveAll(record => record == null);
                 RebuildCaches();
@@ -4730,33 +4731,69 @@ namespace MAP_MechanoidMechanitor
 
             specializationRecords ??= new List<DataProcessingSpecializationRecord>();
 
-            Dictionary<Pawn, DataProcessingSpecializationRecord> validByTarget =
-                new Dictionary<Pawn, DataProcessingSpecializationRecord>();
+            var retainedTargets = new HashSet<Pawn>(ReferencePawnEqualityComparer.Instance);
             for (int i = specializationRecords.Count - 1; i >= 0; i--)
             {
                 DataProcessingSpecializationRecord? record = specializationRecords[i];
+                Pawn? overseer = record?.overseer;
+                Pawn? target = record?.target;
                 if (record == null
-                    || record.overseer == null
-                    || record.target == null
-                    || !DataProcessingAllocationUtility.IsValidAllocationPair(
-                        record.overseer,
-                        record.target))
+                    || overseer == null || target == null
+                    || overseer.Discarded || target.Discarded)
                 {
                     specializationRecords.RemoveAt(i);
                     continue;
                 }
 
-                // 同一 target 只保留一个有效记录，其余视为重复配置清理。
-                if (validByTarget.ContainsKey(record.target))
+                record.specialization = DataProcessingAllocationUtility.NormalizeSpecialization(record.specialization);
+                if (!retainedTargets.Add(target))
                 {
                     specializationRecords.RemoveAt(i);
                     continue;
                 }
 
-                validByTarget[record.target] = record;
+                // 保留休眠目标的特化，复活后再按实际监管关系接续。
+                if (IsSpecializationPawnDormant(target))
+                {
+                    continue;
+                }
+
+                Pawn? currentOverseer = ResolveSpecializationOverseer(target);
+                if (currentOverseer != null && !ReferenceEquals(currentOverseer, overseer))
+                {
+                    record.overseer = currentOverseer;
+                    overseer = currentOverseer;
+                }
+
+                // 暂时失去监管时，已有的动态目标配置允许关系休眠。
+                bool relationDormant = currentOverseer == null
+                    && GetDynamicTargetRecord(overseer: null, target: target) != null;
+                if (!relationDormant && !IsSpecializationPawnDormant(overseer)
+                    && !IsValidAllocationPairForList(overseer, target))
+                {
+                    specializationRecords.RemoveAt(i);
+                }
             }
 
             RebuildSpecializationCaches();
+        }
+
+        private Pawn? ResolveSpecializationOverseer(Pawn target)
+        {
+            Pawn? external = DataProcessingOverseerResolver.GetAllocationOverseer(target);
+            if (external != null && !ReferenceEquals(external, target)
+                && !external.Discarded && !IsSpecializationPawnDormant(external)
+                && IsValidAllocationPairForList(external, target))
+            {
+                return external;
+            }
+
+            return IsValidAllocationPairForList(target, target) ? target : null;
+        }
+
+        private static bool IsSpecializationPawnDormant(Pawn pawn)
+        {
+            return pawn.Dead || pawn.Destroyed || pawn.health?.isBeingKilled == true;
         }
 
         private static void RemoveHediff(Pawn pawn, HediffDef? def)
