@@ -1183,19 +1183,10 @@ namespace MAP_MechanoidMechanitor.Scenarios
         {
             MechanoidOvermindUiStyle.DrawPanel(rect, cornerMarks: false);
 
-            if (!Prefs.DevMode)
+            bool showDevToggle = Prefs.DevMode;
+            if (!showDevToggle)
             {
-                devControlsEnabled = false;
-                bootLoopTestEnabled = false;
-                forceMojibakeDialogue = false;
-                showDetailedGoodsPrice = false;
-            }
-
-            if (!devControlsEnabled)
-            {
-                bootLoopTestEnabled = false;
-                forceMojibakeDialogue = false;
-                showDetailedGoodsPrice = false;
+                SetDevControlsEnabled(false);
             }
 
             const float edgePad = 8f;
@@ -1206,7 +1197,6 @@ namespace MAP_MechanoidMechanitor.Scenarios
             const float maxRatingW = 112f;
             const float loopW = 144f;
 
-            bool showDevToggle = Prefs.DevMode;
             bool showQuickControls = showDevToggle && devControlsEnabled;
             bool freezeDev = !bootPage && transitioning;
             float rightClusterW = disconnectW
@@ -1280,13 +1270,7 @@ namespace MAP_MechanoidMechanitor.Scenarios
                         toggleRect,
                         "DEV",
                         ref enabled);
-                    devControlsEnabled = enabled;
-                    if (!devControlsEnabled)
-                    {
-                        bootLoopTestEnabled = false;
-                        forceMojibakeDialogue = false;
-                        showDetailedGoodsPrice = false;
-                    }
+                    SetDevControlsEnabled(enabled);
                 }
             }
 
@@ -1309,6 +1293,20 @@ namespace MAP_MechanoidMechanitor.Scenarios
                     new Rect(cursorX, buttonY, creditsW, buttonH), "额度+1000", shortcutsEnabled))
                     DevAdjustPurgeCredits(1000);
                 GUI.enabled = previousEnabled;
+            }
+        }
+
+        private void SetDevControlsEnabled(bool enabled)
+        {
+            if (devControlsEnabled == enabled)
+                return;
+
+            devControlsEnabled = enabled;
+            if (!enabled)
+            {
+                bootLoopTestEnabled = false;
+                forceMojibakeDialogue = false;
+                showDetailedGoodsPrice = false;
             }
         }
 
