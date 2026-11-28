@@ -20,7 +20,13 @@ namespace MAP_MechanoidMechanitor
 
         public override IEnumerable<Gizmo> GetGizmos()
         {
-            foreach (Gizmo gizmo in base.GetGizmos())
+            IEnumerable<Gizmo> original = base.GetGizmos();
+            return DebugSettings.ShowDevGizmos ? ReplaceDevFormingActions(original) : original;
+        }
+
+        private IEnumerable<Gizmo> ReplaceDevFormingActions(IEnumerable<Gizmo> original)
+        {
+            foreach (Gizmo gizmo in original)
             {
                 // 原版开发者 Gizmo 操作 Bill_Mech.formingTicks/gestationCycles；
                 // 量产型培育仓真实计时源是 CompMassProductionMechGestator.remainingTicks，故仅替换 action。
