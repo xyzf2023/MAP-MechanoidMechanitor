@@ -234,19 +234,22 @@ namespace MAP_MechanoidMechanitor.Scenarios
                     ? def.GetSupportPointsFactorForLevel(covenantLevelSnapshot)
                     : SymbiosisCovenantJointOperationDef.LegacySupportPointsFactor;
 
-                int preTick = tickManager?.TicksGame ?? 0;
-                LogDeploymentDiagnostic(
-                    "QuestAccepted",
-                    "actionId=" + (actionId ?? "-")
-                    + " | stage=" + stage
-                    + " | currentTick=" + preTick
-                    + " | operationExpireTick=" + operationExpireTick
-                    + " | operationExpireTickNote=15DayTimeoutNotReinforceWait"
-                    + " | target=" + (targetWorldObject?.Label ?? "-")
-                    + " | targetFaction=" + (targetFaction?.Name ?? "-")
-                    + " | participantCount=" + (participantFactions?.Count ?? 0)
-                    + " | targetIsMapParent=" + (targetWorldObject is MapParent)
-                    + " | targetHasMap=" + (((targetWorldObject as MapParent)?.HasMap) ?? false));
+                if (Prefs.DevMode)
+                {
+                    int preTick = tickManager?.TicksGame ?? 0;
+                    SymbiosisCovenantJointOperationDiagnostics.Log(
+                        "QuestAccepted",
+                        "actionId=" + (actionId ?? "-")
+                        + " | stage=" + stage
+                        + " | currentTick=" + preTick
+                        + " | operationExpireTick=" + operationExpireTick
+                        + " | operationExpireTickNote=15DayTimeoutNotReinforceWait"
+                        + " | target=" + (targetWorldObject?.Label ?? "-")
+                        + " | targetFaction=" + (targetFaction?.Name ?? "-")
+                        + " | participantCount=" + (participantFactions?.Count ?? 0)
+                        + " | targetIsMapParent=" + (targetWorldObject is MapParent)
+                        + " | targetHasMap=" + (((targetWorldObject as MapParent)?.HasMap) ?? false));
+                }
 
                 // 接取时若目标地图已经存在（玩家先进入/生成地图后接取任务），
                 // 正式补登记为已进入地图阶段。该地图并非本次行动生成，generatedAfterAcceptance=false。
@@ -310,16 +313,19 @@ namespace MAP_MechanoidMechanitor.Scenarios
                 targetMapWasGeneratedByThisOperation |= generatedAfterAcceptance;
             }
 
-            LogDeploymentDiagnostic(
-                "TargetMapRegistered",
-                "actionId=" + (actionId ?? "-")
-                + " | stage=" + stage
-                + " | registrationSource=" + (registrationSource ?? "-")
-                + " | generatedAfterAcceptance=" + generatedAfterAcceptance
-                + " | targetMapWasGeneratedByThisOperation=" + targetMapWasGeneratedByThisOperation
-                + " | deploymentDueTick=" + deploymentDueTick
-                + " | threatInitializationDeadlineTick=" + threatInitializationDeadlineTick
-                + " | target=" + (targetWorldObject?.Label ?? "-"));
+            if (Prefs.DevMode)
+            {
+                SymbiosisCovenantJointOperationDiagnostics.Log(
+                    "TargetMapRegistered",
+                    "actionId=" + (actionId ?? "-")
+                    + " | stage=" + stage
+                    + " | registrationSource=" + (registrationSource ?? "-")
+                    + " | generatedAfterAcceptance=" + generatedAfterAcceptance
+                    + " | targetMapWasGeneratedByThisOperation=" + targetMapWasGeneratedByThisOperation
+                    + " | deploymentDueTick=" + deploymentDueTick
+                    + " | threatInitializationDeadlineTick=" + threatInitializationDeadlineTick
+                    + " | target=" + (targetWorldObject?.Label ?? "-"));
+            }
         }
 
         public override void QuestPartTick()
@@ -443,27 +449,15 @@ namespace MAP_MechanoidMechanitor.Scenarios
             }
 
             string tag = signal.tag ?? string.Empty;
-            string mapGeneratedTag = targetQuestTag + ".MapGenerated";
-            bool relevant =
-                tag == quest.InitiateSignal
+            bool shouldLog = false;
+            if (Prefs.DevMode && (tag == quest.InitiateSignal
                 || tag == inSignalEnable
-                || tag == mapGeneratedTag
+                || tag == targetQuestTag + ".MapGenerated"
                 || tag == targetQuestTag + ".NoActiveThreats"
-                || tag == targetQuestTag + ".AllEnemiesDefeated";
-
-            // 信号日志节流：每种相关 tag 只记录首次出现，避免重复信号刷屏。
-            bool shouldLog = relevant;
-            if (relevant)
+                || tag == targetQuestTag + ".AllEnemiesDefeated"))
             {
                 loggedRelevantSignals ??= new HashSet<string>();
-                if (loggedRelevantSignals.Contains(tag))
-                {
-                    shouldLog = false;
-                }
-                else
-                {
-                    loggedRelevantSignals.Add(tag);
-                }
+                shouldLog = loggedRelevantSignals.Add(tag);
             }
 
             QuestPartState stateBefore = State;
@@ -478,7 +472,7 @@ namespace MAP_MechanoidMechanitor.Scenarios
                     + " | signalTag=" + tag
                     + " | signalIsInitiate=" + (tag == quest.InitiateSignal)
                     + " | signalIsEnable=" + (tag == inSignalEnable)
-                    + " | signalIsMapGenerated=" + (tag == mapGeneratedTag)
+                    + " | signalIsMapGenerated=" + (tag == targetQuestTag + ".MapGenerated")
                     + " | stateBefore=" + stateBefore
                     + " | stageBefore=" + stageBefore
                     + " | inSignalEnable=" + (inSignalEnable ?? "-")
@@ -541,15 +535,18 @@ namespace MAP_MechanoidMechanitor.Scenarios
 
             if (tag == targetQuestTag + ".MapGenerated")
             {
-                LogDeploymentDiagnostic(
-                    "MapGeneratedSignalReceived",
-                    "signalTag=" + tag
-                    + " | actionId=" + (actionId ?? "-")
-                    + " | stage=" + stage
-                    + " | targetQuestTag=" + (targetQuestTag ?? "-")
-                    + " | target=" + (targetWorldObject?.Label ?? "-")
-                    + " | currentTick=" + (Find.TickManager?.TicksGame ?? 0)
-                    + " | questAccepted=" + IsOperationAccepted);
+                if (Prefs.DevMode)
+                {
+                    SymbiosisCovenantJointOperationDiagnostics.Log(
+                        "MapGeneratedSignalReceived",
+                        "signalTag=" + tag
+                        + " | actionId=" + (actionId ?? "-")
+                        + " | stage=" + stage
+                        + " | targetQuestTag=" + (targetQuestTag ?? "-")
+                        + " | target=" + (targetWorldObject?.Label ?? "-")
+                        + " | currentTick=" + (Find.TickManager?.TicksGame ?? 0)
+                        + " | questAccepted=" + IsOperationAccepted);
+                }
 
                 // 只登记：目标地图已生成，但此时 SitePartWorker / 守军尚未完成初始化。
                 // 不在本信号调用链里生成援军或判定成功，交由下一 tick 的轻量部署检查处理。
@@ -579,12 +576,15 @@ namespace MAP_MechanoidMechanitor.Scenarios
             Map? map = (targetWorldObject as MapParent)?.Map;
             if (map == null)
             {
-                LogDeploymentDiagnostic(
-                    "MapGeneratedIgnoredNoMap",
-                    "stage=" + stage
-                    + " | target=" + (targetWorldObject?.Label ?? "-")
-                    + " | targetIsMapParent=" + (targetWorldObject is MapParent)
-                    + " | currentTick=" + (Find.TickManager?.TicksGame ?? 0));
+                if (Prefs.DevMode)
+                {
+                    SymbiosisCovenantJointOperationDiagnostics.Log(
+                        "MapGeneratedIgnoredNoMap",
+                        "stage=" + stage
+                        + " | target=" + (targetWorldObject?.Label ?? "-")
+                        + " | targetIsMapParent=" + (targetWorldObject is MapParent)
+                        + " | currentTick=" + (Find.TickManager?.TicksGame ?? 0));
+                }
                 return;
             }
 
@@ -946,40 +946,31 @@ namespace MAP_MechanoidMechanitor.Scenarios
             Map? map = (targetWorldObject as MapParent)?.Map;
             if (map == null)
             {
-                LogDeploymentWaitOnce(
-                    "WaitingForTargetMap",
-                    "reason=MapNull"
-                    + " | stage=" + stage
-                    + " | target=" + (targetWorldObject?.Label ?? "-")
-                    + " | tick=" + now);
+                LogWaitingForTargetMap("MapNull", now);
                 return;
             }
 
             if (map.Disposed)
             {
-                LogDeploymentWaitOnce(
-                    "WaitingForTargetMap",
-                    "reason=MapDisposed"
-                    + " | stage=" + stage
-                    + " | target=" + (targetWorldObject?.Label ?? "-")
-                    + " | tick=" + now);
+                LogWaitingForTargetMap("MapDisposed", now);
                 return;
             }
 
             if (!Find.Maps.Contains(map))
             {
-                LogDeploymentWaitOnce(
-                    "WaitingForTargetMap",
-                    "reason=MapNotInFindMaps"
-                    + " | stage=" + stage
-                    + " | target=" + (targetWorldObject?.Label ?? "-")
-                    + " | tick=" + now);
+                LogWaitingForTargetMap("MapNotInFindMaps", now);
                 return;
             }
 
             // 必须确认玩家单位确实在目标地图（兼容纯机械族殖民地：pawn.Faction == OfPlayer）。
             if (!HasPlayerControlledPawnOnTargetMap(map))
             {
+                const string waitEvent = "WaitingForPlayerPawn";
+                if (!TryBeginDeploymentWaitLog(waitEvent))
+                {
+                    return;
+                }
+
                 int allSpawned = map.mapPawns.AllPawnsSpawned.Count;
                 bool playerFactionNull = Faction.OfPlayer == null;
                 int playerPawnCount = 0;
@@ -1005,8 +996,8 @@ namespace MAP_MechanoidMechanitor.Scenarios
                     }
                 }
 
-                LogDeploymentWaitOnce(
-                    "WaitingForPlayerPawn",
+                SymbiosisCovenantJointOperationDiagnostics.Log(
+                    waitEvent,
                     "reason=NoPlayerControlledPawnOnTargetMap"
                     + " | stage=" + stage
                     + " | map=" + map.GetUniqueLoadID()
@@ -1021,9 +1012,9 @@ namespace MAP_MechanoidMechanitor.Scenarios
             // 玩家单位确已到场：设置 playerEngaged，否则任何成功路径都无法通过。
             // 普通友军、盟约援军、敌方单位都不算玩家到场。
             ClearDeploymentWaitReason();
-            if (!playerEngaged)
+            if (!playerEngaged && Prefs.DevMode)
             {
-                LogDeploymentDiagnostic(
+                SymbiosisCovenantJointOperationDiagnostics.Log(
                     "PlayerPawnConfirmed",
                     "stage=" + stage
                     + " | map=" + map.GetUniqueLoadID()
@@ -1035,7 +1026,15 @@ namespace MAP_MechanoidMechanitor.Scenarios
             // 必须观察到真实目标威胁（守军/敌对单位曾经生成）。
             if (!TryConfirmTargetThreat(map))
             {
-                // 统计（仅用于诊断日志，不改变 FactionOutpostThreatUtility 的业务判断）。
+                const string waitEvent = "WaitingForTargetThreat";
+                bool logWait = TryBeginDeploymentWaitLog(waitEvent);
+                bool timedOut = now >= threatInitializationDeadlineTick;
+                // 只有等待诊断或正式超时警告需要守军统计。
+                if (!logWait && !timedOut)
+                {
+                    return;
+                }
+
                 int targetPawnTotal = 0;
                 int targetPawnStanding = 0;
                 Faction? tf = targetFaction;
@@ -1058,23 +1057,25 @@ namespace MAP_MechanoidMechanitor.Scenarios
 
                 bool garrisonInit = targetWorldObject is MAPFactionOutpost gOutpost
                     && gOutpost.MapGarrisonInitialized;
-                string targetType = targetWorldObject?.GetType().Name ?? "-";
 
-                LogDeploymentWaitOnce(
-                    "WaitingForTargetThreat",
-                    "reason=TargetThreatNotConfirmed"
-                    + " | stage=" + stage
-                    + " | targetType=" + targetType
-                    + " | targetFaction=" + (tf?.Name ?? "-")
-                    + " | garrisonInitialized=" + garrisonInit
-                    + " | targetThreatConfirmed=" + targetThreatConfirmed
-                    + " | targetPawnTotal=" + targetPawnTotal
-                    + " | targetPawnStanding=" + targetPawnStanding
-                    + " | tick=" + now
-                    + " | deadline=" + threatInitializationDeadlineTick);
+                if (logWait)
+                {
+                    SymbiosisCovenantJointOperationDiagnostics.Log(
+                        waitEvent,
+                        "reason=TargetThreatNotConfirmed"
+                        + " | stage=" + stage
+                        + " | targetType=" + (targetWorldObject?.GetType().Name ?? "-")
+                        + " | targetFaction=" + (tf?.Name ?? "-")
+                        + " | garrisonInitialized=" + garrisonInit
+                        + " | targetThreatConfirmed=" + targetThreatConfirmed
+                        + " | targetPawnTotal=" + targetPawnTotal
+                        + " | targetPawnStanding=" + targetPawnStanding
+                        + " | tick=" + now
+                        + " | deadline=" + threatInitializationDeadlineTick);
+                }
 
                 // 初始化窗口内尚未观察到目标威胁：继续等待，超出窗口则无效结束。
-                if (now >= threatInitializationDeadlineTick)
+                if (timedOut)
                 {
                     Log.Warning(
                         JointOpLogPrefix + " Event=TargetThreatInitializationTimedOut"
@@ -1098,13 +1099,16 @@ namespace MAP_MechanoidMechanitor.Scenarios
 
             // 已确认目标威胁，即将真正部署援军。
             ClearDeploymentWaitReason();
-            LogDeploymentDiagnostic(
-                "DeploymentStarted",
-                "actionId=" + (actionId ?? "-")
-                + " | stage=" + stage
-                + " | target=" + (targetWorldObject?.Label ?? "-")
-                + " | targetThreatPointsAtDeployment=pending"
-                + " | currentTick=" + now);
+            if (Prefs.DevMode)
+            {
+                SymbiosisCovenantJointOperationDiagnostics.Log(
+                    "DeploymentStarted",
+                    "actionId=" + (actionId ?? "-")
+                    + " | stage=" + stage
+                    + " | target=" + (targetWorldObject?.Label ?? "-")
+                    + " | targetThreatPointsAtDeployment=pending"
+                    + " | currentTick=" + now);
+            }
 
             // 真正部署援军：只有成功才进入 ReinforcementsDeployed，否则进入无效结束，
             // 绝不能把失败的部署覆盖成“已部署”状态。
@@ -1391,36 +1395,39 @@ namespace MAP_MechanoidMechanitor.Scenarios
             float total = threat * factor;
             totalSupportPointsAtDeployment = total;
 
-            LogDeploymentDiagnostic(
-                "SupportPointsCalculated",
-                "targetThreatPoints=" + threat
-                + " | supportPointsFactor=" + factor.ToString("F3")
-                + " | covenantLevelSnapshot=" + covenantLevelSnapshot
-                + " | totalSupportPoints=" + total.ToString("F1")
-                + " | targetThreatSource=" + SymbiosisCovenantJointOperationUtility.GetTargetThreatSourceName(targetWorldObject)
-                + (targetWorldObject is MAPMechHiveNode node
-                    ? " | targetNodePhase=" + (node.IsCompleted ? "Completed" : "Building")
-                      + " | targetGarrisonBudget=" + node.GarrisonThreatPoints
-                      + " | targetHasSavedSnapshot=" + node.HasGarrisonThreatPointsSnapshot
-                    : string.Empty)
-                + (targetWorldObject is MAPFactionOutpost outpost
-                    ? " | targetOutpostPhase=" + (outpost.IsCompleted ? "Completed" : "Building")
-                      + " | targetGarrisonBudget=" + outpost.GarrisonThreatPoints
-                      + " | targetHasSavedSnapshot=" + outpost.HasGarrisonThreatPointsSnapshot
-                    : string.Empty)
-                + " | target=" + (targetWorldObject?.Label ?? "-")
-                + " | tick=" + (Find.TickManager?.TicksGame ?? 0));
+            if (Prefs.DevMode)
+            {
+                SymbiosisCovenantJointOperationDiagnostics.Log(
+                    "SupportPointsCalculated",
+                    "targetThreatPoints=" + threat
+                    + " | supportPointsFactor=" + factor.ToString("F3")
+                    + " | covenantLevelSnapshot=" + covenantLevelSnapshot
+                    + " | totalSupportPoints=" + total.ToString("F1")
+                    + " | targetThreatSource=" + SymbiosisCovenantJointOperationUtility.GetTargetThreatSourceName(targetWorldObject)
+                    + (targetWorldObject is MAPMechHiveNode node
+                        ? " | targetNodePhase=" + (node.IsCompleted ? "Completed" : "Building")
+                          + " | targetGarrisonBudget=" + node.GarrisonThreatPoints
+                          + " | targetHasSavedSnapshot=" + node.HasGarrisonThreatPointsSnapshot
+                        : string.Empty)
+                    + (targetWorldObject is MAPFactionOutpost outpost
+                        ? " | targetOutpostPhase=" + (outpost.IsCompleted ? "Completed" : "Building")
+                          + " | targetGarrisonBudget=" + outpost.GarrisonThreatPoints
+                          + " | targetHasSavedSnapshot=" + outpost.HasGarrisonThreatPointsSnapshot
+                        : string.Empty)
+                    + " | target=" + (targetWorldObject?.Label ?? "-")
+                    + " | tick=" + (Find.TickManager?.TicksGame ?? 0));
+            }
 
             supportRecords ??= new List<SymbiosisCovenantJointOperationFactionSupportRecord>();
             spawnedAidTags ??= new List<string>();
 
             // 仅诊断：对每个原始参与派系逐项校验并输出（不改变业务合法性）。
-            if (participantFactions != null)
+            if (Prefs.DevMode && participantFactions != null)
             {
                 foreach (Faction participant in participantFactions)
                 {
                     bool validNow = TryGetParticipantValidity(participant, out string reason);
-                    LogDeploymentDiagnostic(
+                    SymbiosisCovenantJointOperationDiagnostics.Log(
                         "ParticipantValidation",
                         "faction=" + (participant?.Name ?? "-")
                         + " | loadId=" + (participant?.loadID.ToString() ?? "-")
@@ -1432,12 +1439,15 @@ namespace MAP_MechanoidMechanitor.Scenarios
             // 只将点数分给部署时仍有效、且能生成战斗编组的参与派系（最多 maxParticipants）。
             List<Faction> valid = ValidParticipantsNow();
 
-            LogDeploymentDiagnostic(
-                "ParticipantsValidated",
-                "configuredParticipantCount=" + (participantFactions?.Count ?? 0)
-                + " | validParticipantCount=" + valid.Count
-                + " | validFactionNames=" + string.Join(",", valid.Select(f => f.Name))
-                + " | tick=" + (Find.TickManager?.TicksGame ?? 0));
+            if (Prefs.DevMode)
+            {
+                SymbiosisCovenantJointOperationDiagnostics.Log(
+                    "ParticipantsValidated",
+                    "configuredParticipantCount=" + (participantFactions?.Count ?? 0)
+                    + " | validParticipantCount=" + valid.Count
+                    + " | validFactionNames=" + string.Join(",", valid.Select(f => f.Name))
+                    + " | tick=" + (Find.TickManager?.TicksGame ?? 0));
+            }
 
             if (valid.Count == 0)
             {
@@ -1461,16 +1471,19 @@ namespace MAP_MechanoidMechanitor.Scenarios
                     && (int)faction.def.techLevel >= (int)def.industrialArrivalThreshold);
 
             TechLevel highestParticipantTechLevel = TechLevel.Animal;
-            foreach (Faction validFaction in valid)
+            if (Prefs.DevMode)
             {
-                if (validFaction == null)
+                foreach (Faction validFaction in valid)
                 {
-                    continue;
-                }
+                    if (validFaction == null)
+                    {
+                        continue;
+                    }
 
-                if ((int)validFaction.def.techLevel > (int)highestParticipantTechLevel)
-                {
-                    highestParticipantTechLevel = validFaction.def.techLevel;
+                    if ((int)validFaction.def.techLevel > (int)highestParticipantTechLevel)
+                    {
+                        highestParticipantTechLevel = validFaction.def.techLevel;
+                    }
                 }
             }
 
@@ -1493,21 +1506,29 @@ namespace MAP_MechanoidMechanitor.Scenarios
                 List<Pawn>? pawns = GenerateCombatGroup(participant, points, targetMap, def);
                 if (pawns == null || pawns.Count == 0)
                 {
-                    LogDeploymentDiagnostic(
-                        "PawnGenerationSkipped",
-                        "reason=" + (pawns == null ? "GenerateCombatGroupReturnedNull" : "GenerateCombatGroupReturnedZero")
-                        + " | faction=" + participant.Name
-                        + " | points=" + points.ToString("F1"));
+                    if (Prefs.DevMode)
+                    {
+                        SymbiosisCovenantJointOperationDiagnostics.Log(
+                            "PawnGenerationSkipped",
+                            "reason=" + (pawns == null ? "GenerateCombatGroupReturnedNull" : "GenerateCombatGroupReturnedZero")
+                            + " | faction=" + participant.Name
+                            + " | points=" + points.ToString("F1"));
+                    }
                     continue;
                 }
 
-                LogDeploymentDiagnostic(
-                    "SupportAllocated",
-                    "faction=" + participant.Name
-                    + " | assignedPoints=" + points.ToString("F1")
-                    + " | canGenerateCombatGroup=" + CanGenerateCombatGroup(participant)
-                    + " | arrivalModePlanned=" + plannedArrivalMode
-                    + " | pawnCount=" + pawns.Count);
+                // 此查询会抽取随机编组，保留原有调用顺序以免改变后续援军的生成结果。
+                bool canGenerateCombatGroup = CanGenerateCombatGroup(participant);
+                if (Prefs.DevMode)
+                {
+                    SymbiosisCovenantJointOperationDiagnostics.Log(
+                        "SupportAllocated",
+                        "faction=" + participant.Name
+                        + " | assignedPoints=" + points.ToString("F1")
+                        + " | canGenerateCombatGroup=" + canGenerateCombatGroup
+                        + " | arrivalModePlanned=" + plannedArrivalMode
+                        + " | pawnCount=" + pawns.Count);
+                }
 
                 string aidTag = MakeAidTag(targetMap, participant);
                 pendingGroups.Add(new PendingJointOperationAidGroup(participant, points, pawns, aidTag));
@@ -1574,21 +1595,24 @@ namespace MAP_MechanoidMechanitor.Scenarios
 
             // 统一抵达方式完成判定后输出日志：覆盖纯低科技 EdgeWalkIn、高科技空投成功、
             // 以及高科技整批回退 EdgeWalkIn 三种情况，便于排查抵达方式分歧。
-            LogDeploymentDiagnostic(
-                "OperationArrivalModeResolved",
-                "actionId=" + (actionId ?? "-")
-                + " | validParticipantCount=" + valid.Count
-                + " | pendingGroupCount=" + pendingGroups.Count
-                + " | totalPawnCount=" + allPendingPawns.Count
-                + " | highestParticipantTechLevel=" + highestParticipantTechLevel
-                + " | industrialArrivalThreshold=" + def.industrialArrivalThreshold
-                + " | quickDropRequested=" + operationQuickDropRequested
-                + " | safeCellsResolved=" + safeCellsResolved
-                + " | preparedPodsResolved=" + preparedPodsResolved
-                + " | plannedArrivalMode=" + plannedArrivalMode
-                + " | actualArrivalMode=" + actualOperationArrivalMode
-                + " | fallbackReason=" + fallbackReason
-                + " | map=" + targetMap.GetUniqueLoadID());
+            if (Prefs.DevMode)
+            {
+                SymbiosisCovenantJointOperationDiagnostics.Log(
+                    "OperationArrivalModeResolved",
+                    "actionId=" + (actionId ?? "-")
+                    + " | validParticipantCount=" + valid.Count
+                    + " | pendingGroupCount=" + pendingGroups.Count
+                    + " | totalPawnCount=" + allPendingPawns.Count
+                    + " | highestParticipantTechLevel=" + highestParticipantTechLevel
+                    + " | industrialArrivalThreshold=" + def.industrialArrivalThreshold
+                    + " | quickDropRequested=" + operationQuickDropRequested
+                    + " | safeCellsResolved=" + safeCellsResolved
+                    + " | preparedPodsResolved=" + preparedPodsResolved
+                    + " | plannedArrivalMode=" + plannedArrivalMode
+                    + " | actualArrivalMode=" + actualOperationArrivalMode
+                    + " | fallbackReason=" + fallbackReason
+                    + " | map=" + targetMap.GetUniqueLoadID());
+            }
 
             // 阶段3：统一部署。单个派系仅执行已确定的抵达方式。
             int generated = 0;
@@ -1622,12 +1646,15 @@ namespace MAP_MechanoidMechanitor.Scenarios
                         group.Faction, group.Points, group.Pawns.Count, group.AidTag));
                     spawnedAidTags.Add(group.AidTag);
                     generated++;
-                    LogDeploymentDiagnostic(
-                        "FactionAidDeployed",
-                        "faction=" + group.Faction.Name
-                        + " | aidTag=" + group.AidTag
-                        + " | pawnCount=" + group.Pawns.Count
-                        + " | arrivalMode=" + actualOperationArrivalMode);
+                    if (Prefs.DevMode)
+                    {
+                        SymbiosisCovenantJointOperationDiagnostics.Log(
+                            "FactionAidDeployed",
+                            "faction=" + group.Faction.Name
+                            + " | aidTag=" + group.AidTag
+                            + " | pawnCount=" + group.Pawns.Count
+                            + " | arrivalMode=" + actualOperationArrivalMode);
+                    }
                 }
             }
             else
@@ -1650,12 +1677,15 @@ namespace MAP_MechanoidMechanitor.Scenarios
                         group.Faction, group.Points, group.Pawns.Count, group.AidTag));
                     spawnedAidTags.Add(group.AidTag);
                     generated++;
-                    LogDeploymentDiagnostic(
-                        "FactionAidDeployed",
-                        "faction=" + group.Faction.Name
-                        + " | aidTag=" + group.AidTag
-                        + " | pawnCount=" + group.Pawns.Count
-                        + " | arrivalMode=" + actualOperationArrivalMode);
+                    if (Prefs.DevMode)
+                    {
+                        SymbiosisCovenantJointOperationDiagnostics.Log(
+                            "FactionAidDeployed",
+                            "faction=" + group.Faction.Name
+                            + " | aidTag=" + group.AidTag
+                            + " | pawnCount=" + group.Pawns.Count
+                            + " | arrivalMode=" + actualOperationArrivalMode);
+                    }
                 }
             }
 
@@ -1672,13 +1702,16 @@ namespace MAP_MechanoidMechanitor.Scenarios
                 return false;
             }
 
-            LogDeploymentDiagnostic(
-                "DeploymentSucceeded",
-                "generatedFactionCount=" + generated
-                + " | spawnedAidTagCount=" + (spawnedAidTags?.Count ?? 0)
-                + " | supportRecordCount=" + (supportRecords?.Count ?? 0)
-                + " | target=" + (targetWorldObject?.Label ?? "-")
-                + " | tick=" + (Find.TickManager?.TicksGame ?? 0));
+            if (Prefs.DevMode)
+            {
+                SymbiosisCovenantJointOperationDiagnostics.Log(
+                    "DeploymentSucceeded",
+                    "generatedFactionCount=" + generated
+                    + " | spawnedAidTagCount=" + (spawnedAidTags?.Count ?? 0)
+                    + " | supportRecordCount=" + (supportRecords?.Count ?? 0)
+                    + " | target=" + (targetWorldObject?.Label ?? "-")
+                    + " | tick=" + (Find.TickManager?.TicksGame ?? 0));
+            }
 
             if (spawnedAidTags != null && spawnedAidTags.Count > 0 && targetWorldObject != null)
             {
@@ -1965,21 +1998,24 @@ namespace MAP_MechanoidMechanitor.Scenarios
                     {
                         dropCells = selected;
 
-                        LogDeploymentDiagnostic(
-                            "SafeJointOperationDropZoneResolved",
-                            "faction=-"
-                            + " | requiredCount=" + requiredCount
-                            + " | attemptedSafeAnchors=" + attemptedSafeAnchors
-                            + " | cachedRegionCount=" + regionCanReachEdgeCache.Count
-                            + " | success=true"
-                            + " | dropCellCount=" + dropCells.Count
-                            + " | configuredSearchRadius="
-                            + QuickDropAnchorSearchRadius.ToString("F2")
-                            + " | maxRadialPatternRadius="
-                            + GenRadial.MaxRadialPatternRadius.ToString("F2")
-                            + " | effectiveSearchRadius="
-                            + effectiveSearchRadius.ToString("F2")
-                            + " | map=" + map.GetUniqueLoadID());
+                        if (Prefs.DevMode)
+                        {
+                            SymbiosisCovenantJointOperationDiagnostics.Log(
+                                "SafeJointOperationDropZoneResolved",
+                                "faction=-"
+                                + " | requiredCount=" + requiredCount
+                                + " | attemptedSafeAnchors=" + attemptedSafeAnchors
+                                + " | cachedRegionCount=" + regionCanReachEdgeCache.Count
+                                + " | success=true"
+                                + " | dropCellCount=" + dropCells.Count
+                                + " | configuredSearchRadius="
+                                + QuickDropAnchorSearchRadius.ToString("F2")
+                                + " | maxRadialPatternRadius="
+                                + GenRadial.MaxRadialPatternRadius.ToString("F2")
+                                + " | effectiveSearchRadius="
+                                + effectiveSearchRadius.ToString("F2")
+                                + " | map=" + map.GetUniqueLoadID());
+                        }
 
                         return true;
                     }
@@ -1994,21 +2030,24 @@ namespace MAP_MechanoidMechanitor.Scenarios
 
             dropCells.Clear();
 
-            LogDeploymentDiagnostic(
-                "SafeJointOperationDropZoneResolved",
-                "faction=-"
-                + " | requiredCount=" + requiredCount
-                + " | attemptedSafeAnchors=" + attemptedSafeAnchors
-                + " | cachedRegionCount=" + regionCanReachEdgeCache.Count
-                + " | success=false"
-                + " | dropCellCount=0"
-                + " | configuredSearchRadius="
-                + QuickDropAnchorSearchRadius.ToString("F2")
-                + " | maxRadialPatternRadius="
-                + GenRadial.MaxRadialPatternRadius.ToString("F2")
-                + " | effectiveSearchRadius="
-                + effectiveSearchRadius.ToString("F2")
-                + " | map=" + map.GetUniqueLoadID());
+            if (Prefs.DevMode)
+            {
+                SymbiosisCovenantJointOperationDiagnostics.Log(
+                    "SafeJointOperationDropZoneResolved",
+                    "faction=-"
+                    + " | requiredCount=" + requiredCount
+                    + " | attemptedSafeAnchors=" + attemptedSafeAnchors
+                    + " | cachedRegionCount=" + regionCanReachEdgeCache.Count
+                    + " | success=false"
+                    + " | dropCellCount=0"
+                    + " | configuredSearchRadius="
+                    + QuickDropAnchorSearchRadius.ToString("F2")
+                    + " | maxRadialPatternRadius="
+                    + GenRadial.MaxRadialPatternRadius.ToString("F2")
+                    + " | effectiveSearchRadius="
+                    + effectiveSearchRadius.ToString("F2")
+                    + " | map=" + map.GetUniqueLoadID());
+            }
 
             return false;
         }
@@ -2255,12 +2294,15 @@ namespace MAP_MechanoidMechanitor.Scenarios
 
             QuestUtility.AddQuestTag(lord, aidTag);
 
-            LogDeploymentDiagnostic(
-                "LordCreated",
-                "faction=" + (faction?.Name ?? "-")
-                + " | lord=" + lord.GetUniqueLoadID()
-                + " | aidTag=" + (aidTag ?? "-")
-                + " | ownedPawnCount=" + (lord.ownedPawns?.Count ?? 0));
+            if (Prefs.DevMode)
+            {
+                SymbiosisCovenantJointOperationDiagnostics.Log(
+                    "LordCreated",
+                    "faction=" + (faction?.Name ?? "-")
+                    + " | lord=" + lord.GetUniqueLoadID()
+                    + " | aidTag=" + (aidTag ?? "-")
+                    + " | ownedPawnCount=" + (lord.ownedPawns?.Count ?? 0));
+            }
 
             return true;
         }
@@ -2366,20 +2408,23 @@ namespace MAP_MechanoidMechanitor.Scenarios
             CommandReinforcementsLeave();
             ApplySuccessOutcome();
 
-            LogDeploymentDiagnostic(
-                "OperationSucceeded",
-                "actionId=" + (actionId ?? "-")
-                + " | questId=" + (quest?.id.ToString() ?? "-")
-                + " | target=" + (targetWorldObject?.Label ?? "-")
-                + " | reason=" + reason
-                + " | completionBeforeAcceptance=" + completionBeforeAcceptance
-                + " | stageBeforeSuccess=" + stageBeforeSuccess
-                + " | reinforcementsGenerated=" + reinforcementsGeneratedSnapshot
-                + " | playerEngaged=" + playerEngagedSnapshot
-                + " | targetThreatConfirmed=" + targetThreatConfirmedSnapshot
-                + " | spawnedAidTagCount=" + (spawnedAidTags?.Count ?? 0)
-                + " | hasReachedCombatReady=" + hasReachedCombatReadySnapshot
-                + " | tick=" + (Find.TickManager?.TicksGame ?? 0));
+            if (Prefs.DevMode)
+            {
+                SymbiosisCovenantJointOperationDiagnostics.Log(
+                    "OperationSucceeded",
+                    "actionId=" + (actionId ?? "-")
+                    + " | questId=" + (quest?.id.ToString() ?? "-")
+                    + " | target=" + (targetWorldObject?.Label ?? "-")
+                    + " | reason=" + reason
+                    + " | completionBeforeAcceptance=" + completionBeforeAcceptance
+                    + " | stageBeforeSuccess=" + stageBeforeSuccess
+                    + " | reinforcementsGenerated=" + reinforcementsGeneratedSnapshot
+                    + " | playerEngaged=" + playerEngagedSnapshot
+                    + " | targetThreatConfirmed=" + targetThreatConfirmedSnapshot
+                    + " | spawnedAidTagCount=" + (spawnedAidTags?.Count ?? 0)
+                    + " | hasReachedCombatReady=" + hasReachedCombatReadySnapshot
+                    + " | tick=" + (Find.TickManager?.TicksGame ?? 0));
+            }
 
             quest?.End(QuestEndOutcome.Success);
         }
@@ -2850,37 +2895,30 @@ namespace MAP_MechanoidMechanitor.Scenarios
 
         // ===== 内部辅助 =====
 
-        /// <summary>
-        /// 正常流程的详细诊断日志：仅在开发者模式下输出，统一前缀 [MAP-机械族机械师] 联合行动：。
-        /// </summary>
-        private static void LogDeploymentDiagnostic(string eventName, string details)
+        private void LogWaitingForTargetMap(string reason, int now)
         {
-            if (!Prefs.DevMode)
+            const string waitEvent = "WaitingForTargetMap";
+            if (TryBeginDeploymentWaitLog(waitEvent))
             {
-                return;
+                SymbiosisCovenantJointOperationDiagnostics.Log(
+                    waitEvent,
+                    "reason=" + reason
+                    + " | stage=" + stage
+                    + " | target=" + (targetWorldObject?.Label ?? "-")
+                    + " | tick=" + now);
             }
-
-            Log.Message(JointOpLogPrefix + " Event=" + eventName + " | " + details);
         }
 
-        /// <summary>
-        /// 等待类日志：同一种 eventName（即同一种等待原因）连续出现只记录一次，
-        /// 原因改变后才允许再次输出，避免每 tick 刷屏。仅在开发者模式下输出。
-        /// </summary>
-        private void LogDeploymentWaitOnce(string eventName, string details)
+        // 先判断开发者模式和等待原因，再收集本次日志的数据。
+        private bool TryBeginDeploymentWaitLog(string eventName)
         {
-            if (!Prefs.DevMode)
+            if (!Prefs.DevMode || lastDeploymentWaitReason == eventName)
             {
-                return;
-            }
-
-            if (lastDeploymentWaitReason == eventName)
-            {
-                return;
+                return false;
             }
 
             lastDeploymentWaitReason = eventName;
-            Log.Message(JointOpLogPrefix + " Event=" + eventName + " | " + details);
+            return true;
         }
 
         private void ClearDeploymentWaitReason()
@@ -2894,6 +2932,11 @@ namespace MAP_MechanoidMechanitor.Scenarios
         /// </summary>
         private void LogPostAcceptActivationCheck(int now)
         {
+            if (!Prefs.DevMode)
+            {
+                return;
+            }
+
             MapParent? mapParent = targetWorldObject as MapParent;
             bool targetHasMap = mapParent != null && mapParent.HasMap;
             string inSignal = inSignalEnable ?? "-";
@@ -2943,6 +2986,11 @@ namespace MAP_MechanoidMechanitor.Scenarios
         /// </summary>
         private void LogOperationActiveTargetMapObserved(int now, MapParent mapParent, Map? map)
         {
+            if (!Prefs.DevMode)
+            {
+                return;
+            }
+
             string tags = SymbiosisCovenantJointOperationDiagnostics.FormatQuestTags(mapParent.questTags);
             bool tagPresent = SymbiosisCovenantJointOperationDiagnostics.QuestTagContains(
                 mapParent.questTags, targetQuestTag);

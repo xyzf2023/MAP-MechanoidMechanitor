@@ -83,7 +83,6 @@ namespace MAP_MechanoidMechanitor.Scenarios
             string targetQuestTag =
                 "Quest" + quest.id + ".MAP_SymbiosisCovenantJointOp_Target";
 
-            bool targetIsMapParent = target is MapParent;
             MapParent? mapParent = target as MapParent;
             if (mapParent != null)
             {
@@ -91,6 +90,7 @@ namespace MAP_MechanoidMechanitor.Scenarios
             }
 
             // 诊断（只读）：确认任务生成时 targetQuestTag 是否写入目标 MapParent 的 questTags。
+            if (Prefs.DevMode)
             {
                 List<string>? attachedTags = mapParent?.questTags;
                 bool tagPresentAfterAttach = SymbiosisCovenantJointOperationDiagnostics
@@ -102,7 +102,7 @@ namespace MAP_MechanoidMechanitor.Scenarios
                     + " | target=" + (target?.Label ?? "-")
                     + " | targetLoadId=" + (target?.GetUniqueLoadID() ?? "-")
                     + " | targetType=" + (target?.GetType().Name ?? "-")
-                    + " | targetIsMapParent=" + targetIsMapParent
+                    + " | targetIsMapParent=" + (mapParent != null)
                     + " | mapParentHasMap=" + (mapParent?.HasMap ?? false)
                     + " | targetQuestTag=" + (targetQuestTag ?? "-")
                     + " | questTags=" + SymbiosisCovenantJointOperationDiagnostics.FormatQuestTags(attachedTags)
@@ -131,6 +131,7 @@ namespace MAP_MechanoidMechanitor.Scenarios
             quest.AddPart(part);
 
             // 诊断（只读）：确认 Part 创建时的启用信号与初始状态。
+            if (Prefs.DevMode)
             {
                 int partIndex = -1;
                 try
