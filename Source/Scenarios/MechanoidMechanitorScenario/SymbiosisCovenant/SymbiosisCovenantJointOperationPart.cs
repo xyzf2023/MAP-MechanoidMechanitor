@@ -121,8 +121,9 @@ namespace MAP_MechanoidMechanitor.Scenarios
         private int offerPendingClearVerificationDueTick = -1;
         // 是否曾观察到目标原本确实存在威胁（守军站场），一旦变 true 不再回退。
         private bool offerPendingTargetThreatObserved;
-        // 仅用于诊断：记录最近一次排定验证的原因。
-        private string? offerPendingClearVerificationReason;
+        // 保留最近一次排期的原始信号，成功日志需要时再格式化。旧存档保存的是完整原因。
+        private string? offerPendingClearSignalTag;
+        private string? legacyOfferPendingClearReason;
         // 接受瞬间已有的清除验证继续完成，不能因切换阶段丢掉接取前的清场证据。
         private bool acceptedWithPendingClearVerification;
         // 纯运行期节流：读档后保持 -1，使下一 tick 立即观察一次；不影响结算结果，无需存档。
@@ -496,9 +497,7 @@ namespace MAP_MechanoidMechanitor.Scenarios
                 && (tag == targetQuestTag + ".NoActiveThreats"
                     || tag == targetQuestTag + ".AllEnemiesDefeated"))
             {
-                ScheduleOfferPendingClearVerification(
-                    "TargetClearSignal:" + tag,
-                    Find.TickManager?.TicksGame ?? 0);
+                ScheduleOfferPendingClearVerification(tag, Find.TickManager?.TicksGame ?? 0);
             }
 
             if (shouldLog)
@@ -654,7 +653,7 @@ namespace MAP_MechanoidMechanitor.Scenarios
         /// MAPFactionOutpost / Settlement 不走此处（各自有独立成功入口）。
         /// 重复收到信号时不会不断把期限向后推迟；若已排定则保留较早期限。
         /// </summary>
-        private void ScheduleOfferPendingClearVerification(string reason, int now)
+        private void ScheduleOfferPendingClearVerification(string signalTag, int now)
         {
             if (targetWorldObject == null
                 || targetWorldObject is MAPFactionOutpost
@@ -682,7 +681,8 @@ namespace MAP_MechanoidMechanitor.Scenarios
                 offerPendingClearVerificationDueTick = due;
             }
 
-            offerPendingClearVerificationReason = reason;
+            offerPendingClearSignalTag = signalTag;
+            legacyOfferPendingClearReason = null;
         }
 
         /// <summary>
@@ -738,9 +738,7 @@ namespace MAP_MechanoidMechanitor.Scenarios
                 node.TryMarkCleanedByJointOperationIfNoThreats();
                 if (node.Cleaned)
                 {
-                    TryCompleteOfferPendingTarget(
-                        node,
-                        offerPendingClearVerificationReason ?? "MechHiveNodeCleaned");
+                    TryCompleteVerifiedTarget(node, "MechHiveNodeCleaned");
                 }
 
                 offerPendingClearVerificationDueTick = -1;
@@ -752,7 +750,7 @@ namespace MAP_MechanoidMechanitor.Scenarios
             {
                 if (outpost.Cleaned)
                 {
-                    TryCompleteOfferPendingTarget(outpost, offerPendingClearVerificationReason ?? "OutpostCleaned");
+                    TryCompleteVerifiedTarget(outpost, "OutpostCleaned");
                 }
 
                 offerPendingClearVerificationDueTick = -1;
@@ -768,7 +766,7 @@ namespace MAP_MechanoidMechanitor.Scenarios
             if (site.Destroyed)
             {
                 // 已销毁可直接视为真实清除。
-                TryCompleteOfferPendingTarget(site, offerPendingClearVerificationReason ?? "SiteDestroyed");
+                TryCompleteVerifiedTarget(site, "SiteDestroyed");
                 offerPendingClearVerificationDueTick = -1;
                 return;
             }
@@ -800,8 +798,13 @@ namespace MAP_MechanoidMechanitor.Scenarios
                 return;
             }
 
-            TryCompleteOfferPendingTarget(site, offerPendingClearVerificationReason ?? "VerifiedNoThreat");
+            TryCompleteVerifiedTarget(site, "VerifiedNoThreat");
             offerPendingClearVerificationDueTick = -1;
+        }
+
+        private void TryCompleteVerifiedTarget(WorldObject target, string fallbackReason)
+        {
+            TryCompleteOfferPendingTarget(target, legacyOfferPendingClearReason ?? fallbackReason, offerPendingClearSignalTag);
         }
 
         private void TickActiveOrDeployed(int now)
@@ -2390,7 +2393,8 @@ namespace MAP_MechanoidMechanitor.Scenarios
             return FindTaggedJointOpLords(map, tag).Count;
         }
 
-        private void BeginSuccess(string reason = "TargetCleared", bool completionBeforeAcceptance = false)
+        private void BeginSuccess(
+            string reason = "TargetCleared", bool completionBeforeAcceptance = false, string? clearSignalTag = null)
         {
             if (successApplied || failureApplied || invalidEndApplied || declinedOrExpiredApplied)
             {
@@ -2415,7 +2419,7 @@ namespace MAP_MechanoidMechanitor.Scenarios
                     "actionId=" + (actionId ?? "-")
                     + " | questId=" + (quest?.id.ToString() ?? "-")
                     + " | target=" + (targetWorldObject?.Label ?? "-")
-                    + " | reason=" + reason
+                    + " | reason=" + (clearSignalTag == null ? reason : "TargetClearSignal:" + clearSignalTag)
                     + " | completionBeforeAcceptance=" + completionBeforeAcceptance
                     + " | stageBeforeSuccess=" + stageBeforeSuccess
                     + " | reinforcementsGenerated=" + reinforcementsGeneratedSnapshot
@@ -2550,7 +2554,7 @@ namespace MAP_MechanoidMechanitor.Scenarios
         /// 已接取的成功必须战斗就绪；已结束阶段直接返回，不重复奖励。
         /// 不能仅凭信号字符串成功，必须再次核对真实目标状态。
         /// </summary>
-        private bool TryCompleteOfferPendingTarget(WorldObject? candidate, string reason)
+        private bool TryCompleteOfferPendingTarget(WorldObject? candidate, string reason, string? clearSignalTag = null)
         {
             if (candidate == null || targetWorldObject == null || quest == null)
             {
@@ -2580,7 +2584,7 @@ namespace MAP_MechanoidMechanitor.Scenarios
             if (stage == SymbiosisCovenantJointOperationStage.OfferPending
                 || acceptedWithPendingClearVerification)
             {
-                BeginSuccess(reason: reason, completionBeforeAcceptance: true);
+                BeginSuccess(reason, completionBeforeAcceptance: true, clearSignalTag: clearSignalTag);
                 return true;
             }
 
@@ -2592,7 +2596,7 @@ namespace MAP_MechanoidMechanitor.Scenarios
                     return false;
                 }
 
-                BeginSuccess(reason: reason, completionBeforeAcceptance: false);
+                BeginSuccess(reason, completionBeforeAcceptance: false, clearSignalTag: clearSignalTag);
                 return true;
             }
 
@@ -2834,7 +2838,8 @@ namespace MAP_MechanoidMechanitor.Scenarios
             Scribe_Values.Look(ref offerPendingTargetMapFirstObservedTick, "offerPendingTargetMapFirstObservedTick", -1);
             Scribe_Values.Look(ref offerPendingClearVerificationDueTick, "offerPendingClearVerificationDueTick", -1);
             Scribe_Values.Look(ref offerPendingTargetThreatObserved, "offerPendingTargetThreatObserved", false);
-            Scribe_Values.Look(ref offerPendingClearVerificationReason, "offerPendingClearVerificationReason");
+            Scribe_Values.Look(ref offerPendingClearSignalTag, "offerPendingClearSignalTag");
+            Scribe_Values.Look(ref legacyOfferPendingClearReason, "offerPendingClearVerificationReason");
             Scribe_Values.Look(ref acceptedWithPendingClearVerification, "acceptedWithPendingClearVerification", false);
 
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
