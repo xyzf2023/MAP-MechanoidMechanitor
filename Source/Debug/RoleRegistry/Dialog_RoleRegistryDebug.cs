@@ -46,6 +46,7 @@ namespace MAP_MechanoidMechanitor
 
         public Dialog_RoleRegistryDebug()
         {
+            onlyDrawInDevMode = true;
             forcePause = false;
             doCloseButton = true;
             doCloseX = true;
