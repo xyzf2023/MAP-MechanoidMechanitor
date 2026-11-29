@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TestPlan version="1" observeFramePerformance="false">
+  <TestCase id="MAP.Armiman.WorkTab.Spawn">
+    <Arrange>
+      <EnsureGameReady />
+      <Pause value="true" />
+      <SnapshotScene scope="map" category="pawn" result="map" />
+    </Arrange>
+    <Act>
+      <PreparePawn mapId="$map.mapId" pawnKindDefName="DMS_Mech_Armiman" factionDefName="DMS_Legacy" result="prepared" />
+      <SpawnPreparedPawn mapId="$map.mapId" pawn="$prepared" result="spawned" />
+      <SnapshotScene scope="map" category="pawn" mapId="$map.mapId" entityId="$spawned.pawnId" result="onMap" />
+      <SnapshotPawnHealth mapId="$map.mapId" pawn="$spawned" result="health" />
+    </Act>
+    <Assert>
+      <AssertEquals actual="$prepared.pawnKindDefName" expected="DMS_Mech_Armiman" />
+      <AssertEquals actual="$prepared.factionDefName" expected="DMS_Legacy" />
+      <AssertEquals actual="$spawned.pawnId" expected="$prepared.pawnId" />
+      <AssertEquals actual="$spawned.phase" expected="arrived" />
+      <AssertEquals actual="$spawned.mapId" expected="$map.mapId" />
+      <AssertEquals actual="$spawned.pawnKindDefName" expected="DMS_Mech_Armiman" />
+      <AssertEquals actual="$spawned.factionDefName" expected="DMS_Legacy" />
+      <AssertEquals actual="$onMap.totalCount" expected="1" />
+      <AssertEquals actual="$onMap.firstEntity.entityId" expected="$prepared.pawnId" />
+      <AssertEquals actual="$onMap.firstEntity.mapId" expected="$map.mapId" />
+      <AssertEquals actual="$onMap.firstEntity.pawnKindDefName" expected="DMS_Mech_Armiman" />
+      <AssertEquals actual="$onMap.firstEntity.factionDefName" expected="DMS_Legacy" />
+      <AssertTrue value="$onMap.firstEntity.spawned" />
+      <AssertFalse value="$onMap.firstEntity.dead" />
+      <AssertEquals actual="$health.pawnId" expected="$prepared.pawnId" />
+      <AssertEquals actual="$health.mapId" expected="$map.mapId" />
+      <AssertEquals actual="$health.pawnKindDefName" expected="DMS_Mech_Armiman" />
+      <AssertTrue value="$health.spawned" />
+      <AssertFalse value="$health.dead" />
+      <AssertNoErrorLog />
+    </Assert>
+    <Cleanup>
+      <RemovePawnFixture mapId="$map.mapId" pawn="$prepared" />
+    </Cleanup>
+  </TestCase>
+</TestPlan>

@@ -39,8 +39,10 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.WorkTab
         // 回滚失败时残留的 helper 仍可执行原有判断，但不得继续扩展机械师资格。
         internal static void Disable() => enabled = false;
 
+        // 合成人型在 PostMake 中就会初始化工作设置，此时 Pawn.Dead 依赖的 health 可能尚未创建。
         internal static bool IsPlayerMechanitor(Pawn? pawn) =>
-            pawn != null && !pawn.Destroyed && !pawn.Discarded && !pawn.Dead
+            pawn != null && !pawn.Destroyed && !pawn.Discarded
+            && pawn.health != null && !pawn.Dead
             && pawn.RaceProps?.IsMechanoid == true
             && pawn.Faction?.IsPlayerSafe() == true
             && !pawn.IsPrisoner && !pawn.IsSlave && pawn.HostFaction == null
