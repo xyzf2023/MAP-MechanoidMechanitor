@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- 闪拓玩家配方产出的五种黑衣机械族中，黑衣欢愉魅蜂的种族名没有 _player 后缀。 -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[
+      defName="Mech_BlackScyther_player" or
+      defName="Mech_BlackLancer_player" or
+      defName="Mech_BlackTesseron_player" or
+      defName="Mech_BlackLegionary_player" or
+      defName="Mech_BlackNotircopa"
+    ]/comps</xpath>
+    <value>
+      <li Class="MAP_MechanoidMechanitor.CompProperties_NativeMechanoidMechanitor" />
+    </value>
+  </Operation>
+</Patch>
