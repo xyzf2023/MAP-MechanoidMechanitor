@@ -6,8 +6,7 @@ using Verse;
 
 namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.VehicleFramework
 {
-    // 依据 SmashPhil/Vehicle-Framework release/1.6 的
-    // 1e8ec34e1b6a481255d70bcaa54fbd05b44b49dc；本机 VF 1.6.2144 的签名及身份拒绝 IL 一致。
+    // 已核对 VF 1.6.2144（1e8ec34）与 1.7.2537（026420b）的目标签名及身份拒绝 IL。
     // 仅动态解析目标 MOD 自己的程序集，不引入 Vehicles.dll 静态依赖。
     internal sealed class VehicleFrameworkOperatorCompatibility : IThirdPartyCompatibilityModule
     {
@@ -33,14 +32,17 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.VehicleFramework
                         "Vehicles.HandlingType", out Type? handlingType, out failure))
                     return Changed(failure);
 
-                // int 形参仅用于接收已核实的枚举栈值；枚举成员变化时不猜测新角色语义。
                 if (!handlingType!.IsEnum || Enum.GetUnderlyingType(handlingType) != typeof(int)
                     || !handlingType.IsDefined(typeof(FlagsAttribute), false)
-                    || Enum.GetNames(handlingType).Length != 3
                     || !HasEnumValue(handlingType, "None", 0)
                     || !HasEnumValue(handlingType, "Movement", 1)
                     || !HasEnumValue(handlingType, "Turret", 2))
                     return Changed("VF HandlingType 不再是预期的 int 标志枚举（None=0、Movement=1、Turret=2）。");
+
+                // VF 1.7 为驾驶与炮手的组合值增加了 Any 名称，1.6 只有三个基础成员。
+                int expectedMemberCount = HasEnumValue(handlingType, "Any", 3) ? 4 : 3;
+                if (Enum.GetNames(handlingType).Length != expectedMemberCount)
+                    return Changed("VF HandlingType 包含未识别的成员或组合值；已知的可选成员为 Any=Movement|Turret（3）。");
 
                 int matches = 0;
                 foreach (MethodInfo candidate in handlerType!.GetMethods(
