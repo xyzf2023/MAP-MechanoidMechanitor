@@ -34,7 +34,7 @@ namespace MAP_MechanoidMechanitor.GD5
             if (!IsFriendly) return "MAP_GD5.Ending.Hostile".Translate();
             if (map == null || !Find.Maps.Contains(map) || GameComponent_GD5StoryState.Current?.HasVisit == true)
                 return "MAP_GD5.Ending.Unavailable".Translate();
-            if (MechanoidStoryDepartureUtility.GetCandidates(map).Count == 0)
+            if (!MechanoidStoryDepartureUtility.HasCandidates(map))
                 return "MAP_GD5.Ending.NoCandidates".Translate();
             return null;
         }
@@ -65,7 +65,7 @@ namespace MAP_MechanoidMechanitor.GD5
         {
             if (context.Visitor == null || GameComponent_GD5StoryState.Current?.CanTalkTo(context.Visitor) != true)
                 return "MAP_GD5.Ending.Unavailable".Translate();
-            if (context.Map == null || MechanoidStoryDepartureUtility.GetCandidates(context.Map).Count == 0)
+            if (context.Map == null || !MechanoidStoryDepartureUtility.HasCandidates(context.Map))
                 return "MAP_GD5.Ending.NoCandidates".Translate();
             return null;
         }

@@ -11,6 +11,14 @@ namespace MAP_MechanoidMechanitor
     /// <summary>条件联动程序集共用的剧情接人入口；形态恢复仍由原框架完成。</summary>
     public static class MechanoidStoryDepartureUtility
     {
+        public static bool HasCandidates(Map map)
+        {
+            IReadOnlyList<Pawn> pawns = GameComponent_MechanoidMechanitorRegistry.CurrentRegisteredMechanitors;
+            for (int i = 0; i < pawns.Count; i++)
+                if (IsCandidate(pawns[i], map)) return true;
+            return false;
+        }
+
         public static List<Pawn> GetCandidates(Map map)
         {
             return GameComponent_MechanoidMechanitorRegistry.CurrentRegisteredMechanitors

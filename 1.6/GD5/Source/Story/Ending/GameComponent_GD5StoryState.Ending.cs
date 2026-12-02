@@ -62,7 +62,7 @@ namespace MAP_MechanoidMechanitor.GD5
         internal bool TryStartDeparture(Pawn? target)
         {
             if (target == null || !CanTalkTo(target) || visitMap == null
-                || MechanoidStoryDepartureUtility.GetCandidates(visitMap).Count == 0) return false;
+                || !MechanoidStoryDepartureUtility.HasCandidates(visitMap)) return false;
             int now = Find.TickManager.TicksGame;
             departureTick = now + DepartureChargeTicks;
             visitPhase = GD5BlackHiveVisitPhase.Departing;

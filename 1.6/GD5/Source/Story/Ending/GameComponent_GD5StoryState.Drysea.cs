@@ -101,8 +101,7 @@ namespace MAP_MechanoidMechanitor.GD5
                 DismissVisitor();
                 return;
             }
-            List<Pawn> candidates = MechanoidStoryDepartureUtility.GetCandidates(source);
-            if (candidates.Count == 0)
+            if (!MechanoidStoryDepartureUtility.HasCandidates(source))
             {
                 DismissVisitor();
                 return;

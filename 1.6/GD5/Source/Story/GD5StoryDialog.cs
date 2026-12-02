@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using GD3;
 using RimWorld;
@@ -11,6 +12,8 @@ namespace MAP_MechanoidMechanitor.GD5
         private readonly GD5DialogueDef dialogue;
         private readonly GD5StoryContext context;
         private readonly GD5DialogueNode node;
+        private readonly string textKey;
+        private readonly List<GD5DialogueOption> options;
         private GraphicWindow? portraitWindow;
         private bool completed;
 
@@ -36,6 +39,12 @@ namespace MAP_MechanoidMechanitor.GD5
             this.dialogue = dialogue;
             node = dialogue.nodes.First(n => n.id == nodeId);
             this.context = context;
+            textKey = node.textVariants.FirstOrDefault(v => context.Matches(v.condition))?.textKey ?? node.textKey;
+            // 关系及通讯者资格随本次对话固定，翻页时才选择新节点的条件选项。
+            options = node.options.Where(o => o.condition != GD5DialogueCondition.Always
+                && context.Matches(o.condition)).ToList();
+            if (options.Count == 0)
+                options.AddRange(node.options.Where(o => o.condition == GD5DialogueCondition.Always));
             forcePause = true;
             absorbInputAroundWindow = true;
             closeOnAccept = false;
@@ -80,15 +89,10 @@ namespace MAP_MechanoidMechanitor.GD5
             Widgets.Label(new Rect(contentRect.x, contentRect.y, contentRect.width, 40f),
                 (node.titleKey ?? dialogue.titleKey).Translate());
             Text.Font = GameFont.Small;
-            string textKey = node.textVariants.FirstOrDefault(v => context.Matches(v.condition))?.textKey ?? node.textKey;
             string text = context.Translate(textKey);
             Widgets.Label(new Rect(contentRect.x, contentRect.y + Text.LineHeight + 5f,
                 contentRect.width, Text.CalcHeight(text, contentRect.width)), text);
 
-            // 条件选项优先；无匹配条件时使用无条件选项（中立回答）。
-            var options = node.options.Where(o => o.condition != GD5DialogueCondition.Always && context.Matches(o.condition)).ToList();
-            if (options.Count == 0)
-                options = node.options.Where(o => o.condition == GD5DialogueCondition.Always).ToList();
             for (int i = 0; i < options.Count; i++)
             {
                 GD5DialogueOption option = options[i];
