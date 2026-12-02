@@ -1,63 +1,60 @@
-using System;
 using System.Collections.Generic;
+using System.Reflection.Emit;
 using HarmonyLib;
 using RimWorld;
 using Verse;
 
 namespace MAP_MechanoidMechanitor
 {
-    /// <summary>
-    /// 原版授爵结算会直接向所有非目标参与者写入 mood memory，
-    /// 但授爵仪式的候选过滤本身允许无 mood 的机械族参与。
-    /// 若现有 Ideology Full 模式安全重放会接管，则完全保留其原有行为；
-    /// 否则在机械族机械师作为授爵目标时移除无法接收 mood memory 的额外参与者，
-    /// 防止仪式结束阶段空引用。授爵目标自身始终保留在 presence 中。
-    /// </summary>
-    [HarmonyPatch(
-        typeof(RitualOutcomeEffectWorker_Bestowing),
-        nameof(RitualOutcomeEffectWorker_Bestowing.Apply))]
-    public static class Patch_RitualOutcomeEffectWorker_Bestowing_MechanitorParticipants
+    [HarmonyPatch(typeof(RitualOutcomeEffectWorker_Bestowing), nameof(RitualOutcomeEffectWorker_Bestowing.Apply))]
+    internal static class MechanoidMechanitorBestowingMemoryPatch
     {
-        [HarmonyPrefix]
-        public static void Prefix(
-            Dictionary<Pawn, int> totalPresence,
-            LordJob_Ritual jobRitual)
+        [HarmonyTranspiler]
+        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
-            if (totalPresence == null
-                || jobRitual is not LordJob_BestowingCeremony bestowing
-                || !MechanoidMechanitorRoyaltyUtility
-                    .IsRoyaltyEligibleMechanitor(bestowing.target))
+            // 只匹配参加者获得仪式记忆的调用，授爵、灵能奖励和到场名单由原流程处理。
+            CodeMatch[] writeMemory =
             {
-                return;
+                new CodeMatch(OpCodes.Ldfld, AccessTools.Field(typeof(Pawn), nameof(Pawn.needs))),
+                new CodeMatch(OpCodes.Ldfld, AccessTools.Field(typeof(Pawn_NeedsTracker), nameof(Pawn_NeedsTracker.mood))),
+                new CodeMatch(OpCodes.Ldfld, AccessTools.Field(typeof(Need_Mood), nameof(Need_Mood.thoughts))),
+                new CodeMatch(OpCodes.Ldfld, AccessTools.Field(typeof(ThoughtHandler), nameof(ThoughtHandler.memories))),
+                new CodeMatch(code => code.IsLdloc()),
+                new CodeMatch(OpCodes.Ldfld, AccessTools.Field(typeof(RitualOutcomePossibility), nameof(RitualOutcomePossibility.memory))),
+                new CodeMatch(OpCodes.Ldnull),
+                new CodeMatch(OpCodes.Ldnull),
+                CodeMatch.Calls(AccessTools.Method(typeof(MemoryThoughtHandler), nameof(MemoryThoughtHandler.TryGainMemory),
+                    new[] { typeof(ThoughtDef), typeof(Pawn), typeof(Precept) }))
+            };
+
+            var matcher = new CodeMatcher(instructions).MatchStartForward(writeMemory);
+            if (matcher.IsInvalid || matcher.Clone().Advance(1).MatchStartForward(writeMemory).IsValid)
+            {
+                Log.Error("[MAP-机械族机械师] 无法唯一定位授勋仪式的记忆写入，已保留原结算指令。");
+                return matcher.InstructionEnumeration();
             }
 
-            // Full 意识形态适配已有完整安全重放，并刻意保留机械族参与者计入质量。
-            if (MechanoidMechanitorIdeologyMoodSafetyPatches
-                .InvolvesFullMechanitorWithoutMood(totalPresence))
+            for (int i = 1; i < writeMemory.Length; i++)
             {
-                return;
-            }
-
-            List<Pawn> remove = new List<Pawn>();
-            foreach (KeyValuePair<Pawn, int> entry in totalPresence)
-            {
-                Pawn pawn = entry.Key;
-                if (pawn == null
-                    || ReferenceEquals(pawn, bestowing.target))
+                CodeInstruction instruction = matcher.InstructionAt(i);
+                if (instruction.labels.Count != 0 || instruction.blocks.Count != 0)
                 {
-                    continue;
-                }
-
-                if (pawn.needs?.mood?.thoughts?.memories == null)
-                {
-                    remove.Add(pawn);
+                    Log.Error("[MAP-机械族机械师] 授勋记忆写入包含额外跳转或异常边界，已保留原结算指令。");
+                    return matcher.InstructionEnumeration();
                 }
             }
 
-            for (int i = 0; i < remove.Count; i++)
-            {
-                totalPresence.Remove(remove[i]);
-            }
+            // 保留栈上的参加者和原版的三个参数；由安全写入方法取得该参加者的记忆列表。
+            for (int i = 0; i < 4; i++)
+                matcher.SetAndAdvance(OpCodes.Nop, null);
+            matcher.Advance(4).Set(OpCodes.Call, AccessTools.Method(typeof(MechanoidMechanitorBestowingMemoryPatch),
+                nameof(GiveParticipantMemory)));
+            return matcher.InstructionEnumeration();
+        }
+
+        private static void GiveParticipantMemory(Pawn pawn, ThoughtDef memory, Pawn? otherPawn, Precept? sourcePrecept)
+        {
+            pawn.needs?.mood?.thoughts?.memories?.TryGainMemory(memory, otherPawn, sourcePrecept);
         }
     }
 }

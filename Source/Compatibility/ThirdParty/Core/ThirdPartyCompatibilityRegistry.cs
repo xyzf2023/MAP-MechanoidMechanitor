@@ -80,7 +80,6 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty
             new VanillaGravshipPilotCompatibility(),
             new VanillaGravshipMaintenanceCompatibility(),
             new VanillaPsycastsExpandedCompatibility(),
-            new VanillaPsycastsExpandedBestowingCompatibility(),
             new WorkTabCompatibility(),
             new WorkTabPawnListCompatibility(),
             new WvcWorkModesServiceCompatibility(safe: false),
