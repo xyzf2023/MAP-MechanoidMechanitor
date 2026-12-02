@@ -49,7 +49,8 @@ namespace MAP_MechanoidMechanitor
 
         public void ExposeData()
         {
-            Scribe_References.Look(ref pawn, "pawn");
+            // 可复活的机体由尸体深存，仍需保留其自律授权和个人充电阈值。
+            Scribe_References.Look(ref pawn, "pawn", saveDestroyedThings: true);
             Scribe_Values.Look(ref sources, "sources");
             // 保留旧字段供旧档迁移；新模式存在时始终以新模式为准。
             bool legacySelfShutdown = Scribe.mode == LoadSaveMode.Saving && SelfShutdown;
