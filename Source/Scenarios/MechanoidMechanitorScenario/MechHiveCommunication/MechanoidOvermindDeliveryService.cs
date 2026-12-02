@@ -568,7 +568,7 @@ namespace MAP_MechanoidMechanitor.Scenarios
             return true;
         }
 
-        internal static Thing? CreateConfiguredThing(MechanoidOvermindThingSpec spec, int stackCount)
+        private static Thing? CreateConfiguredThing(MechanoidOvermindThingSpec spec, int stackCount)
         {
             Thing? thing = null;
             try

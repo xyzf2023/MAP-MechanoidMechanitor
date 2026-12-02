@@ -529,23 +529,9 @@ namespace MAP_MechanoidMechanitor.Scenarios
                 return;
             }
 
-            if (!spec.HasQuality)
-            {
-                Find.WindowStack.Add(new Dialog_InfoCard(spec.Def, spec.Stuff));
-                return;
-            }
-
-            Thing? preview;
-            // 预览物品的初始化可能用到随机数，避免影响后续实际交付。
-            using (Rand.Block(spec.Def.shortHash))
-            {
-                preview = MechanoidOvermindDeliveryService.CreateConfiguredThing(spec, 1);
-            }
-
-            if (preview != null)
-            {
-                Find.WindowStack.Add(new Dialog_InfoCard(preview));
-            }
+            Find.WindowStack.Add(spec.HasQuality
+                ? new Dialog_MechanoidOvermindGoodsInfo(spec)
+                : new Dialog_InfoCard(spec.Def, spec.Stuff));
         }
 
         private void DrawCountField(
