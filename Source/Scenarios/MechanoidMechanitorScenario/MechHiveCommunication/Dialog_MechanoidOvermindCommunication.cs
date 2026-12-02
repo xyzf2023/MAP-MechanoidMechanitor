@@ -2549,6 +2549,9 @@ namespace MAP_MechanoidMechanitor.Scenarios
                 return;
             }
 
+            if (result.ErrorKey == MechanoidOvermindDeliveryService.ErrorDropUncertain)
+                order.Clear();
+
             if (result.ErrorKey == MechanoidOvermindDeliveryService.ErrorInsufficientCredits)
             {
                 statusKey =

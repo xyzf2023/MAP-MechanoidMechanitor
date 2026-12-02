@@ -145,6 +145,7 @@
   <MAP_MechanoidMechanitor.PurgeDirective.Communication.Error.GenerationFailed>投送失败，额度扣除未执行</MAP_MechanoidMechanitor.PurgeDirective.Communication.Error.GenerationFailed>
   <MAP_MechanoidMechanitor.PurgeDirective.Communication.Error.ChargeFailed>点数扣除失败，未执行投送</MAP_MechanoidMechanitor.PurgeDirective.Communication.Error.ChargeFailed>
   <MAP_MechanoidMechanitor.PurgeDirective.Communication.Error.DropFailed>投送失败</MAP_MechanoidMechanitor.PurgeDirective.Communication.Error.DropFailed>
+  <MAP_MechanoidMechanitor.PurgeDirective.Communication.Error.DropUncertain>无法确认运输舱是否已投放。货款已扣除，请检查落点。</MAP_MechanoidMechanitor.PurgeDirective.Communication.Error.DropUncertain>
 
   <!-- 模块：特殊协议通用界面 -->
   <MAP_MechanoidMechanitor.PurgeDirective.Communication.SpecialProtocols.Body>特殊协议</MAP_MechanoidMechanitor.PurgeDirective.Communication.SpecialProtocols.Body>

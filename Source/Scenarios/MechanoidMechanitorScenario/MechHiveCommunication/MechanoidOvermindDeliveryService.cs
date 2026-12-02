@@ -25,6 +25,9 @@ namespace MAP_MechanoidMechanitor.Scenarios
             return new MechanoidOvermindDeliveryResult(true, null, spentAmount);
         }
 
+        internal static MechanoidOvermindDeliveryResult Uncertain(int spentAmount) =>
+            new MechanoidOvermindDeliveryResult(false, MechanoidOvermindDeliveryService.ErrorDropUncertain, spentAmount);
+
         public static MechanoidOvermindDeliveryResult Failed(string errorKey)
         {
             return new MechanoidOvermindDeliveryResult(false, errorKey, 0);
@@ -59,6 +62,11 @@ namespace MAP_MechanoidMechanitor.Scenarios
 
         public const string ErrorDropFailed =
             "MAP_MechanoidMechanitor.PurgeDirective.Communication.Error.DropFailed";
+
+        public const string ErrorDropUncertain =
+            "MAP_MechanoidMechanitor.PurgeDirective.Communication.Error.DropUncertain";
+
+        private enum DropState { Uncommitted, Committed, Unknown }
 
         private static int lastDropResolveErrorTick = int.MinValue;
 
@@ -181,6 +189,7 @@ namespace MAP_MechanoidMechanitor.Scenarios
 
             ActiveTransporterInfo? info = null;
             bool spent = false;
+            DropState dropState = DropState.Uncommitted;
             OvermindEconomyReservation? reservation = null;
             try
             {
@@ -223,7 +232,9 @@ namespace MAP_MechanoidMechanitor.Scenarios
 
                 // MakeDropPodAt 正常返回即视为投送已提交（Contents 已挂到 ActiveTransporter）。
                 // 传入实际联络的机械巢派系，由原版按 FactionDef.dropPodActive / dropPodIncoming 选用机械族空投仓。
+                dropState = DropState.Unknown;
                 DropPodUtility.MakeDropPodAt(dropCell, map, info, mechHive);
+                dropState = DropState.Committed;
                 reservation?.Commit();
                 return MechanoidOvermindDeliveryResult.Succeeded(finalCost);
             }
@@ -232,14 +243,19 @@ namespace MAP_MechanoidMechanitor.Scenarios
                 Log.Error(
                     "[MAP-机械族机械师] 机械主脑交付失败：" + ex);
 
-                if (IsDropCommitted(info))
+                Skyfaller? skyfaller = null;
+                if (dropState == DropState.Unknown)
+                    dropState = ResolveDropState(info!, out skyfaller);
+                if (dropState != DropState.Uncommitted)
                 {
                     reservation?.Commit();
-                    // 投送对象已进入地图持有链：不退款、不清理内容。
-                    return MechanoidOvermindDeliveryResult.Succeeded(finalCost);
+                    // 归属未知时保留货款、库存扣减及现场，窗口明确提示核对落点。
+                    return dropState == DropState.Committed
+                        ? MechanoidOvermindDeliveryResult.Succeeded(finalCost)
+                        : MechanoidOvermindDeliveryResult.Uncertain(finalCost);
                 }
 
-                AbortUncommittedDrop(info);
+                AbortUncommittedDrop(info, skyfaller);
                 if (spent)
                 {
                     SafeRefund(finalCost);
@@ -306,108 +322,48 @@ namespace MAP_MechanoidMechanitor.Scenarios
             return parentFaction != null && parentFaction.IsPlayer;
         }
 
-        private static bool IsDropCommitted(ActiveTransporterInfo? info)
+        private static DropState ResolveDropState(ActiveTransporterInfo info, out Skyfaller? skyfaller)
         {
-            if (info?.parent is not ActiveTransporter transporter)
-            {
-                return false;
-            }
-
+            skyfaller = null;
             try
             {
-                if (transporter.Destroyed)
+                if (info.parent == null) return DropState.Uncommitted;
+                if (info.parent is ActiveTransporter transporter && !transporter.Destroyed)
                 {
-                    return false;
+                    if (transporter.SpawnedOrAnyParentSpawned) return DropState.Committed;
+                    if (transporter.ParentHolder == null) return DropState.Uncommitted;
+                    skyfaller = transporter.ParentHolder as Skyfaller;
+                    if (skyfaller != null && !skyfaller.Destroyed)
+                        return skyfaller.SpawnedOrAnyParentSpawned ? DropState.Committed : DropState.Uncommitted;
                 }
-
-                if (transporter.SpawnedOrAnyParentSpawned)
-                {
-                    return true;
-                }
-
-                // 已挂到 Skyfaller 且该 Skyfaller 已在地图上，同样视为已提交。
-                if (transporter.ParentHolder is Skyfaller skyfaller
-                    && skyfaller.SpawnedOrAnyParentSpawned)
-                {
-                    return true;
-                }
+                Log.Error("[MAP-机械族机械师] 空投出现意外的持有关系，已保留货款和投送内容。");
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                // 持有链查询异常时保守视为未提交，走清理退款。
+                Log.Error("[MAP-机械族机械师] 无法确认空投归属，已保留货款和投送内容：" + ex);
             }
-
-            return false;
+            return DropState.Unknown;
         }
 
-        private static void AbortUncommittedDrop(ActiveTransporterInfo? info)
+        private static void AbortUncommittedDrop(ActiveTransporterInfo? info, Skyfaller? skyfaller)
         {
-            if (info == null)
-            {
-                return;
-            }
-
             try
             {
-                if (info.parent is ActiveTransporter transporter
-                    && !transporter.Destroyed
-                    && !transporter.SpawnedOrAnyParentSpawned)
+                if (info?.parent is ActiveTransporter transporter)
                 {
-                    Thing? holderThing = transporter.ParentHolder as Thing;
-
-                    try
+                    transporter.Contents = null;
+                    if (skyfaller != null)
                     {
-                        transporter.Contents = null;
+                        skyfaller.innerContainer.Remove(transporter);
+                        skyfaller.Destroy(DestroyMode.Vanish);
                     }
-                    catch (Exception)
-                    {
-                        // ignore
-                    }
-
-                    if (holderThing is Skyfaller skyfaller
-                        && !skyfaller.Destroyed
-                        && !skyfaller.SpawnedOrAnyParentSpawned)
-                    {
-                        try
-                        {
-                            skyfaller.innerContainer.Remove(transporter);
-                        }
-                        catch (Exception)
-                        {
-                            // ignore
-                        }
-
-                        try
-                        {
-                            if (!skyfaller.Destroyed)
-                            {
-                                skyfaller.Destroy(DestroyMode.Vanish);
-                            }
-                        }
-                        catch (Exception)
-                        {
-                            // ignore
-                        }
-                    }
-
-                    try
-                    {
-                        if (!transporter.Destroyed)
-                        {
-                            transporter.Destroy(DestroyMode.Vanish);
-                        }
-                    }
-                    catch (Exception)
-                    {
-                        // ignore
-                    }
+                    if (!transporter.Destroyed) transporter.Destroy(DestroyMode.Vanish);
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                // ignore
+                Log.Error("[MAP-机械族机械师] 清理未投放的运输舱失败：" + ex);
             }
-
             CleanupUndelivered(info);
         }
 
