@@ -203,15 +203,16 @@ namespace MAP_MechanoidMechanitor
         public static void Postfix(Vector3 clickPos, float pawnWideClickRadius,
             TargetingParameters clickParams, ITargetingSource source, ref List<Thing> __result)
         {
-            Map? map = Find.CurrentMap;
-            if (map == null)
+            var targets = Find.CurrentMap?.GetComponent<MapComponent_GravityDisorderTargets>()?.MouseTargets;
+            if (targets == null || targets.Length == 0)
                 return;
-            foreach (Pawn pawn in map.mapPawns.AllPawnsSpawned)
+
+            float horizontalRadius = Mathf.Max(0.8f, pawnWideClickRadius);
+            foreach (Pawn pawn in targets)
             {
                 if (!GravityDisorderPresentation.ShouldDraw(pawn))
                     continue;
                 Vector3 delta = clickPos - pawn.DrawPos;
-                float horizontalRadius = Mathf.Max(0.8f, pawnWideClickRadius);
                 bool inside = delta.x * delta.x / (horizontalRadius * horizontalRadius)
                     + delta.z * delta.z / (0.65f * 0.65f) <= 1f;
                 if (!inside || pawn.IsHiddenFromPlayer() || !clickParams.CanTarget(pawn, source))

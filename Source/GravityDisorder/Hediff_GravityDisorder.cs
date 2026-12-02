@@ -11,14 +11,14 @@ namespace MAP_MechanoidMechanitor
         public override void PostAdd(DamageInfo? dinfo)
         {
             base.PostAdd(dinfo);
-            GravityDisorderPresentation.ClearRecovery(pawn);
+            GravityDisorderPresentation.BeginEffect(pawn);
             GravityDisorderUtility.EnsureControl(this);
         }
 
         public override void Notify_Spawned()
         {
             base.Notify_Spawned();
-            GravityDisorderPresentation.ClearRecovery(pawn);
+            GravityDisorderPresentation.BeginEffect(pawn);
             NeedsEntryCleanup = true;
         }
 

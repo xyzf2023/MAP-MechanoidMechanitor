@@ -68,22 +68,42 @@ namespace MAP_MechanoidMechanitor
                 : Mathf.Clamp01(state.StartProgress + elapsed / (float)RecoveryTicks);
         }
 
+        internal static void BeginEffect(Pawn? pawn)
+        {
+            ClearRecovery(pawn);
+            if (pawn?.Spawned == true)
+                pawn.Map?.GetComponent<MapComponent_GravityDisorderTargets>()?.TrackAffected(pawn);
+        }
+
         internal static void BeginRecovery(Hediff_GravityDisorder effect)
         {
             Pawn pawn = effect.pawn;
             ClearRecovery(pawn);
+            if (pawn?.Spawned != true || pawn.Map is not Map map || pawn.Dead || pawn.Destroyed)
+                return;
+
+            var targets = map.GetComponent<MapComponent_GravityDisorderTargets>();
+            if (GravityDisorderUtility.IsAffected(pawn))
+            {
+                targets?.TrackAffected(pawn);
+                return;
+            }
+
             float progress = RecoveryProgress(effect);
             float entry = Mathf.Clamp01(EntryAge(effect) / (float)EntryTicks);
-            if (pawn?.Spawned != true || pawn.Dead || pawn.Destroyed
-                || GravityDisorderUtility.IsAffected(pawn) || progress >= 1f || entry <= 0f)
+            if (progress >= 1f || entry <= 0f)
+            {
+                targets?.Forget(pawn);
                 return;
+            }
             Recoveries.Add(pawn, new RecoveryState
             {
-                Map = pawn.Map,
+                Map = map,
                 StartTick = Find.TickManager.TicksGame,
                 StartProgress = progress,
                 EntryProgress = entry
             });
+            targets?.TrackRecovering(pawn);
         }
 
         internal static void ClearRecovery(Pawn? pawn)
