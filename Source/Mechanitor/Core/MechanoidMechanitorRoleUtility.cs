@@ -49,7 +49,7 @@ namespace MAP_MechanoidMechanitor
 
         internal static void RegisterNativeSource(Pawn pawn)
         {
-            if (!GameComponent_MechanoidMechanitorRegistry.EnsureNativeMechanitorRecord(pawn))
+            if (GameComponent_MechanoidMechanitorRegistry.GetOrCreateRecordForNativeSource(pawn) == null)
                 return;
             MechanoidMechanitorWorkAuthorizationUtility.GrantAndEnsureInfrastructure(pawn);
             GameComponent_MechanoidMechanitorRegistry.QueuePostSpawnInitialization(pawn);
@@ -104,7 +104,7 @@ namespace MAP_MechanoidMechanitor
 
             if (pawn.health?.hediffSet == null
                 || HasNativeMechanitorMarker(pawn)
-                || IsAcquiredMechanoidMechanitor(pawn))
+                || IsMechanoidMechanitor(pawn))
             {
                 return false;
             }

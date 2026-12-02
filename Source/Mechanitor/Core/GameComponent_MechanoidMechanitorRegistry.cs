@@ -369,36 +369,33 @@ namespace MAP_MechanoidMechanitor
 
         public static bool EnsureNativeMechanitorRecord(Pawn? pawn)
         {
+            return GetOrCreateRecordForNativeSource(pawn)?.Origin == MechanoidMechanitorOrigin.Native;
+        }
+
+        internal static MechanoidMechanitorRecord? GetOrCreateRecordForNativeSource(Pawn? pawn)
+        {
             GameComponent_MechanoidMechanitorRegistry? registry = CurrentRegistry;
             if (registry == null
                 || pawn == null
                 || pawn.Destroyed
                 || !MechanoidMechanitorRoleUtility.HasNativeMechanitorMarker(pawn))
             {
-                return false;
+                return null;
             }
 
-            MechanoidMechanitorRecord? existing = registry.FindRecordForPawn(pawn);
-            if (existing != null)
+            // 种族的先天组件只决定首次登记的来源；旧档已升格的机体沿用后天记录和芯片加成。
+            MechanoidMechanitorRecord? record = registry.FindRecordForPawn(pawn);
+            bool alreadyNative = record?.Origin == MechanoidMechanitorOrigin.Native;
+            if (record == null)
             {
-                bool convertedToNative = existing.Origin != MechanoidMechanitorOrigin.Native;
-                if (convertedToNative)
-                {
-                    existing.Origin = MechanoidMechanitorOrigin.Native;
-                    registry.InvalidateDerivedCaches();
-                    registry.SynchronizeAcquiredMechanitorHediffs();
-                }
-
-                registry.SynchronizeNativeMechanitorHediffs();
-                return true;
+                record = new MechanoidMechanitorRecord(pawn, MechanoidMechanitorOrigin.Native);
+                registry.AddRecord(record);
             }
 
-            registry.AddRecord(new MechanoidMechanitorRecord(
-                pawn,
-                MechanoidMechanitorOrigin.Native));
-            registry.SynchronizeAcquiredMechanitorHediffs();
+            if (!alreadyNative)
+                registry.SynchronizeAcquiredMechanitorHediffs();
             registry.SynchronizeNativeMechanitorHediffs();
-            return true;
+            return record;
         }
 
         /// <summary>
@@ -525,8 +522,7 @@ namespace MAP_MechanoidMechanitor
                 return false;
             }
 
-            if (!pawn.RaceProps.IsMechanoid
-                || MechanoidMechanitorRoleUtility.HasNativeMechanitorMarker(pawn))
+            if (!pawn.RaceProps.IsMechanoid)
             {
                 return false;
             }
@@ -557,6 +553,7 @@ namespace MAP_MechanoidMechanitor
                 return true;
             }
 
+            // 先天组件只限制首次使用核心升格；已有后天记录仍须按原身份恢复。
             if (!MechanoidMechanitorRoleUtility.CanBecomeAcquiredMechanoidMechanitor(pawn))
             {
                 return false;
