@@ -21,21 +21,25 @@ namespace MAP_MechanoidMechanitor
 
     internal static class MechanoidMechanitorScheduledRechargeUtility
     {
+        internal static bool CanUseScheduledRecharge(Pawn pawn) =>
+            pawn?.needs?.energy != null && !pawn.Dead && !pawn.Destroyed
+            && MechanoidMechanitorCapabilityUtility.HasCapability(pawn, MechanoidMechanitorCapability.ManagedSchedule)
+            && !(MechanoidMechanitorSelfWorkModeUtility.TryGetCurrentMode(pawn, out MechWorkModeDef? mode)
+                && (MechanoidMechanitorSelfWorkModeUtility.IsRechargeMode(mode)
+                    || MechanoidMechanitorSelfWorkModeUtility.IsSelfShutdownMode(mode)));
+
         /// <summary>充电站与整备台共用的自动入站判定；已达标后恢复普通下限。</summary>
-        internal static bool TryEvaluate(Pawn pawn, out bool shouldRecharge)
+        internal static bool TryEvaluate(Pawn pawn, out bool shouldRecharge, out float upperLimit)
         {
             shouldRecharge = false;
-            if (pawn?.needs?.energy is not Need_MechEnergy energy
-                || !MechanoidMechanitorCapabilityUtility.HasCapability(
-                    pawn, MechanoidMechanitorCapability.ManagedSchedule)) return false;
-            // 本体明确充电或休眠模式继续由原有逻辑处理，不能和休息作息混淆。
-            if (MechanoidMechanitorSelfWorkModeUtility.TryGetCurrentMode(pawn, out MechWorkModeDef? mode)
-                && (MechanoidMechanitorSelfWorkModeUtility.IsRechargeMode(mode)
-                    || MechanoidMechanitorSelfWorkModeUtility.IsSelfShutdownMode(mode))) return false;
-            if (!MechanoidMechanitorRechargeUtility.TryGetRechargeThresholds(pawn, out _)
-                || !TryGetCurrentRestPeriod(pawn, out MechanoidMechanitorRestPeriod period)) return false;
+            upperLimit = 0f;
+            if (!CanUseScheduledRecharge(pawn)
+                || !MechanoidMechanitorTimetableUtility.IsSleepTime(pawn)
+                || !MechanoidMechanitorRechargeUtility.TryGetRechargeThresholds(pawn, out FloatRange thresholds)
+                || !TryGetRestPeriod(pawn, out MechanoidMechanitorRestPeriod period)) return false;
 
-            float upperLimit = MechanoidMechanitorRechargeUtility.GetStopRechargeEnergy(pawn);
+            Need_MechEnergy energy = pawn.needs.energy;
+            upperLimit = MechanoidMechanitorRechargeUtility.GetStopRechargeEnergy(pawn, thresholds);
             GameComponent_MechanoidMechanitorScheduledRecharge? state =
                 GameComponent_MechanoidMechanitorScheduledRecharge.Current;
             if (energy.CurLevel >= upperLimit)
@@ -75,9 +79,13 @@ namespace MAP_MechanoidMechanitor
         internal static bool TryGetCurrentRestPeriod(Pawn pawn, out MechanoidMechanitorRestPeriod period)
         {
             period = default;
-            if (MechanoidMechanitorTimetableUtility.GetCurrentIntent(pawn)
-                    != MechanoidMechanitorScheduleIntent.Recharge
-                || pawn.timetable?.times == null || pawn.timetable.times.Count != 24) return false;
+            return MechanoidMechanitorTimetableUtility.IsSleepTime(pawn) && TryGetRestPeriod(pawn, out period);
+        }
+
+        private static bool TryGetRestPeriod(Pawn pawn, out MechanoidMechanitorRestPeriod period)
+        {
+            period = default;
+            if (pawn.timetable?.times == null || pawn.timetable.times.Count != 24) return false;
 
             // 只认原版休息格，不能把工作模式 Recharge 或其他自定义作息算进来。
             int sleepMask = 0;

@@ -127,7 +127,9 @@ namespace MAP_MechanoidMechanitor
                 return 0f;
             }
 
-            return pawn.RaceProps.maxMechEnergy * GetStopRechargeThreshold(pawn);
+            return GetStopRechargeEnergy(pawn, GetRechargeThresholds(pawn));
         }
+        internal static float GetStopRechargeEnergy(Pawn pawn, FloatRange thresholds) =>
+            pawn.RaceProps.maxMechEnergy * thresholds.max;
     }
 }

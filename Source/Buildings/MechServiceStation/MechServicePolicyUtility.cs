@@ -21,7 +21,7 @@ namespace MAP_MechanoidMechanitor
         public static bool NeedsAutomaticCharge(Pawn pawn)
         {
             if (pawn.needs?.energy is not Need_MechEnergy energy) return false;
-            if (MechanoidMechanitorScheduledRechargeUtility.TryEvaluate(pawn, out bool shouldRecharge))
+            if (MechanoidMechanitorScheduledRechargeUtility.TryEvaluate(pawn, out bool shouldRecharge, out _))
                 return shouldRecharge;
             return energy.CurLevel + 0.1f < JobGiver_GetEnergy.GetMinAutorechargeThreshold(pawn);
         }
@@ -87,21 +87,24 @@ namespace MAP_MechanoidMechanitor
                 || WvcWorkModesServiceCompatibility.AllowsAutoSeek(pawn, mode);
         }
 
-        public static bool HasEntryNeed(CompMechServiceStation station, Pawn pawn, bool forced) =>
-            HasEntryNeed(station, pawn, forced, null);
+        public static bool HasEntryNeed(CompMechServiceStation station, Pawn pawn, bool forced)
+        {
+            bool? automaticChargeNeed = null;
+            return HasEntryNeed(station, pawn, forced, ref automaticChargeNeed);
+        }
 
-        internal static bool HasEntryNeed(CompMechServiceStation station, Pawn pawn, bool forced, bool? automaticChargeNeed)
+        internal static bool HasEntryNeed(CompMechServiceStation station, Pawn pawn, bool forced, ref bool? automaticChargeNeed)
         {
             if (forced) return station.HasEnabledNeed(pawn) || (!station.HasServiceFunctions && station.StandbyAfterService);
             if (!station.HasServiceFunctions) return false;
             switch (station.Mode)
             {
                 case MechServiceStationMode.ChargeFirst when station.ChargingEnabled:
-                    return automaticChargeNeed ?? MechServiceNeedUtility.NeedsAutomaticCharge(pawn);
+                    return automaticChargeNeed ??= MechServiceNeedUtility.NeedsAutomaticCharge(pawn);
                 case MechServiceStationMode.RepairFirst when station.RepairEnabled:
                     return station.NeedsRepair(pawn);
                 default:
-                    return (station.ChargingEnabled && (automaticChargeNeed ?? MechServiceNeedUtility.NeedsAutomaticCharge(pawn)))
+                    return (station.ChargingEnabled && (automaticChargeNeed ??= MechServiceNeedUtility.NeedsAutomaticCharge(pawn)))
                         || station.NeedsRepair(pawn);
             }
         }
