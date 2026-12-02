@@ -218,12 +218,15 @@ namespace MAP_MechanoidMechanitor
             if (map == null || laser == null) return;
             damageTargets.Clear();
             float halfSide = CompHighEnergyLaserBeam.AreaSideLength * 0.5f;
-            foreach (Pawn victim in map.mapPawns.AllPawnsSpawned)
+            // 飞行、合体和任务均可改变绘制位置，逻辑格的邻域不能排除远处的有效目标。
+            IReadOnlyList<Pawn> spawned = map.mapPawns.AllPawnsSpawned;
+            for (int i = 0; i < spawned.Count; i++)
             {
-                Vector3 offset = victim.DrawPos.Yto0() - impactPosition;
-                // 与范围贴图共用浮点中心，正方形沿地图坐标轴对齐，不随射线旋转。
-                if (victim != pawn && !victim.Dead && !victim.Destroyed
-                    && Mathf.Abs(offset.x) <= halfSide && Mathf.Abs(offset.z) <= halfSide)
+                Pawn victim = spawned[i];
+                if (victim == pawn || victim.Dead || victim.Destroyed) continue;
+                Vector3 position = victim.DrawPos;
+                if (Mathf.Abs(position.x - impactPosition.x) <= halfSide
+                    && Mathf.Abs(position.z - impactPosition.z) <= halfSide)
                     damageTargets.Add(victim);
             }
             // 先取快照，防止死亡/离图回调修改地图 Pawn 列表；包括友方，但排除施法者自身。
