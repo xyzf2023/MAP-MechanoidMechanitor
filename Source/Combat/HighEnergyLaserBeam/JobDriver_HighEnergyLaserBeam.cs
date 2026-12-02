@@ -24,6 +24,7 @@ namespace MAP_MechanoidMechanitor
         private readonly MoteDualAttached?[] coreBeams = new MoteDualAttached?[SunArmorPresentation.ArmorCount];
         private Mote? areaIndicator;
         private Sustainer? beamSound;
+        private readonly List<Pawn> localDamageCandidates = new List<Pawn>();
         private readonly List<Pawn> damageTargets = new List<Pawn>();
         private readonly HashSet<Building> buildingDamageTargets = new HashSet<Building>();
         private CompHighEnergyLaserBeam? Laser => pawn.GetComp<CompHighEnergyLaserBeam>();
@@ -218,17 +219,21 @@ namespace MAP_MechanoidMechanitor
             if (map == null || laser == null) return;
             damageTargets.Clear();
             float halfSide = CompHighEnergyLaserBeam.AreaSideLength * 0.5f;
-            // 飞行、合体和任务均可改变绘制位置，逻辑格的邻域不能排除远处的有效目标。
-            IReadOnlyList<Pawn> spawned = map.mapPawns.AllPawnsSpawned;
-            for (int i = 0; i < spawned.Count; i++)
+            IReadOnlyList<Pawn> candidates = map.mapPawns.AllPawnsSpawned;
+            if (map.GetComponent<MapComponent_LaserPawnCandidates>() is { } indexed
+                && indexed.TryCollect(impactPosition, halfSide, localDamageCandidates))
+                candidates = localDamageCandidates;
+            // 候选只缩小查询范围，命中仍按该次脉冲读取的完整绘制坐标结算。
+            for (int i = 0; i < candidates.Count; i++)
             {
-                Pawn victim = spawned[i];
+                Pawn victim = candidates[i];
                 if (victim == pawn || victim.Dead || victim.Destroyed) continue;
                 Vector3 position = victim.DrawPos;
                 if (Mathf.Abs(position.x - impactPosition.x) <= halfSide
                     && Mathf.Abs(position.z - impactPosition.z) <= halfSide)
                     damageTargets.Add(victim);
             }
+            localDamageCandidates.Clear();
             // 先取快照，防止死亡/离图回调修改地图 Pawn 列表；包括友方，但排除施法者自身。
             foreach (Pawn victim in damageTargets)
             {

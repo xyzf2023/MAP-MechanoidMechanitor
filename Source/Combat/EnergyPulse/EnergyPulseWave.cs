@@ -16,7 +16,7 @@ namespace MAP_MechanoidMechanitor
         private int ageTicks;
         private float reachedRadius;
         private HashSet<Pawn> hitPawns = new HashSet<Pawn>();
-        private readonly HashSet<Pawn> localCandidates = new HashSet<Pawn>();
+        private readonly List<Pawn> localCandidates = new List<Pawn>();
 
         private int TravelTicks => Mathf.Max(1, Mathf.CeilToInt(radius / speed));
 
@@ -51,54 +51,21 @@ namespace MAP_MechanoidMechanitor
 
         private void StunWavefront(float front)
         {
-            IReadOnlyList<Pawn> spawned = Map.mapPawns.AllPawnsSpawned;
-            if (spawned.Count == 0) return;
-            localCandidates.Clear();
-            bool local = CollectWavefrontCandidates(front, spawned.Count);
-            // 按原版登记顺序眩晕，以保留战斗日志归并顺序。局部名单耗尽即可结束。
-            for (int i = 0; i < spawned.Count && (!local || localCandidates.Count != 0); i++)
+            Map map = Map;
+            map.GetComponent<MapComponent_CombatPawnIndex>().CollectWavefront(Position, front, reachedRadius, localCandidates);
+            foreach (Pawn target in localCandidates)
             {
-                Pawn target = spawned[i];
-                if (local && !localCandidates.Remove(target)) continue;
-                if (target == launcher || target.Dead || target.Downed || !target.RaceProps.IsMechanoid
-                    || target.stances?.stunner == null || hitPawns.Contains(target)
+                if (target == launcher || !target.Spawned || target.Map != map || target.Dead || target.Downed
+                    || !target.RaceProps.IsMechanoid || target.stances?.stunner == null || !target.mindState.Active
+                    || hitPawns.Contains(target)
                     || (sourceFaction != null && target.Faction == sourceFaction)) continue;
                 float distance = Position.DistanceTo(target.Position);
                 if (distance > front || distance + 0.5f < reachedRadius) continue;
-                if (!GenSight.LineOfSight(Position, target.Position, Map, skipFirstCell: true)) continue;
-                hitPawns.Add(target);
+                if (!GenSight.LineOfSight(Position, target.Position, map, skipFirstCell: true)
+                    || !hitPawns.Add(target)) continue;
                 target.stances.stunner.StunFor(stunTicks, launcher, addBattleLog: true);
             }
             localCandidates.Clear();
-        }
-
-        private bool CollectWavefrontCandidates(float front, int pawnCount)
-        {
-            if (front >= GenRadial.MaxRadialPatternRadius) return false;
-            int end = GenRadial.NumCellsInRadius(front);
-            int first = 0;
-            int upper = end;
-            // 原版径向格按距离递增，半格容差的边界必须包含在本轮。
-            while (first < upper)
-            {
-                int mid = (first + upper) / 2;
-                if (GenRadial.RadialPatternRadii[mid] + 0.5f < reachedRadius) first = mid + 1;
-                else upper = mid;
-            }
-            if (end - first >= pawnCount) return false;
-            for (int i = first; i < end; i++)
-            {
-                IntVec3 cell = Position + GenRadial.RadialPattern[i];
-                if (!cell.InBounds(Map)) continue;
-                List<Thing> things = Map.thingGrid.ThingsListAtFast(cell);
-                for (int j = 0; j < things.Count; j++)
-                {
-                    if (things[j] is Pawn pawn && pawn.Position == cell && pawn.RaceProps.IsMechanoid
-                        && pawn != launcher && !hitPawns.Contains(pawn))
-                        localCandidates.Add(pawn);
-                }
-            }
-            return true;
         }
 
         public override void ExposeData()
