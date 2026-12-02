@@ -282,8 +282,6 @@ namespace MAP_MechanoidMechanitor
         public bool TryApplyTo(Pawn pawn)
         {
             MechanoidMechanitorRoleUtility.EnsureRoleState(pawn);
-            EnsurePersonalityTrackers(pawn);
-
             // 升格身份已由公共入口建立；这里只回滚本次人格写入，不撤销监管关系或身份。
             // 核心快照的导入规则会保留较高技能、过滤受抑制特性，不能拿 Capture/ApplyTo 回滚。
             Action rollback = CapturePersonalityRollback(pawn);
@@ -362,8 +360,9 @@ namespace MAP_MechanoidMechanitor
             NotifyPersonalityChanged(pawn);
         }
 
-        private static Action CapturePersonalityRollback(Pawn pawn)
+        internal static Action CapturePersonalityRollback(Pawn pawn)
         {
+            EnsurePersonalityTrackers(pawn);
             Name? name = pawn.Name;
             long age = pawn.ageTracker?.AgeChronologicalTicks ?? 0L;
             BackstoryDef? childhoodBefore = pawn.story!.Childhood;
@@ -542,13 +541,8 @@ namespace MAP_MechanoidMechanitor
             traitSet.RecalculateSuppression();
         }
 
-        internal static void ResetToConfiguredBaseline(Pawn pawn)
+        internal static void ResetToConfiguredBaseline(Pawn pawn, MechInitialSkillProfile profile)
         {
-            // 主动导出精确恢复操作当时的配置，不复用首次升格的“只补足”策略。
-            MechInitialSkillProfile? profile = MechInitialSkillUtility.GetResetProfile(pawn);
-            if (profile == null)
-                throw new InvalidOperationException("[MAP-机械族机械师] 缺少人格导出所需的初始技能模板。");
-            EnsurePersonalityTrackers(pawn);
             SetBackstories(pawn, null, null);
             MechanoidBackstoryUtility.RestoreBaselineBackstories(pawn);
             ReplaceNonGeneTraits(pawn, new List<MindMappingTraitData>());
@@ -561,7 +555,9 @@ namespace MAP_MechanoidMechanitor
                 records[i].xpSinceMidnight = 0f;
             }
 
-            MechInitialSkillUtility.ApplyLevels(pawn, profile);
+            // 导出按当前模板精确赋值，失败时由调用方撤销整次重置。
+            if (!MechInitialSkillUtility.ApplyLevels(pawn, profile))
+                throw new InvalidOperationException("人格导出时无法应用初始技能模板。");
 
             pawn.Name = null;
             pawn.GenerateNecessaryName();

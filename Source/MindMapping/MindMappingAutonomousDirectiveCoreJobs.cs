@@ -40,11 +40,10 @@ namespace MAP_MechanoidMechanitor
                     yield break;
                 }
 
-                yield return MakeOption(
-                    pawn,
-                    clickedThing,
-                    "MAP_MindMapping.Command.Export".Translate(),
-                    MAPMechanitor_JobDefOf.MAP_ExportMindData);
+                string exportLabel = "MAP_MindMapping.Command.Export".Translate();
+                yield return MechInitialSkillUtility.GetResetProfile(pawn) == null
+                    ? new FloatMenuOption(exportLabel + ": " + MindMappingUtility.MissingExportProfileKey.Translate(), null)
+                    : MakeOption(pawn, clickedThing, exportLabel, MAPMechanitor_JobDefOf.MAP_ExportMindData);
 
                 string copyLabel = "MAP_MindMapping.Command.Copy".Translate();
                 if (MindMappingUtility.HasCopyCooldown(pawn))
@@ -218,39 +217,41 @@ namespace MAP_MechanoidMechanitor
 
             CompMindMappingAutonomousDirectiveCore core =
                 Core.TryGetComp<CompMindMappingAutonomousDirectiveCore>();
-            bool success;
+            AcceptanceReport result;
             if (job.def == MAPMechanitor_JobDefOf.MAP_AscendWithMindData)
             {
-                success = MindMappingUtility.TryAscend(pawn, core);
-                if (success)
+                result = MindMappingUtility.TryAscend(pawn, core);
+                if (result)
                 {
                     Core.Destroy(DestroyMode.Vanish);
                 }
             }
             else if (job.def == MAPMechanitor_JobDefOf.MAP_ImportMindData)
             {
-                success = MindMappingUtility.TryImport(pawn, core);
+                result = MindMappingUtility.TryImport(pawn, core);
             }
             else if (job.def == MAPMechanitor_JobDefOf.MAP_ExportMindData)
             {
-                success = exportConfirmed && MindMappingUtility.TryExport(pawn, core);
+                result = exportConfirmed ? MindMappingUtility.TryExport(pawn, core) : AcceptanceReport.WasRejected;
             }
             else
             {
-                success = MindMappingUtility.TryCopy(pawn, core);
+                result = MindMappingUtility.TryCopy(pawn, core);
             }
 
             Messages.Message(
-                success
-                    ? "MAP_MindMapping.Message.Success".Translate()
-                    : "MAP_MindMapping.Message.Invalidated".Translate(),
+                result.Accepted
+                    ? "MAP_MindMapping.Message.Success".Translate().ToString()
+                    : result.Reason ?? "MAP_MindMapping.Message.Invalidated".Translate().ToString(),
                 pawn,
-                success ? MessageTypeDefOf.PositiveEvent : MessageTypeDefOf.RejectInput);
+                result.Accepted ? MessageTypeDefOf.PositiveEvent : MessageTypeDefOf.RejectInput);
         }
     }
 
     internal static class MindMappingUtility
     {
+        internal const string MissingExportProfileKey = "MAP_MindMapping.Reason.MissingExportProfile";
+
         public static bool HasMappedPersonality(Pawn? pawn)
         {
             return GameComponent_MechanoidMechanitorRegistry.TryGetMechanitorRecord(
@@ -359,27 +360,48 @@ namespace MAP_MechanoidMechanitor
             return true;
         }
 
-        public static bool TryExport(
+        public static AcceptanceReport TryExport(
             Pawn pawn,
             CompMindMappingAutonomousDirectiveCore core)
         {
             if (!core.IsBlank
-                || !GameComponent_MechanoidMechanitorRegistry.TryGetMechanitorRecord(pawn, out _))
+                || !GameComponent_MechanoidMechanitorRegistry.TryGetMechanitorRecord(pawn, out var record)
+                || record == null || !record.HasMappedPersonality)
             {
-                return false;
+                return AcceptanceReport.WasRejected;
             }
 
-            MindMappingData data = MindMappingData.Capture(pawn);
+            MechInitialSkillProfile? profile = MechInitialSkillUtility.GetResetProfile(pawn);
+            if (profile == null)
+                return MissingExportProfileKey.Translate();
+
+            MindMappingData data;
+            Action? rollback = null;
             try
             {
-                MindMappingData.ResetToConfiguredBaseline(pawn);
+                data = MindMappingData.Capture(pawn);
+                rollback = MindMappingData.CapturePersonalityRollback(pawn);
+                MindMappingData.ResetToConfiguredBaseline(pawn, profile);
             }
-            finally
+            catch (Exception exception)
             {
-                // 重置中途抛异常时也保留完整原人格，异常继续交给 Job 处理。
-                core.Store(data);
+                Log.Error($"[MAP-机械族机械师] {pawn.ThingID} 心智人格导出失败：{exception}");
+                try
+                {
+                    rollback?.Invoke();
+                }
+                catch (Exception rollbackException)
+                {
+                    Log.Error($"[MAP-机械族机械师] {pawn.ThingID} 导出失败后恢复人格时发生异常：{rollbackException}");
+                    return "MAP_MindMapping.Message.ExportRollbackFailed".Translate();
+                }
+                return "MAP_MindMapping.Message.ExportFailed".Translate();
             }
-            return TrySetMappedPersonality(pawn, false);
+
+            // 重置成功后只写入核心数据和已取得的记录，两步都不触发外部回调。
+            core.Store(data);
+            record.HasMappedPersonality = false;
+            return AcceptanceReport.WasAccepted;
         }
 
         public static bool TryCopy(
@@ -393,20 +415,6 @@ namespace MAP_MechanoidMechanitor
 
             core.Store(MindMappingData.Capture(pawn));
             pawn.health.AddHediff(MAPMechanitor_HediffDefOf.MAP_MindMappingLoad);
-            return true;
-        }
-
-        private static bool TrySetMappedPersonality(Pawn pawn, bool value)
-        {
-            if (!GameComponent_MechanoidMechanitorRegistry.TryGetMechanitorRecord(
-                    pawn,
-                    out MechanoidMechanitorRecord? record)
-                || record == null)
-            {
-                return false;
-            }
-
-            record.HasMappedPersonality = value;
             return true;
         }
     }

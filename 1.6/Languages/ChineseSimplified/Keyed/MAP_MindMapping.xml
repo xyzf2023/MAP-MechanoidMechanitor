@@ -15,8 +15,11 @@
   <MAP_MindMapping.Command.Export>导出心智数据</MAP_MindMapping.Command.Export>
   <MAP_MindMapping.Command.Copy>复制心智数据</MAP_MindMapping.Command.Copy>
   <MAP_MindMapping.Reason.CopyCooldown>受到心智映射负载影响</MAP_MindMapping.Reason.CopyCooldown>
+  <MAP_MindMapping.Reason.MissingExportProfile>缺少该机体的初始技能模板，无法导出心智数据。</MAP_MindMapping.Reason.MissingExportProfile>
   <MAP_MindMapping.Export.Confirm>导出心智数据会使当前机械族机械师数据初始化。\n\n继续导出？</MAP_MindMapping.Export.Confirm>
   <MAP_MindMapping.Message.Success>心智数据操作完成。</MAP_MindMapping.Message.Success>
   <MAP_MindMapping.Message.Invalidated>心智数据操作条件已经失效。</MAP_MindMapping.Message.Invalidated>
+  <MAP_MindMapping.Message.ExportFailed>心智数据导出失败。机体保留原人格，核心仍为空白。</MAP_MindMapping.Message.ExportFailed>
+  <MAP_MindMapping.Message.ExportRollbackFailed>心智数据导出失败。核心仍为空白，机体的人格恢复情况请查看错误日志。</MAP_MindMapping.Message.ExportRollbackFailed>
 
 </LanguageData>

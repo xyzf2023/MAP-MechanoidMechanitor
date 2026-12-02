@@ -61,11 +61,8 @@ namespace MAP_MechanoidMechanitor
             List<CommanderSkillLevel> levels;
             if (commander != null)
                 levels = commander.skillLevels ?? new List<CommanderSkillLevel>();
-            else
+            else if (race.GetCompProperties<CompProperties_ColonistLikeMechProfile>() is { } props)
             {
-                CompProperties_ColonistLikeMechProfile? props =
-                    race.GetCompProperties<CompProperties_ColonistLikeMechProfile>();
-                if (props == null) return null;
                 levels = new List<CommanderSkillLevel>();
                 if (props.skillLevels != null)
                 {
@@ -75,6 +72,13 @@ namespace MAP_MechanoidMechanitor
                             levels.Add(new CommanderSkillLevel { skill = entry.skill, level = entry.level });
                     }
                 }
+            }
+            else
+            {
+                var native = race.GetCompProperties<CompProperties_NativeMechanoidMechanitor>();
+                if (native?.initialSkillLevels == null || !native.initialSkillLevels.Exists(entry => entry?.skill != null))
+                    return null;
+                levels = native.initialSkillLevels;
             }
 
             profile = new MechInitialSkillProfile(race, "race/" + race.defName, levels);

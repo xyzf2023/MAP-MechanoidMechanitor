@@ -21,14 +21,11 @@ namespace MAP_MechanoidMechanitor
             base.PostPostMake();
             // 只在新建时赋值，确保身份登记后的工作和科研同步能读到初始等级。
             if (parent is Pawn pawn
-                && props is CompProperties_NativeMechanoidMechanitor { initialSkillLevels: { } levels })
+                && props is CompProperties_NativeMechanoidMechanitor { initialSkillLevels: { } levels }
+                && levels.Exists(entry => entry?.skill != null))
             {
                 pawn.skills ??= new Pawn_SkillTracker(pawn);
-                foreach (CommanderSkillLevel entry in levels)
-                {
-                    if (entry.skill != null)
-                        pawn.skills.GetSkill(entry.skill).Level = entry.level;
-                }
+                MechInitialSkillUtility.ApplyLevels(pawn, MechInitialSkillUtility.GetRaceProfile(pawn.def));
             }
             RegisterNativeMechanitorIfApplicable();
         }
