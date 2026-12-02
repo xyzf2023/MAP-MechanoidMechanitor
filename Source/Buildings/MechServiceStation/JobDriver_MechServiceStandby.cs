@@ -76,14 +76,16 @@ namespace MAP_MechanoidMechanitor
                 ? pawn.CurJob : null;
     }
 
-    // Need_MechEnergy.NeedInterval 会绕过思考树直接启动 SelfShutdown。
-    // 仅拒绝待命及已送达整备期间的自动休眠任务；保留能量、低电 Hediff 和生命周期处理。
     [HarmonyPatch(typeof(Pawn_JobTracker), nameof(Pawn_JobTracker.StartJob))]
-    internal static class MechServiceStandbyShutdownPatch
+    internal static class MechServiceStationStartJobPatch
     {
         [HarmonyPriority(Priority.Last)]
         public static bool Prefix(Pawn ___pawn, Job newJob)
         {
+            // 高优先级任务启动后可能立即失败并重新求职，先丢弃上一轮未消费的预选站。
+            JobGiver_MechServiceStation.TakePreselectedStation(___pawn);
+            // Need_MechEnergy.NeedInterval 会绕过思考树直接启动 SelfShutdown。
+            // 仅拒绝待命及已送达整备期间的自动休眠任务；保留能量、低电 Hediff 和生命周期处理。
             if (newJob == null || newJob.def != JobDefOf.SelfShutdown || newJob.playerForced) return true;
             bool waiting = MechServiceStandbyUtility.IsWaiting(___pawn) && MechServiceStandbyUtility.CanWait(___pawn);
             bool receiving = ___pawn.CurJobDef == MechServiceStationDefOf.MAP_Job_ReceiveMechService

@@ -16,6 +16,22 @@ namespace MAP_MechanoidMechanitor
 
     public sealed class JobGiver_MechServiceStation : ThinkNode_JobGiver
     {
+        private static (Pawn pawn, CompMechServiceStation station)? pendingSelection;
+
+        internal static void ReevaluateWithStation(Pawn pawn, CompMechServiceStation station)
+        {
+            pendingSelection = (pawn, station);
+            try { pawn.jobs.CheckForJobOverride(); }
+            finally { pendingSelection = null; }
+        }
+
+        internal static CompMechServiceStation? TakePreselectedStation(Pawn pawn)
+        {
+            if (pendingSelection is not { } selection || !ReferenceEquals(selection.pawn, pawn)) return null;
+            pendingSelection = null;
+            return pawn.Spawned && selection.station.parent.Map == pawn.Map ? selection.station : null;
+        }
+
         protected override Job? TryGiveJob(Pawn pawn)
         {
             // 返回当前实例，原版不会重新开始同一任务或丢失手动请求来源。
@@ -23,8 +39,9 @@ namespace MAP_MechanoidMechanitor
                 && pawn.jobs.curDriver is JobDriver_UseMechServiceStation driver
                 && driver.Station is CompMechServiceStation current
                 && MechServicePolicyUtility.IsAllowed(current, pawn)) return pawn.CurJob;
-            if (!MechServicePolicyUtility.CanAutoSeek(pawn)) return null;
-            CompMechServiceStation? station = pawn.Map.GetComponent<MapComponent_MechServiceStations>().FindStation(pawn);
+            CompMechServiceStation? station = TakePreselectedStation(pawn);
+            if (station == null && MechServicePolicyUtility.CanAutoSeek(pawn))
+                station = pawn.Map.GetComponent<MapComponent_MechServiceStations>().FindStation(pawn);
             return station == null ? null
                 : JobMaker.MakeJob(MechServiceStationDefOf.MAP_Job_UseMechServiceStation, station.parent, station.ServiceCell);
         }
@@ -103,7 +120,8 @@ namespace MAP_MechanoidMechanitor
                 if (MechServicePolicyUtility.IsServiceJob(pawn)
                     || !MechServicePolicyUtility.CanAutoSeek(pawn)
                     || pawn.CurJob?.def.casualInterruptible == false) continue;
-                if (FindStation(pawn) != null) pawn.jobs.CheckForJobOverride();
+                CompMechServiceStation? station = FindStation(pawn);
+                if (station != null) JobGiver_MechServiceStation.ReevaluateWithStation(pawn, station);
             }
             candidates.Clear();
         }
