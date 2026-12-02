@@ -115,7 +115,7 @@ namespace MAP_MechanoidMechanitor
 
         public void ExposeData()
         {
-            Scribe_References.Look(ref Pawn, "pawn");
+            Scribe_References.Look(ref Pawn, "pawn", saveDestroyedThings: true);
             Scribe_Values.Look(ref PeriodMask, "periodMask");
             Scribe_Values.Look(ref CompletedAt, "completedAt", -1L);
             Scribe_Values.Look(ref ValidUntil, "validUntil", -1L);
