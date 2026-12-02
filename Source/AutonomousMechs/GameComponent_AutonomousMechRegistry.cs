@@ -39,10 +39,12 @@ namespace MAP_MechanoidMechanitor
 
         public GameComponent_AutonomousMechRegistry(Game game) { }
 
-        public static bool IsAuthorized(Pawn? pawn) =>
+        public static bool IsAuthorized(Pawn? pawn) => IsAuthorized(pawn, null);
+
+        internal static bool IsAuthorized(Pawn? pawn, AutonomousMechAuthorizationRecord? record) =>
             ModsConfig.BiotechActive && pawn != null && !pawn.Destroyed && !pawn.Discarded
             && pawn.RaceProps?.IsMechanoid == true && pawn.OverseerSubject != null
-            && TryGetRecord(pawn, out AutonomousMechAuthorizationRecord? record)
+            && (record != null || TryGetRecord(pawn, out record))
             && record!.Sources != AutonomousMechAuthorizationSource.None;
 
         /// <summary>持久记录查询，包含死亡、尸体和离图 Pawn，不代表当前可被玩家控制。</summary>

@@ -71,7 +71,10 @@ namespace MAP_MechanoidMechanitor
         /// 是否应用独立自律记录的个人充电阈值。不要求本体工作模式资格，
         /// 因此普通自律机械体也适用；本体模式与作息的优先级由原有消费端保留。
         /// </summary>
-        public static bool ShouldApplySelfRechargeThresholds(Pawn? pawn)
+        public static bool ShouldApplySelfRechargeThresholds(Pawn? pawn) =>
+            ShouldApplySelfRechargeThresholds(pawn, null);
+
+        internal static bool ShouldApplySelfRechargeThresholds(Pawn? pawn, AutonomousMechAuthorizationRecord? record)
         {
             if (pawn == null || pawn.Destroyed || pawn.Dead)
             {
@@ -88,7 +91,7 @@ namespace MAP_MechanoidMechanitor
                 return false;
             }
 
-            if (!AutonomousMechUtility.UsesPersonalRechargeSettings(pawn))
+            if (!AutonomousMechUtility.UsesPersonalRechargeSettings(pawn, record))
             {
                 return false;
             }

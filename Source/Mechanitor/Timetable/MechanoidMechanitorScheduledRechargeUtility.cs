@@ -35,7 +35,8 @@ namespace MAP_MechanoidMechanitor
             upperLimit = 0f;
             if (!CanUseScheduledRecharge(pawn)
                 || !MechanoidMechanitorTimetableUtility.IsSleepTime(pawn)
-                || !MechanoidMechanitorRechargeUtility.TryGetRechargeThresholds(pawn, out FloatRange thresholds)
+                || !MechanoidMechanitorRechargeUtility.TryGetRechargeThresholds(pawn, out FloatRange thresholds,
+                    out AutonomousMechAuthorizationRecord? record)
                 || !TryGetRestPeriod(pawn, out MechanoidMechanitorRestPeriod period)) return false;
 
             Need_MechEnergy energy = pawn.needs.energy;
@@ -49,7 +50,8 @@ namespace MAP_MechanoidMechanitor
                 return true;
             }
             shouldRecharge = state?.HasCompleted(pawn, period, upperLimit) != true
-                || energy.CurLevel + 0.1f < JobGiver_GetEnergy.GetMinAutorechargeThreshold(pawn);
+                || energy.CurLevel + 0.1f < Patch_JobGiver_GetEnergy_GetMinAutorechargeThreshold
+                    .GetThresholdDuringScheduledRecharge(pawn, record!);
             return true;
         }
 

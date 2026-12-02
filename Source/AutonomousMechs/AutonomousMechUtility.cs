@@ -10,10 +10,16 @@ namespace MAP_MechanoidMechanitor
             GameComponent_AutonomousMechRegistry.IsAuthorized(pawn);
 
         public static bool IsPlayerAutonomousMech(Pawn? pawn) =>
-            IsAutonomousMech(pawn) && pawn!.IsColonyMech && !pawn.Dead;
+            IsPlayerAutonomousMech(pawn, null);
+
+        private static bool IsPlayerAutonomousMech(Pawn? pawn, AutonomousMechAuthorizationRecord? record) =>
+            GameComponent_AutonomousMechRegistry.IsAuthorized(pawn, record) && pawn!.IsColonyMech && !pawn.Dead;
 
         public static bool UsesPersonalRechargeSettings(Pawn? pawn) =>
-            IsPlayerAutonomousMech(pawn) && pawn!.needs?.energy != null;
+            UsesPersonalRechargeSettings(pawn, null);
+
+        internal static bool UsesPersonalRechargeSettings(Pawn? pawn, AutonomousMechAuthorizationRecord? record) =>
+            IsPlayerAutonomousMech(pawn, record) && pawn!.needs?.energy != null;
 
         /// <summary>控制消费端共用：自律优先，其余 MAP 节点继续修正监管关系方向。</summary>
         internal static bool TryGetSubjectProfile(Pawn? pawn, out bool requiresExternalOverseer)

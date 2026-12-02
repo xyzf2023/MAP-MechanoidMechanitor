@@ -16,14 +16,15 @@ namespace MAP_MechanoidMechanitor
         /// <summary>
         /// 读取个人充电阈值（0~1 比例）。失败（查不到 Record）时回退原版默认值。
         /// </summary>
-        public static bool TryGetRechargeThresholds(Pawn? pawn, out FloatRange thresholds)
+        public static bool TryGetRechargeThresholds(Pawn? pawn, out FloatRange thresholds) =>
+            TryGetRechargeThresholds(pawn, out thresholds, out _);
+
+        internal static bool TryGetRechargeThresholds(Pawn? pawn, out FloatRange thresholds,
+            out AutonomousMechAuthorizationRecord? record)
         {
             thresholds = MechanitorControlGroup.DefaultMechRechargeThresholds;
 
-            if (!GameComponent_AutonomousMechRegistry.TryGetRecord(
-                    pawn,
-                    out AutonomousMechAuthorizationRecord? record)
-                || record == null)
+            if (!GameComponent_AutonomousMechRegistry.TryGetRecord(pawn, out record) || record == null)
             {
                 return false;
             }
@@ -108,7 +109,9 @@ namespace MAP_MechanoidMechanitor
         }
 
         /// <summary>普通状态下开始自动充电的阈值（换算为绝对能量值）。</summary>
-        public static int GetStartRechargeEnergy(Pawn? pawn)
+        public static int GetStartRechargeEnergy(Pawn? pawn) => GetStartRechargeEnergy(pawn, null);
+
+        internal static int GetStartRechargeEnergy(Pawn? pawn, AutonomousMechAuthorizationRecord? record)
         {
             if (pawn == null)
             {
@@ -116,7 +119,7 @@ namespace MAP_MechanoidMechanitor
             }
 
             return Mathf.RoundToInt(
-                pawn.RaceProps.maxMechEnergy * GetStartRechargeThreshold(pawn));
+                pawn.RaceProps.maxMechEnergy * (record?.RechargeThresholds.min ?? GetStartRechargeThreshold(pawn)));
         }
 
         /// <summary>自动充电结束阈值（换算为绝对能量值）。</summary>

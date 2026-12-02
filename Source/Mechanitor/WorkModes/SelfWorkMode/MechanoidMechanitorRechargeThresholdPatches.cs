@@ -1,3 +1,4 @@
+using System;
 using HarmonyLib;
 using RimWorld;
 using UnityEngine;
@@ -16,16 +17,47 @@ namespace MAP_MechanoidMechanitor
     [HarmonyPatch(typeof(JobGiver_GetEnergy), nameof(JobGiver_GetEnergy.GetMinAutorechargeThreshold))]
     public static class Patch_JobGiver_GetEnergy_GetMinAutorechargeThreshold
     {
-        [HarmonyPostfix]
-        public static void Postfix(Pawn pawn, ref int __result)
+        [ThreadStatic]
+        private static AutonomousMechAuthorizationRecord? pendingScheduledRechargeRecord;
+
+        internal static int GetThresholdDuringScheduledRecharge(Pawn pawn, AutonomousMechAuthorizationRecord record)
         {
-            if (!MechanoidMechanitorSelfWorkModeUtility.ShouldApplySelfRechargeThresholds(pawn))
+            // 保留原版和其他补丁对下限的处理，个人记录只传给本次下限调用。
+            AutonomousMechAuthorizationRecord? previous = pendingScheduledRechargeRecord;
+            pendingScheduledRechargeRecord = record;
+            try
+            {
+                return JobGiver_GetEnergy.GetMinAutorechargeThreshold(pawn);
+            }
+            finally
+            {
+                pendingScheduledRechargeRecord = previous;
+            }
+        }
+
+        [HarmonyPrefix, HarmonyPriority(Priority.First)]
+        private static void Prefix(Pawn pawn, out AutonomousMechAuthorizationRecord? __state)
+        {
+            AutonomousMechAuthorizationRecord? record = pendingScheduledRechargeRecord;
+            __state = ReferenceEquals(record?.Pawn, pawn) ? record : null;
+            // 先把已匹配的记录交给当前调用，内部再次查询下限时按普通入口处理。
+            if (__state != null)
+                pendingScheduledRechargeRecord = null;
+        }
+
+        [HarmonyPostfix]
+        public static void Postfix(Pawn pawn, ref int __result, AutonomousMechAuthorizationRecord? __state)
+        {
+            if (__state != null && !ReferenceEquals(__state.Pawn, pawn))
+                __state = null;
+
+            if (!MechanoidMechanitorSelfWorkModeUtility.ShouldApplySelfRechargeThresholds(pawn, __state))
             {
                 return;
             }
 
             // 明确 Recharge 本体模式：未满（低于 100%）即主动去充。
-            if (MechanoidMechanitorSelfWorkModeUtility.TryGetCurrentMode(
+            if (__state == null && MechanoidMechanitorSelfWorkModeUtility.TryGetCurrentMode(
                     pawn,
                     out MechWorkModeDef? mode)
                 && MechanoidMechanitorSelfWorkModeUtility.IsRechargeMode(mode))
@@ -40,7 +72,7 @@ namespace MAP_MechanoidMechanitor
             // 把 min 设成 0 会使该式恒为 false，从而普通 JobGiver_GetEnergy_Charger 不产生 Job。
             // 注意：明确 Recharge 本体模式的判定已在上方优先返回 maxMechEnergy，不受此处影响。
             // 该状态完全由 CurJob 派生，不会残留为永久脏标记。
-            if (MechanoidMechanitorTimetableUtility.IsExecutingManagedScheduledRecharge(pawn)
+            if (__state == null && MechanoidMechanitorTimetableUtility.IsExecutingManagedScheduledRecharge(pawn)
                 && MechanoidMechanitorTimetableUtility.GetCurrentIntent(pawn)
                     != MechanoidMechanitorScheduleIntent.Recharge)
             {
@@ -49,7 +81,8 @@ namespace MAP_MechanoidMechanitor
             }
 
             // 普通自律状态：读取个人 RechargeThresholds.min（绝对能量值）。
-            __result = MechanoidMechanitorRechargeUtility.GetStartRechargeEnergy(pawn);
+            // 作息评估已排除明确充电模式并确认正值休息时段，可直接复用个人记录。
+            __result = MechanoidMechanitorRechargeUtility.GetStartRechargeEnergy(pawn, __state);
         }
     }
 
