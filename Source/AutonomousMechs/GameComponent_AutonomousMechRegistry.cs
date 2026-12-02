@@ -9,12 +9,22 @@ namespace MAP_MechanoidMechanitor
     /// <summary>自律授权的唯一事实来源。查询无副作用，身份同步与运行修复分别进行。</summary>
     public sealed class GameComponent_AutonomousMechRegistry : GameComponent
     {
+        private const int InitializationRecheckTicks = 60;
+
+        private struct RefreshRequest
+        {
+            public bool ReevaluateJobs;
+            public int DueTick;
+            public int FailureCount;
+            public bool WaitingForInitialization;
+        }
+
         private List<AutonomousMechAuthorizationRecord> records = new List<AutonomousMechAuthorizationRecord>();
         private readonly Dictionary<Pawn, AutonomousMechAuthorizationRecord> byPawn =
             new Dictionary<Pawn, AutonomousMechAuthorizationRecord>();
-        private readonly Dictionary<Pawn, bool> pendingRefresh = new Dictionary<Pawn, bool>();
-        private readonly Dictionary<Pawn, int> refreshRetryTicks = new Dictionary<Pawn, int>();
-        private readonly Dictionary<Pawn, int> refreshFailureCounts = new Dictionary<Pawn, int>();
+        private readonly Dictionary<Pawn, RefreshRequest> pendingRefresh = new Dictionary<Pawn, RefreshRequest>();
+        private readonly List<Pawn> refreshBatch = new List<Pawn>();
+        private int nextRefreshTick;
         private readonly HashSet<Pawn> cancelledRefreshes = new HashSet<Pawn>();
         private readonly Dictionary<Pawn, HashSet<Pawn>> pendingOverseerEffectRefresh =
             new Dictionary<Pawn, HashSet<Pawn>>();
@@ -160,9 +170,22 @@ namespace MAP_MechanoidMechanitor
 
         internal static void NotifyPawnLifecycle(Pawn pawn)
         {
-            SynchronizeAutomaticSources(pawn);
-            if (HasAuthorizationRecord(pawn))
-                CurrentRegistry?.QueueRefresh(pawn, false);
+            var registry = CurrentRegistry;
+            if (registry == null || pawn == null) return;
+            registry.SynchronizePawn(pawn);
+            if (registry.pendingRefresh.ContainsKey(pawn) || HasAuthorizationRecord(pawn))
+                registry.QueueRefresh(pawn, false);
+        }
+
+        // 已撤销最后一个来源的机体也可能还有监管效果要清理，唤醒只依赖待处理事件。
+        internal static void WakePendingRefresh(Pawn pawn)
+        {
+            var registry = CurrentRegistry;
+            if (registry == null || !registry.pendingRefresh.TryGetValue(pawn, out var request)
+                || request.DueTick == 0) return;
+            request.DueTick = 0;
+            registry.pendingRefresh[pawn] = request;
+            registry.nextRefreshTick = 0;
         }
 
         private void SynchronizePawn(Pawn pawn)
@@ -272,8 +295,16 @@ namespace MAP_MechanoidMechanitor
         private void QueueRefresh(Pawn pawn, bool reevaluateJobs)
         {
             if (refreshing && cancelledRefreshes.Contains(pawn)) return;
-            pendingRefresh.TryGetValue(pawn, out bool previous);
-            pendingRefresh[pawn] = previous || reevaluateJobs;
+            pendingRefresh.TryGetValue(pawn, out var request);
+            request.ReevaluateJobs |= reevaluateJobs;
+            // 普通通知可以唤醒刚完成初始化的机体，已有的异常退避仍按原期限执行。
+            if (request.WaitingForInitialization && HasRefreshComponents(pawn))
+            {
+                request.WaitingForInitialization = false;
+                request.DueTick = 0;
+            }
+            pendingRefresh[pawn] = request;
+            nextRefreshTick = Math.Min(nextRefreshTick, request.DueTick);
         }
 
         /// <summary>仅供新机体生成失败回滚使用；正常死亡、尸体和离图不得调用。</summary>
@@ -289,10 +320,9 @@ namespace MAP_MechanoidMechanitor
             }
             registry.byPawn.Remove(pawn);
             registry.pendingLegacyRechargeImport.RemoveWhere(record => ReferenceEquals(record.Pawn, pawn));
-            registry.pendingRefresh.Remove(pawn);
+            if (registry.pendingRefresh.Remove(pawn) && !registry.refreshing)
+                registry.nextRefreshTick = registry.GetNextRefreshTick();
             registry.pendingOverseerEffectRefresh.Remove(pawn);
-            registry.refreshRetryTicks.Remove(pawn);
-            registry.refreshFailureCounts.Remove(pawn);
             if (registry.refreshing) registry.cancelledRefreshes.Add(pawn);
             foreach (HashSet<Pawn> providers in registry.pendingOverseerEffectRefresh.Values)
                 providers.Remove(pawn);
@@ -350,35 +380,36 @@ namespace MAP_MechanoidMechanitor
                 || (!allowLoadCoordinator && MechanoidMechanitorPostLoadSafetyCoordinator.LoadInProgress)
                 || LongEventHandler.AnyEventNowOrWaiting || Current.ProgramState != ProgramState.Playing)
                 return;
+            int currentTick = Find.TickManager?.TicksGame ?? 0;
+            if (!allowLoadCoordinator && currentTick < nextRefreshTick) return;
             refreshing = true;
             try
             {
-                int currentTick = Find.TickManager?.TicksGame ?? 0;
                 List<Exception>? failures = null;
-                var pending = new List<Pawn>(pendingRefresh.Keys);
-                foreach (Pawn pawn in pending)
+                refreshBatch.AddRange(pendingRefresh.Keys);
+                foreach (Pawn pawn in refreshBatch)
                 {
                     // 前一项的刷新可能合并工作重评请求，或回滚并删除后一项；以当前队列为准。
-                    if (!pendingRefresh.TryGetValue(pawn, out bool reevaluateJobs)) continue;
-                    bool terminal = pawn.Destroyed || pawn.Discarded || pawn.health?.Dead == true;
+                    if (!pendingRefresh.TryGetValue(pawn, out var request)) continue;
+                    bool terminal = IsTerminal(pawn);
                     // 已确定死亡或销毁的目标不等待退避期，只清退运行事件，保留持久授权记录。
-                    if (!terminal && !allowLoadCoordinator && refreshRetryTicks.TryGetValue(pawn, out int retryTick)
-                        && currentTick < retryTick) continue;
-                    if (!terminal && (pawn.health == null || pawn.needs == null
-                        || pawn.mindState == null || pawn.jobs == null || pawn.kindDef == null))
+                    if (!terminal && !allowLoadCoordinator && currentTick < request.DueTick) continue;
+                    if (!terminal && !HasRefreshComponents(pawn))
                     {
-                        // 生成或恢复尚未完成：保留事件，不能作为死亡目标清退监管效果。
+                        // 生成或恢复尚未完成；生命周期通知可提前唤醒，其余情况按游戏刻复查。
+                        request.WaitingForInitialization = true;
+                        request.DueTick = currentTick + InitializationRecheckTicks;
+                        pendingRefresh[pawn] = request;
                         continue;
                     }
                     pendingRefresh.Remove(pawn);
                     try
                     {
-                        AutonomousMechUtility.RefreshRuntime(pawn, reevaluateJobs && !allowLoadCoordinator);
+                        bool reevaluateJobs = request.ReevaluateJobs && !allowLoadCoordinator;
+                        AutonomousMechUtility.RefreshRuntime(pawn, reevaluateJobs);
                         // 不再具备运行条件的个体可能提前返回；清退死亡/销毁目标的待处理事件。
                         if (!CanRefreshLivingPawn(pawn))
-                            RefreshPendingOverseerEffects(pawn, reevaluateJobs && !allowLoadCoordinator);
-                        refreshRetryTicks.Remove(pawn);
-                        refreshFailureCounts.Remove(pawn);
+                            RefreshPendingOverseerEffects(pawn, reevaluateJobs);
                     }
                     catch (Exception ex)
                     {
@@ -393,12 +424,13 @@ namespace MAP_MechanoidMechanitor
                             continue;
                         }
                         // 沿用机械师初始化队列的退避节奏；单个故障不能每帧报错或阻塞其余对象。
-                        QueueRefresh(pawn, reevaluateJobs);
-                        int count = refreshFailureCounts.TryGetValue(pawn, out int previous)
-                            ? Math.Min(previous + 1, 7) : 1;
-                        refreshFailureCounts[pawn] = count;
-                        int delay = count <= 3 ? 60 : count <= 6 ? 600 : 60000;
-                        refreshRetryTicks[pawn] = currentTick + delay;
+                        if (pendingRefresh.TryGetValue(pawn, out var queued))
+                            request.ReevaluateJobs |= queued.ReevaluateJobs;
+                        request.FailureCount = Math.Min(request.FailureCount + 1, 7);
+                        int delay = request.FailureCount <= 3 ? 60 : request.FailureCount <= 6 ? 600 : 60000;
+                        request.WaitingForInitialization = false;
+                        request.DueTick = currentTick + delay;
+                        pendingRefresh[pawn] = request;
                         if (allowLoadCoordinator)
                         {
                             (failures ??= new List<Exception>()).Add(ex);
@@ -416,10 +448,32 @@ namespace MAP_MechanoidMechanitor
             }
             finally
             {
+                refreshBatch.Clear();
                 refreshing = false;
                 cancelledRefreshes.Clear();
+                // 回调可以追加、合并或取消事件，按本轮结束时实际留下的队列安排下次刷新。
+                nextRefreshTick = GetNextRefreshTick();
             }
         }
+
+        private int GetNextRefreshTick()
+        {
+            int next = int.MaxValue;
+            foreach (var entry in pendingRefresh)
+            {
+                if (entry.Value.DueTick == 0 || IsTerminal(entry.Key))
+                    return 0;
+                next = Math.Min(next, entry.Value.DueTick);
+            }
+            return next;
+        }
+
+        private static bool IsTerminal(Pawn pawn) =>
+            pawn.Destroyed || pawn.Discarded || pawn.health?.Dead == true;
+
+        private static bool HasRefreshComponents(Pawn pawn) =>
+            pawn.health != null && pawn.needs != null && pawn.mindState != null
+            && pawn.jobs != null && pawn.kindDef != null;
 
         private static bool CanRefreshLivingPawn(Pawn pawn) =>
             !pawn.Destroyed && !pawn.Discarded && pawn.health != null && !pawn.health.Dead;
