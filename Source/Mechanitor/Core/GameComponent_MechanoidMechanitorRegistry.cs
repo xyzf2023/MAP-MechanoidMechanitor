@@ -923,33 +923,11 @@ namespace MAP_MechanoidMechanitor
             mechanitorRecords ??= new List<MechanoidMechanitorRecord>();
             int countBefore = mechanitorRecords.Count;
 
-            for (int i = mechanitorRecords.Count - 1; i >= 0; i--)
-            {
-                MechanoidMechanitorRecord record = mechanitorRecords[i];
-                if (record == null || record.Pawn == null || record.Pawn.Discarded)
-                {
-                    mechanitorRecords.RemoveAt(i);
-                }
-            }
-
-            for (int i = mechanitorRecords.Count - 1; i >= 0; i--)
-            {
-                MechanoidMechanitorRecord record = mechanitorRecords[i];
-                Pawn? pawn = record.Pawn;
-                if (pawn == null)
-                {
-                    continue;
-                }
-
-                for (int j = i - 1; j >= 0; j--)
-                {
-                    if (ReferenceEquals(pawn, mechanitorRecords[j].Pawn))
-                    {
-                        mechanitorRecords.RemoveAt(i);
-                        break;
-                    }
-                }
-            }
+            if (countBefore == 0) return false;
+            var seen = new HashSet<Pawn>(ReferencePawnComparer.Instance);
+            // 从前向后保留同一机体的首条记录，RemoveAll 压紧列表时保持原有顺序。
+            mechanitorRecords.RemoveAll(record => record?.Pawn is not Pawn pawn
+                || pawn.Discarded || !seen.Add(pawn));
 
             return mechanitorRecords.Count != countBefore;
         }

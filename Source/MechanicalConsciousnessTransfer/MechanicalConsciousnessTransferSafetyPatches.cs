@@ -93,21 +93,6 @@ namespace MAP_MechanoidMechanitor
             Participants.Clear();
         }
 
-        private sealed class ReferencePawnComparer : IEqualityComparer<Pawn>
-        {
-            internal static readonly ReferencePawnComparer Instance =
-                new ReferencePawnComparer();
-
-            public bool Equals(Pawn? x, Pawn? y)
-            {
-                return ReferenceEquals(x, y);
-            }
-
-            public int GetHashCode(Pawn obj)
-            {
-                return obj == null ? 0 : obj.thingIDNumber;
-            }
-        }
     }
 
     [HarmonyPatch(
