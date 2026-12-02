@@ -104,7 +104,7 @@
   <MAP_MechanoidMechanitor.PurgeDirective.Communication.Sort.Value.Description>价值↓</MAP_MechanoidMechanitor.PurgeDirective.Communication.Sort.Value.Description>
   <MAP_MechanoidMechanitor.PurgeDirective.Communication.GoodsRowCategory>{0}</MAP_MechanoidMechanitor.PurgeDirective.Communication.GoodsRowCategory>
   <MAP_MechanoidMechanitor.PurgeDirective.Communication.Goods.SelectHint>选择物资以配置材质、品质与数量。</MAP_MechanoidMechanitor.PurgeDirective.Communication.Goods.SelectHint>
-  <MAP_MechanoidMechanitor.PurgeDirective.Communication.Goods.PreviewStats>所选规格的基础属性</MAP_MechanoidMechanitor.PurgeDirective.Communication.Goods.PreviewStats>
+  <MAP_MechanoidMechanitor.PurgeDirective.Communication.Goods.PreviewStats>所选规格的属性预览</MAP_MechanoidMechanitor.PurgeDirective.Communication.Goods.PreviewStats>
   <MAP_MechanoidMechanitor.PurgeDirective.Communication.Goods.DefinitionInfo>物品定义</MAP_MechanoidMechanitor.PurgeDirective.Communication.Goods.DefinitionInfo>
   <MAP_MechanoidMechanitor.PurgeDirective.Communication.Stuff>材质：{0}</MAP_MechanoidMechanitor.PurgeDirective.Communication.Stuff>
   <MAP_MechanoidMechanitor.PurgeDirective.Communication.Stuff.None>未选择</MAP_MechanoidMechanitor.PurgeDirective.Communication.Stuff.None>
