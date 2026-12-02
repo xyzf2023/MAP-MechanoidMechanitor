@@ -1014,7 +1014,6 @@ namespace MAP_MechanoidMechanitor.Scenarios
 
             // 玩家单位确已到场：设置 playerEngaged，否则任何成功路径都无法通过。
             // 普通友军、盟约援军、敌方单位都不算玩家到场。
-            ClearDeploymentWaitReason();
             if (!playerEngaged && Prefs.DevMode)
             {
                 SymbiosisCovenantJointOperationDiagnostics.Log(
