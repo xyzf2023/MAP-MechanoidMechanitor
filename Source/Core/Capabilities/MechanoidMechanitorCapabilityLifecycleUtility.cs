@@ -37,6 +37,20 @@ namespace MAP_MechanoidMechanitor
                 MechanoidMechanitorRoyaltyUtility.EnsureRoyaltyInfrastructure(pawn);
             // 复用生成及离图复活后的安全恢复入口，按现存启灵神经补齐派生接收器。
             MechanoidMechanitorPsycastUtility.EnsurePsycastInfrastructure(pawn);
+
+            if (MechanoidMechanitorRoleUtility.IsMechanoidMechanitor(pawn))
+            {
+                pawn.genes ??= new Pawn_GeneTracker(pawn);
+                pawn.story ??= new Pawn_StoryTracker(pawn);
+                pawn.story.traits ??= new TraitSet(pawn);
+                pawn.story.bodyType ??=
+                    CompNativeMechanoidMechanitor.GetProps(pawn)?.bodyType ?? BodyTypeDefOf.Male;
+                pawn.skills ??= new Pawn_SkillTracker(pawn);
+                MechanoidMechanitorRoleUtility.EnsureNativeInitialPassionPolicy(
+                    pawn,
+                    pawn.GetComp<CompCommanderSkills>());
+                MechanoidMechanitorSelfWorkModeUtility.SyncSelfWorkModeEffects(pawn);
+            }
         }
     }
 }

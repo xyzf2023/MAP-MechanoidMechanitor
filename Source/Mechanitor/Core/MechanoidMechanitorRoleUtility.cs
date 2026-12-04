@@ -47,12 +47,15 @@ namespace MAP_MechanoidMechanitor
             return pawn?.GetComp<CompNativeMechanoidMechanitor>() != null;
         }
 
-        internal static void RegisterNativeSource(Pawn pawn)
+        internal static MechanoidMechanitorRecord? RegisterNativeSource(Pawn pawn)
         {
-            if (GameComponent_MechanoidMechanitorRegistry.GetOrCreateRecordForNativeSource(pawn) == null)
-                return;
+            MechanoidMechanitorRecord? record =
+                GameComponent_MechanoidMechanitorRegistry.GetOrCreateRecordForNativeSource(pawn);
+            if (record == null)
+                return null;
             MechanoidMechanitorWorkAuthorizationUtility.GrantAndEnsureInfrastructure(pawn);
             GameComponent_MechanoidMechanitorRegistry.QueuePostSpawnInitialization(pawn);
+            return record;
         }
 
         public static bool HasAcquiredMechanitorHediff(Pawn? pawn)
@@ -189,9 +192,10 @@ namespace MAP_MechanoidMechanitor
             pawn.genes ??= new Pawn_GeneTracker(pawn);
             EnsureSkillInfrastructure(pawn);
 
-            if (IsAcquiredMechanoidMechanitor(pawn))
+            if (pawn.story!.bodyType == null)
             {
-                pawn.story!.bodyType ??= BodyTypeDefOf.Male;
+                pawn.story.bodyType =
+                    CompNativeMechanoidMechanitor.GetProps(pawn)?.bodyType ?? BodyTypeDefOf.Male;
             }
 
             // 未入图的隐者也可能首次升格，必须先完成种族初始技能，再执行只补足的升格配置。
@@ -199,6 +203,7 @@ namespace MAP_MechanoidMechanitor
             if (initialSkills != null && !initialSkills.EnsureInitialSkillsOnce())
                 throw new InvalidOperationException("[MAP-机械族机械师] 角色初始化时的种族技能配置失败。");
             EnsureAcquiredSkillProfile(pawn);
+            EnsureNativeInitialPassionPolicy(pawn, initialSkills);
             EnsureWorkSettings(pawn);
 
             PawnComponentsUtility.AddAndRemoveDynamicComponents(
@@ -212,6 +217,12 @@ namespace MAP_MechanoidMechanitor
             // 接入原版 Pawn_TimetableTracker：仅对机械族机械师补齐，
             // 普通机械族 / 人类殖民者不受影响。
             EnsureTimetableState(pawn);
+
+            if (Scribe.mode == LoadSaveMode.Inactive
+                && !MechanoidMechanitorPostLoadSafetyCoordinator.ShouldDeferPositiveRestore)
+            {
+                MechanoidMechanitorSelfWorkModeUtility.SyncSelfWorkModeEffects(pawn);
+            }
         }
 
         /// <summary>
@@ -238,10 +249,15 @@ namespace MAP_MechanoidMechanitor
                 return true;
             }
 
-            return CompMAPMechanitorNode.TryGetNodeComp(
+            if (CompMAPMechanitorNode.TryGetNodeComp(
                     pawn,
                     out CompMAPMechanitorNode? comp)
-                && comp?.NodeProps?.controlBackend == MAPMechanitorControlBackend.Vanilla;
+                && comp?.NodeProps != null)
+            {
+                return comp.NodeProps.controlBackend == MAPMechanitorControlBackend.Vanilla;
+            }
+
+            return IsMechanoidMechanitor(pawn) || HasNativeMechanitorMarker(pawn);
         }
 
         public static bool RequiresExternalOverseer(Pawn? pawn)
@@ -273,6 +289,11 @@ namespace MAP_MechanoidMechanitor
                 return nodeComp.CurrentIntrinsicBandwidth;
             }
 
+            if (CompNativeMechanoidMechanitor.GetProps(pawn) is { } nativeProps)
+            {
+                return nativeProps.extraMechBandwidth;
+            }
+
             return 0;
         }
 
@@ -289,6 +310,11 @@ namespace MAP_MechanoidMechanitor
                 && nativeComp?.NodeProps != null)
             {
                 return nativeComp.NodeProps.extraMechControlGroups;
+            }
+
+            if (CompNativeMechanoidMechanitor.GetProps(pawn) is { } nativeProps)
+            {
+                return nativeProps.extraMechControlGroups;
             }
 
             return 0;
@@ -310,6 +336,12 @@ namespace MAP_MechanoidMechanitor
                     && nativeComp.NodeProps.maxIntrinsicBandwidth > 0;
             }
 
+            if (CompNativeMechanoidMechanitor.GetProps(pawn) is { } nativeProps)
+            {
+                return nativeProps.allowBossChipBandwidthUpgrade
+                    && nativeProps.maxIntrinsicBandwidth > 0;
+            }
+
             return false;
         }
 
@@ -326,6 +358,11 @@ namespace MAP_MechanoidMechanitor
                 && nativeComp != null)
             {
                 return nativeComp.MaxIntrinsicBandwidth;
+            }
+
+            if (CompNativeMechanoidMechanitor.GetProps(pawn) is { } nativeProps)
+            {
+                return nativeProps.maxIntrinsicBandwidth;
             }
 
             return 0;
@@ -508,6 +545,11 @@ namespace MAP_MechanoidMechanitor
                 return nativeComp.BaseExtraMechBandwidth;
             }
 
+            if (CompNativeMechanoidMechanitor.GetProps(pawn) is { } nativeProps)
+            {
+                return nativeProps.extraMechBandwidth;
+            }
+
             return 0;
         }
 
@@ -537,6 +579,25 @@ namespace MAP_MechanoidMechanitor
                 throw new InvalidOperationException("[MAP-机械族机械师] 首次升格技能初始化失败，缺少技能记录或默认模板。");
             }
             record.InitialSkillLevelsApplied = true;
+        }
+
+        internal static void EnsureNativeInitialPassionPolicy(
+            Pawn pawn,
+            CompCommanderSkills? commanderSkills)
+        {
+            // 已挂载 CompCommanderSkills 的 Def 由其自身 skillsInitialized 负责一次性兴趣保底。
+            if (commanderSkills != null
+                || !GameComponent_MechanoidMechanitorRegistry.TryGetNativeMechanitorRecord(
+                    pawn,
+                    out MechanoidMechanitorRecord? record)
+                || record == null
+                || record.InitialPassionPolicyApplied)
+            {
+                return;
+            }
+
+            MechanoidMechanitorSkillUtility.ApplyConfiguredInitialPassionFloor(pawn);
+            record.InitialPassionPolicyApplied = true;
         }
     }
 }

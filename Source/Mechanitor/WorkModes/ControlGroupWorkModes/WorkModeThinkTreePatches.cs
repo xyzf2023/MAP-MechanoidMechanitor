@@ -65,7 +65,7 @@ namespace MAP_MechanoidMechanitor
         internal static bool Prefix(JobGiver_Wander __instance, Pawn pawn, ref Job? __result)
         {
             if (__instance.tag != "MAP_CombatMechPatrol"
-                || !MechanoidMechanitorRoleUtility.IsAcquiredMechanoidMechanitor(pawn))
+                || !MechanoidMechanitorRoleUtility.IsMechanoidMechanitor(pawn))
                 return true;
 
             // 索敌节点已先执行；跳过巡逻后，由原有空闲分支选择娱乐或闲逛。

@@ -203,7 +203,7 @@ namespace MAP_MechanoidMechanitor
                 return true;
             }
 
-            if (GameComponent_MechanoidMechanitorRegistry.TryGetAcquiredMechanitorRecord(
+            if (GameComponent_MechanoidMechanitorRegistry.TryGetMechanitorRecord(
                     pawn,
                     out MechanoidMechanitorRecord? record)
                 && record != null)
@@ -240,7 +240,7 @@ namespace MAP_MechanoidMechanitor
                 return;
             }
 
-            if (!GameComponent_MechanoidMechanitorRegistry.TryGetAcquiredMechanitorRecord(
+            if (!GameComponent_MechanoidMechanitorRegistry.TryGetMechanitorRecord(
                     pawn,
                     out MechanoidMechanitorRecord? record)
                 || record == null)

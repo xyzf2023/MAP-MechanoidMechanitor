@@ -23,7 +23,8 @@ namespace MAP_MechanoidMechanitor
                 {
                     if (props == null)
                         continue;
-                    autonomous |= props is CompProperties_AutonomousMech;
+                    autonomous |= props is CompProperties_AutonomousMech
+                        || props is CompProperties_NativeMechanoidMechanitor;
                     repairable |= props.compClass != null
                         && typeof(CompMechRepairable).IsAssignableFrom(props.compClass);
                 }

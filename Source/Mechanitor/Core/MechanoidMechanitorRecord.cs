@@ -127,6 +127,13 @@ namespace MAP_MechanoidMechanitor
                         - nodeComp.NodeProps.extraMechBandwidth);
             }
 
+            if (CompNativeMechanoidMechanitor.GetProps(pawn) is { } nativeProps)
+            {
+                return Mathf.Max(
+                    0,
+                    nativeProps.maxIntrinsicBandwidth - nativeProps.extraMechBandwidth);
+            }
+
             return 0;
         }
     }

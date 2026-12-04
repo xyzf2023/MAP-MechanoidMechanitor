@@ -17,6 +17,7 @@ namespace MAP_MechanoidMechanitor
             Harmony harmony = new Harmony(HarmonyId);
             harmony.PatchAll();
             MovementCostImmunityPatches.Initialize(harmony);
+            NativeMechanoidMechanitorDefBootstrap.Initialize();
             AutonomousMechRepairUtility.EnsureInnateRepairableDefs();
             MechFusionGenerationPatch.RemoveFromInitialCache();
             ThirdPartyCompatibilityBootstrap.ApplyAll(harmony);

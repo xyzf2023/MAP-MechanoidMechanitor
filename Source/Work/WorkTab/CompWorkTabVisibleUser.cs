@@ -74,7 +74,7 @@ namespace MAP_MechanoidMechanitor
 
             CompWorkTabVisibleUser? comp = pawn.GetComp<CompWorkTabVisibleUser>();
             bool shouldEnsureWorkSettings =
-                MechanoidMechanitorRoleUtility.IsAcquiredMechanoidMechanitor(pawn)
+                MechanoidMechanitorRoleUtility.IsMechanoidMechanitor(pawn)
                 || comp?.Props.ensureWorkSettings == true;
             if (!shouldEnsureWorkSettings)
             {

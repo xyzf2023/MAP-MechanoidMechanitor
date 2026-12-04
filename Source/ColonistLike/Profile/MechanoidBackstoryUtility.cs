@@ -155,6 +155,15 @@ namespace MAP_MechanoidMechanitor
                     adulthood = commanderProps.adulthoodBackstory;
                     return true;
                 }
+
+                if (compProps is CompProperties_NativeMechanoidMechanitor nativeProps
+                    && (nativeProps.childhoodBackstory != null
+                        || nativeProps.adulthoodBackstory != null))
+                {
+                    childhood = nativeProps.childhoodBackstory;
+                    adulthood = nativeProps.adulthoodBackstory;
+                    return true;
+                }
             }
 
             return false;

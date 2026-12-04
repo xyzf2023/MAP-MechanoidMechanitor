@@ -53,7 +53,8 @@ namespace MAP_MechanoidMechanitor
                 return false;
             }
 
-            if (MechanoidMechanitorRoleUtility.IsAcquiredMechanoidMechanitor(pawn))
+            if (MechanoidMechanitorRoleUtility.IsMechanoidMechanitor(pawn)
+                && pawn!.GetComp<CompPsychicRitualParticipantUser>() == null)
             {
                 return true;
             }

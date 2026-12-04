@@ -131,35 +131,35 @@ namespace MAP_MechanoidMechanitor
             switch (capability)
             {
                 case MechanoidMechanitorCapability.HumanWeapons:
-                    return IsAcquiredSource(pawn) || pawn.GetComp<CompHumanWeaponUser>() != null;
+                    return IsRegisteredMechanitor(pawn) || pawn.GetComp<CompHumanWeaponUser>() != null;
                 case MechanoidMechanitorCapability.ColonistLikeFloatMenu:
-                    return IsAcquiredSource(pawn) || pawn.GetComp<CompColonistLikeFloatMenuUser>()?.Props.allowColonistLikeFloatMenu == true;
+                    return IsRegisteredMechanitor(pawn) || pawn.GetComp<CompColonistLikeFloatMenuUser>()?.Props.allowColonistLikeFloatMenu == true;
                 case MechanoidMechanitorCapability.GravshipPilot:
-                    return IsAcquiredSource(pawn) || pawn.GetComp<CompGravshipPilotUser>()?.Props.allowGravshipPilotConsole == true;
+                    return IsRegisteredMechanitor(pawn) || pawn.GetComp<CompGravshipPilotUser>()?.Props.allowGravshipPilotConsole == true;
                 case MechanoidMechanitorCapability.WorkTab:
-                    return IsAcquiredSource(pawn) || pawn.GetComp<CompWorkTabVisibleUser>()?.Props.showInWorkTab == true;
+                    return IsRegisteredMechanitor(pawn) || pawn.GetComp<CompWorkTabVisibleUser>()?.Props.showInWorkTab == true;
                 case MechanoidMechanitorCapability.PsychicRituals:
-                    return IsAcquiredSource(pawn) || pawn.GetComp<CompPsychicRitualParticipantUser>()?.Props.allowPsychicRituals == true;
+                    return IsRegisteredMechanitor(pawn) || pawn.GetComp<CompPsychicRitualParticipantUser>()?.Props.allowPsychicRituals == true;
                 case MechanoidMechanitorCapability.SelfWorkMode:
-                    return IsAcquiredSource(pawn) || CompMechanoidMechanitorSelfWorkModeUser.GetFor(pawn) != null;
+                    return IsRegisteredMechanitor(pawn) || CompMechanoidMechanitorSelfWorkModeUser.GetFor(pawn) != null;
                 case MechanoidMechanitorCapability.ShuttlePilot:
-                    return GameComponent_MechanoidMechanitorRegistry.TryGetMechanitorRecord(pawn, out _)
+                    return IsRegisteredMechanitor(pawn)
                         || DataProcessingAllocationUtility.HasShuttlePilotAllocation(pawn);
                 case MechanoidMechanitorCapability.ColonistLikeSocialTab:
-                    return GameComponent_MechanoidMechanitorRegistry.TryGetMechanitorRecord(pawn, out _)
+                    return IsRegisteredMechanitor(pawn)
                         || pawn.GetComp<CompColonistLikeSocialTabUser>() != null
                         || GameComponent_SyntheticCompanionRegistry.HasAuthorizationRecord(pawn);
                 case MechanoidMechanitorCapability.ClassroomTeaching:
-                    return GameComponent_MechanoidMechanitorRegistry.TryGetMechanitorRecord(pawn, out _)
+                    return IsRegisteredMechanitor(pawn)
                         || pawn.GetComp<CompClassroomTeachingUser>() != null;
                 case MechanoidMechanitorCapability.TravelLeadCaravan:
-                    return IsAcquiredSource(pawn) || pawn.GetComp<CompMAPMechanitorTravelNode>()?.TravelProps?.canLeadCaravan == true
+                    return IsRegisteredMechanitor(pawn) || pawn.GetComp<CompMAPMechanitorTravelNode>()?.TravelProps?.canLeadCaravan == true
                         || DataProcessingAllocationUtility.HasVirtualTravelNode(pawn);
                 case MechanoidMechanitorCapability.TravelCollectItems:
-                    return IsAcquiredSource(pawn) || pawn.GetComp<CompMAPMechanitorTravelNode>()?.TravelProps?.canCollectCaravanItems == true
+                    return IsRegisteredMechanitor(pawn) || pawn.GetComp<CompMAPMechanitorTravelNode>()?.TravelProps?.canCollectCaravanItems == true
                         || DataProcessingAllocationUtility.HasVirtualTravelNode(pawn);
                 case MechanoidMechanitorCapability.TravelRefreshTrackers:
-                    return IsAcquiredSource(pawn) || pawn.GetComp<CompMAPMechanitorTravelNode>()?.TravelProps?.refreshTrackersOnTransporterArrival == true
+                    return IsRegisteredMechanitor(pawn) || pawn.GetComp<CompMAPMechanitorTravelNode>()?.TravelProps?.refreshTrackersOnTransporterArrival == true
                         || DataProcessingAllocationUtility.HasVirtualTravelNode(pawn);
             }
 
@@ -216,8 +216,8 @@ namespace MAP_MechanoidMechanitor
                 || MechanoidMechanitorWorkModeUtility.HasMobileCombatFlag(pawn);
         }
 
-        private static bool IsAcquiredSource(Pawn pawn) =>
-            GameComponent_MechanoidMechanitorRegistry.TryGetAcquiredMechanitorRecord(pawn, out _);
+        private static bool IsRegisteredMechanitor(Pawn pawn) =>
+            GameComponent_MechanoidMechanitorRegistry.TryGetMechanitorRecord(pawn, out _);
 
         private static bool HasDataProcessing(Pawn pawn) =>
             GameComponent_MechanoidMechanitorRegistry.TryGetMechanitorRecord(pawn, out _)
@@ -233,7 +233,8 @@ namespace MAP_MechanoidMechanitor
         {
             // 直接读来源，不调用 IsMechanitor/IsMechanitorNodeController，避免递归及初始化副作用。
             return (pawn.RaceProps?.IsMechanoid == true
-                    && (GameComponent_MechanoidMechanitorRegistry.TryGetAcquiredMechanitorRecord(pawn, out _)
+                    && (GameComponent_MechanoidMechanitorRegistry.TryGetMechanitorRecord(pawn, out _)
+                        || pawn.GetComp<CompNativeMechanoidMechanitor>() != null
                         || pawn.GetComp<CompMAPMechanitorNode>()?.NodeProps?.controlBackend
                             == MAPMechanitorControlBackend.Vanilla))
                 || pawn.health?.hediffSet?.HasHediff(

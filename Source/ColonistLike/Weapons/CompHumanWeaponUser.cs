@@ -43,7 +43,7 @@ namespace MAP_MechanoidMechanitor
         internal static void EnsureEquipmentInfrastructure(Pawn pawn)
         {
             if (MechanoidMechanitorCapabilityUtility.HasCapability(pawn, MechanoidMechanitorCapability.HumanWeapons)
-                && (GameComponent_MechanoidMechanitorRegistry.TryGetAcquiredMechanitorRecord(pawn, out _)
+                && (GameComponent_MechanoidMechanitorRegistry.TryGetMechanitorRecord(pawn, out _)
                     || pawn.GetComp<CompHumanWeaponUser>()?.Props.ensureEquipmentTracker == true))
                 pawn.equipment ??= new Pawn_EquipmentTracker(pawn);
         }
@@ -79,15 +79,15 @@ namespace MAP_MechanoidMechanitor
                 return false;
             }
 
-            if (GameComponent_MechanoidMechanitorRegistry.TryGetAcquiredMechanitorRecord(
-                    pawn,
-                    out _))
+            CompHumanWeaponUser? comp = pawn?.GetComp<CompHumanWeaponUser>();
+            if (comp != null)
             {
-                return true;
+                return comp.Props.allowEquipFloatMenu;
             }
 
-            CompHumanWeaponUser? comp = pawn?.GetComp<CompHumanWeaponUser>();
-            return comp != null && comp.Props.allowEquipFloatMenu;
+            return GameComponent_MechanoidMechanitorRegistry.TryGetMechanitorRecord(
+                pawn,
+                out _);
         }
 
         public static bool PawnAllowsDropEquipmentFloatMenu(Pawn? pawn)
@@ -99,15 +99,15 @@ namespace MAP_MechanoidMechanitor
                 return false;
             }
 
-            if (GameComponent_MechanoidMechanitorRegistry.TryGetAcquiredMechanitorRecord(
-                    pawn,
-                    out _))
+            CompHumanWeaponUser? comp = pawn?.GetComp<CompHumanWeaponUser>();
+            if (comp != null)
             {
-                return true;
+                return comp.Props.allowDropEquipmentFloatMenu;
             }
 
-            CompHumanWeaponUser? comp = pawn?.GetComp<CompHumanWeaponUser>();
-            return comp != null && comp.Props.allowDropEquipmentFloatMenu;
+            return GameComponent_MechanoidMechanitorRegistry.TryGetMechanitorRecord(
+                pawn,
+                out _);
         }
     }
 }

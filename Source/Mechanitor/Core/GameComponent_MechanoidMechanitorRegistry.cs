@@ -1073,7 +1073,7 @@ namespace MAP_MechanoidMechanitor
                     CompMechanoidMechanitorSelfWorkModeUser.GetFor(pawn);
                 workModeComp?.SyncSelfWorkModeEffectsFromAuthoritativeState();
 
-                if (record.Origin == MechanoidMechanitorOrigin.Acquired
+                if (workModeComp == null
                     && MechanoidMechanitorSelfWorkModeUtility.HasSelfWorkMode(pawn))
                 {
                     MechanoidMechanitorSelfWorkModeUtility.ApplyAcquiredSelfWorkMode(

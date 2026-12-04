@@ -36,7 +36,8 @@ namespace MAP_MechanoidMechanitor
         public static bool HasNode(Pawn? pawn)
         {
             return CompMAPMechanitorNode.PawnHasNode(pawn)
-                || MechanoidMechanitorRoleUtility.IsAcquiredMechanoidMechanitor(pawn);
+                || MechanoidMechanitorRoleUtility.IsMechanoidMechanitor(pawn)
+                || MechanoidMechanitorRoleUtility.HasNativeMechanitorMarker(pawn);
         }
 
         public static bool UsesVanillaControlPath(Pawn? pawn)
@@ -139,7 +140,8 @@ namespace MAP_MechanoidMechanitor
             // 不以 mechanitor Tracker 是否已建立作为身份前提。
             // 读档或升格初始化的短暂阶段可能已经存在后天身份记录，
             // 但动态 Tracker 尚未补齐；此时仍必须拦截原版 State，避免错误方向查询。
-            if (MechanoidMechanitorRoleUtility.IsAcquiredMechanoidMechanitor(pawn))
+            if (MechanoidMechanitorRoleUtility.IsMechanoidMechanitor(pawn)
+                || MechanoidMechanitorRoleUtility.HasNativeMechanitorMarker(pawn))
             {
                 return AutonomousMechUtility.IsAutonomousMech(pawn)
                     ? VanillaControlNodeProfile.Overseerless
