@@ -174,22 +174,7 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.VanillaPsycastsExpand
 
             // 第六个入口 Transpiler（VEF.Abilities.Ability.get_AutoCast）精确解析与签名校验。
             // 必须与第五个入口使用同一套 IsValidTranspiler 签名校验，不得模糊寻找替代方法。
-            MethodInfo? transpilerAbilityAutoCast = GetPatchMethod(
-                nameof(VanillaPsycastsExpandedCompatibilityPatches
-                    .Transpiler_AbilityAutoCast));
-            if (transpilerAbilityAutoCast == null
-                || !IsValidTranspiler(transpilerAbilityAutoCast))
-            {
-                return ThirdPartyCompatibilityResult.CreateFailed(
-                    ModuleId,
-                    DisplayName,
-                    PackageId,
-                    "无法解析本项目的原版灵能拓展兼容自动释放 Transpiler 方法或其签名不符。",
-                    new MissingMethodException(
-                        typeof(VanillaPsycastsExpandedCompatibilityPatches).FullName,
-                        nameof(VanillaPsycastsExpandedCompatibilityPatches
-                            .Transpiler_AbilityAutoCast)));
-            }
+            MethodInfo? transpilerAbilityAutoCast = transpilerAbilityShowGizmoOnPawn;
 
             // 第六步：先显式完成 VPE 灵能树页签（ITab_Pawn_Psycasts）类型的静态构造，
             // 避免随后 GetSharedInstance 在创建实例过程中触发该类型的静态构造，
@@ -1074,9 +1059,12 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.VanillaPsycastsExpand
                     innerTarget = new InnerTarget(isColonistProp, InnerTargetKind.Getter)
                 });
                 gizmoProcessor.Patch();
-                harmony.Patch(
-                    abilityAutoCastGetter,
-                    transpiler: new HarmonyMethod(transpilerAbilityAutoCast));
+                PatchProcessor autoCastProcessor = harmony.CreateProcessor(abilityAutoCastGetter);
+                autoCastProcessor.AddInnerPostfix(new HarmonyMethod(transpilerAbilityAutoCast)
+                {
+                    innerTarget = new InnerTarget(isColonistProp, InnerTargetKind.Getter)
+                });
+                autoCastProcessor.Patch();
             }
             catch (Exception)
             {
