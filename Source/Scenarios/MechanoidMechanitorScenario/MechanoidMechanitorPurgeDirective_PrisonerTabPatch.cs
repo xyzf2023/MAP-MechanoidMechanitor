@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Reflection;
-using System.Reflection.Emit;
 using HarmonyLib;
 using RimWorld;
 using Verse;
@@ -15,17 +14,6 @@ namespace MAP_MechanoidMechanitor.Scenarios
                 typeof(ITab_Pawn_Visitor),
                 "tmpPrisonerInteractionModes");
 
-        private static readonly MethodInfo? ListAddRangeMethod =
-            AccessTools.Method(
-                typeof(List<PrisonerInteractionModeDef>),
-                nameof(List<PrisonerInteractionModeDef>.AddRange),
-                new[] { typeof(IEnumerable<PrisonerInteractionModeDef>) });
-
-        private static readonly MethodInfo FilterMethod =
-            AccessTools.Method(
-                typeof(MechanoidMechanitorPurgeDirective_PrisonerTabPatch),
-                nameof(FilterPrisonerInteractionModes));
-
         [HarmonyPrefix]
         public static void Prefix()
         {
@@ -38,56 +26,19 @@ namespace MAP_MechanoidMechanitor.Scenarios
             SanitizeHiddenPrisonerInteractionMode(Find.Selector.SingleSelectedThing as Pawn);
         }
 
-        [HarmonyTranspiler]
-        public static IEnumerable<CodeInstruction> Transpiler(
-            IEnumerable<CodeInstruction> instructions)
+        [HarmonyInfix(typeof(List<PrisonerInteractionModeDef>),
+            nameof(List<PrisonerInteractionModeDef>.AddRange),
+            typeof(IEnumerable<PrisonerInteractionModeDef>))]
+        [HarmonyPostfix]
+        public static void FilterAfterAddRange(List<PrisonerInteractionModeDef>? __instance)
         {
-            List<CodeInstruction> codes = new List<CodeInstruction>(instructions);
-            if (TmpPrisonerInteractionModesField == null
-                || ListAddRangeMethod == null
-                || FilterMethod == null)
+            if (__instance == null
+                || !ReferenceEquals(__instance, TmpPrisonerInteractionModesField?.GetValue(null)))
             {
-                Log.Error(
-                    "[MAP-机械族机械师] 肃清指令囚犯选项补丁无法解析目标成员，补丁未应用。");
-                return codes;
+                return;
             }
 
-            List<CodeInstruction> original = new List<CodeInstruction>(codes);
-            int injected = 0;
-            for (int i = 0; i < codes.Count; i++)
-            {
-                CodeInstruction code = codes[i];
-                MethodInfo? calledMethod = code.operand as MethodInfo;
-                if ((code.opcode != OpCodes.Callvirt && code.opcode != OpCodes.Call)
-                    || calledMethod == null
-                    || !calledMethod.Equals(ListAddRangeMethod))
-                {
-                    continue;
-                }
-
-                if (!HasTmpListLoadBefore(codes, i, TmpPrisonerInteractionModesField))
-                {
-                    continue;
-                }
-
-                codes.Insert(
-                    i + 1,
-                    new CodeInstruction(OpCodes.Ldsfld, TmpPrisonerInteractionModesField));
-                codes.Insert(i + 2, new CodeInstruction(OpCodes.Call, FilterMethod));
-                injected++;
-                i += 2;
-            }
-
-            if (injected != 2)
-            {
-                Log.Error(
-                    "[MAP-机械族机械师] 肃清指令囚犯选项补丁预期注入 2 处过滤调用，实际注入 "
-                    + injected
-                    + " 处，补丁未应用。");
-                return original;
-            }
-
-            return codes;
+            FilterPrisonerInteractionModes(__instance);
         }
 
         public static void FilterPrisonerInteractionModes(
@@ -136,23 +87,6 @@ namespace MAP_MechanoidMechanitor.Scenarios
             {
                 pawn.guest.SetExclusiveInteraction(PrisonerInteractionModeDefOf.MaintainOnly);
             }
-        }
-
-        private static bool HasTmpListLoadBefore(
-            List<CodeInstruction> codes,
-            int callIndex,
-            FieldInfo tmpListField)
-        {
-            for (int i = callIndex - 1; i >= 0 && i >= callIndex - 24; i--)
-            {
-                CodeInstruction code = codes[i];
-                if (code.opcode == OpCodes.Ldsfld && code.operand as FieldInfo == tmpListField)
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
     }
 }
