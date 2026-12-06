@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <ThingDef ParentName="BuildingBase">
+    <defName>MAP_Building_JusticeDormant</defName>
+    <label>「正义」（未启动）</label>
+    <description>一台尚未开机的「正义」，可作为紧急意识转移的载体。</description>
+    <thingClass>Building</thingClass>
+    <tickerType>Normal</tickerType>
+    <size>(1,1)</size>
+    <graphicData>
+      <texPath>Mech/Justice/JusticeOff</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>2</drawSize>
+    </graphicData>
+    <uiIconScale>0.5</uiIconScale>
+    <statBases>
+      <MaxHitPoints>1200</MaxHitPoints>
+      <WorkToBuild>2000</WorkToBuild>
+    </statBases>
+    <costList>
+      <SubcoreHigh>1</SubcoreHigh>
+      <Plasteel>250</Plasteel>
+      <ComponentSpacer>5</ComponentSpacer>
+      <Steel>250</Steel>
+      <MAP_AutonomousDirectiveCore>1</MAP_AutonomousDirectiveCore>
+    </costList>
+    <researchPrerequisites>
+      <li>MAP_MechanicalConsciousnessTransfer</li>
+    </researchPrerequisites>
+    <constructionSkillPrerequisite>12</constructionSkillPrerequisite>
+    <designationCategory>Biotech</designationCategory>
+    <building>
+      <buildingTags>
+        <li>Biotech</li>
+      </buildingTags>
+    </building>
+    <comps>
+      <li Class="MAP_MechanoidMechanitor.CompProperties_DormantJustice" />
+    </comps>
+  </ThingDef>
+
+</Defs>

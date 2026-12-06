@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <MAP_MechanoidMechanitor.Story.FactionOutpostFrequency.Off>关闭</MAP_MechanoidMechanitor.Story.FactionOutpostFrequency.Off>
+  <MAP_MechanoidMechanitor.Story.FactionOutpostFrequency.Low>频率：低</MAP_MechanoidMechanitor.Story.FactionOutpostFrequency.Low>
+  <MAP_MechanoidMechanitor.Story.FactionOutpostFrequency.Medium>频率：中</MAP_MechanoidMechanitor.Story.FactionOutpostFrequency.Medium>
+  <MAP_MechanoidMechanitor.Story.FactionOutpostFrequency.High>频率：高</MAP_MechanoidMechanitor.Story.FactionOutpostFrequency.High>
+  <MAP_MechanoidMechanitor.Story.FactionOutpost.Weight.Hostile>敌对派系前哨</MAP_MechanoidMechanitor.Story.FactionOutpost.Weight.Hostile>
+  <MAP_MechanoidMechanitor.Story.FactionOutpost.Weight.Ally>友好派系前哨</MAP_MechanoidMechanitor.Story.FactionOutpost.Weight.Ally>
+  <MAP_MechanoidMechanitor.Story.FactionOutpost.Weight.Neutral>中立派系前哨</MAP_MechanoidMechanitor.Story.FactionOutpost.Weight.Neutral>
+  <MAP_MechanoidMechanitor.Story.FactionOutpost.Weight.Tooltip>生成新前哨时，按此权重选择前哨所属派系。不会生成无对应关系的派系前哨。权重为0表示不生成该关系类别的前哨。</MAP_MechanoidMechanitor.Story.FactionOutpost.Weight.Tooltip>
+
+  <MAP_MechanoidMechanitor.FactionOutpost.WorldLabel.Building>{0}前哨（建设中）</MAP_MechanoidMechanitor.FactionOutpost.WorldLabel.Building>
+  <MAP_MechanoidMechanitor.FactionOutpost.WorldLabel.Completed>{0}前哨</MAP_MechanoidMechanitor.FactionOutpost.WorldLabel.Completed>
+  <MAP_MechanoidMechanitor.FactionOutpost.Attack.OutpostUnavailable>该派系前哨已经不存在或无法进攻。</MAP_MechanoidMechanitor.FactionOutpost.Attack.OutpostUnavailable>
+  <MAP_MechanoidMechanitor.FactionOutpost.Attack.RelationBlocked>该前哨所属派系与玩家的关系被剧情风格锁定，无法主动进攻。</MAP_MechanoidMechanitor.FactionOutpost.Attack.RelationBlocked>
+  <MAP_MechanoidMechanitor.FactionOutpost.Attack.TurnHostileFailed>未能将该前哨所属派系转为敌对，已取消进入。</MAP_MechanoidMechanitor.FactionOutpost.Attack.TurnHostileFailed>
+  <MAP_MechanoidMechanitor.FactionOutpost.Attack.MapInitFailed>派系前哨地图初始化失败，已取消进入。</MAP_MechanoidMechanitor.FactionOutpost.Attack.MapInitFailed>
+
+  <MAP_MechanoidMechanitor.FactionOutpost.Letter.Created.Label>派系前哨建立</MAP_MechanoidMechanitor.FactionOutpost.Letter.Created.Label>
+  <MAP_MechanoidMechanitor.FactionOutpost.Letter.Created.Hostile>敌对派系 {0} 正在你的殖民地附近建设一处前哨。</MAP_MechanoidMechanitor.FactionOutpost.Letter.Created.Hostile>
+  <MAP_MechanoidMechanitor.FactionOutpost.Letter.Created.Ally>盟友 {0} 正在你的殖民地附近建设一处前哨。</MAP_MechanoidMechanitor.FactionOutpost.Letter.Created.Ally>
+  <MAP_MechanoidMechanitor.FactionOutpost.Letter.Created.Neutral>中立派系 {0} 正在你的殖民地附近建设一处前哨。</MAP_MechanoidMechanitor.FactionOutpost.Letter.Created.Neutral>
+  <MAP_MechanoidMechanitor.FactionOutpost.Letter.Completed.Label>派系前哨建设完成</MAP_MechanoidMechanitor.FactionOutpost.Letter.Completed.Label>
+  <MAP_MechanoidMechanitor.FactionOutpost.Letter.Completed.Hostile> {0} 的前哨已经建设完成。这个前哨将有可能派出军队袭击你的殖民地。</MAP_MechanoidMechanitor.FactionOutpost.Letter.Completed.Hostile>
+  <MAP_MechanoidMechanitor.FactionOutpost.Letter.Completed.Ally> {0} 的前哨已经建设完成。这个前哨可能会在你遇到袭击时派出支援。</MAP_MechanoidMechanitor.FactionOutpost.Letter.Completed.Ally>
+  <MAP_MechanoidMechanitor.FactionOutpost.Letter.Completed.Neutral> {0} 的前哨已经建设完成。</MAP_MechanoidMechanitor.FactionOutpost.Letter.Completed.Neutral>
+  <MAP_MechanoidMechanitor.FactionOutpost.Letter.Cleaned.Label>派系前哨被摧毁</MAP_MechanoidMechanitor.FactionOutpost.Letter.Cleaned.Label>
+  <MAP_MechanoidMechanitor.FactionOutpost.Letter.Cleaned.Text> {0} 在此地建立的前哨已被摧毁。</MAP_MechanoidMechanitor.FactionOutpost.Letter.Cleaned.Text>
+</LanguageData>

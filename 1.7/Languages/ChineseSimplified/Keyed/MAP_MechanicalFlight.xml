@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <MAP_MechanicalFlight_TakeoffLabel>启动飞行</MAP_MechanicalFlight_TakeoffLabel>
+  <MAP_MechanicalFlight_TakeoffDesc>进入飞行状态。\n当前消耗：{0}/秒</MAP_MechanicalFlight_TakeoffDesc>
+  <MAP_MechanicalFlight_LandLabel>结束飞行</MAP_MechanicalFlight_LandLabel>
+  <MAP_MechanicalFlight_LandDesc>结束飞行并在当前位置降落。</MAP_MechanicalFlight_LandDesc>
+  <MAP_MechanicalFlight_AerialMove>空中移动</MAP_MechanicalFlight_AerialMove>
+  <MAP_MechanicalFlight_Unavailable>当前无法启动飞行。</MAP_MechanicalFlight_Unavailable>
+  <MAP_MechanicalFlight_Landing>正在降落。</MAP_MechanicalFlight_Landing>
+  <MAP_MechanicalFlight_LowEnergy>能量低于{0}，无法启动飞行。</MAP_MechanicalFlight_LowEnergy>
+  <MAP_MechanicalFlight_ThickRoofTakeoff>厚岩顶下无法起飞。</MAP_MechanicalFlight_ThickRoofTakeoff>
+  <MAP_MechanicalFlight_ThickRoofLanding>厚岩顶下无法降落。</MAP_MechanicalFlight_ThickRoofLanding>
+  <MAP_MechanicalFlight_InvalidLanding>当前位置无法安全降落。</MAP_MechanicalFlight_InvalidLanding>
+  <MAP_MechanicalFlight_Cooling>飞行系统尚未准备完毕。</MAP_MechanicalFlight_Cooling>
+  <MAP_MechanicalFlight_GroundJobBlocked>当前位置无法降落，不能执行贴地工作。</MAP_MechanicalFlight_GroundJobBlocked>
+  <MAP_MechanicalFlight_LowEnergyLetterLabel>能量不足以维持飞行</MAP_MechanicalFlight_LowEnergyLetterLabel>
+  <MAP_MechanicalFlight_LowEnergyLetterText>目前{0}的能量不足以维持飞行，请尽快寻找落点。</MAP_MechanicalFlight_LowEnergyLetterText>
+  <MAP_MechanicalFlight_EmergencyLandingBlocked>正在执行紧急迫降，无法下达命令。</MAP_MechanicalFlight_EmergencyLandingBlocked>
+  <MAP_MechanicalFlight_CaravanLaunchLabel>飞行</MAP_MechanicalFlight_CaravanLaunchLabel>
+  <MAP_MechanicalFlight_CaravanLaunchDesc>命令远行队通过飞行前往指定地点。</MAP_MechanicalFlight_CaravanLaunchDesc>
+  <MAP_MechanicalFlight_CaravanUnavailable>当前远行队无法进行机械飞行。</MAP_MechanicalFlight_CaravanUnavailable>
+  <MAP_MechanicalFlight_CaravanNoMechanoid>远行队中没有机械族成员。</MAP_MechanicalFlight_CaravanNoMechanoid>
+  <MAP_MechanicalFlight_CaravanMemberCannotFly>{0}不具备飞行能力。</MAP_MechanicalFlight_CaravanMemberCannotFly>
+  <MAP_MechanicalFlight_CaravanNoOwner>远行队中没有能够带领远行队的成员。</MAP_MechanicalFlight_CaravanNoOwner>
+  <MAP_MechanicalFlight_CaravanInvalidDestination>必须选择另一个有效地块作为目的地。</MAP_MechanicalFlight_CaravanInvalidDestination>
+  <MAP_MechanicalFlight_CaravanWrongLayer>暂时无法飞往其他星球层。</MAP_MechanicalFlight_CaravanWrongLayer>
+  <MAP_MechanicalFlight_CaravanImpassableDestination>飞行可以越过不可通行地块，但不能在此处组成远行队。</MAP_MechanicalFlight_CaravanImpassableDestination>
+  <MAP_MechanicalFlight_CaravanTargetLabel>飞行至{0}</MAP_MechanicalFlight_CaravanTargetLabel>
+  <MAP_MechanicalFlight_CaravanInspect>目的地：{0}\n成员：{1}</MAP_MechanicalFlight_CaravanInspect>
+  <MAP_MechanicalFlight_CaravanArrived>机械飞行远行队已抵达目的地。</MAP_MechanicalFlight_CaravanArrived>
+  <MAP_MechanicalFlight_CaravanLaunchFailed>机械飞行启动失败，远行队内容已尝试恢复。</MAP_MechanicalFlight_CaravanLaunchFailed>
+  <MAP_MechanicalFlight_OutsideCommandRange>超出指挥范围</MAP_MechanicalFlight_OutsideCommandRange>
+  <MAP_MechanicalFlight_SunBossEnergyField>这里奇怪的能量场干扰了推进器的工作</MAP_MechanicalFlight_SunBossEnergyField>
+</LanguageData>

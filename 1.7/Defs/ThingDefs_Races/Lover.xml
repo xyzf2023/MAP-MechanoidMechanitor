@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <ThingDef ParentName="BaseMechanoid">
+    <defName>MAP_Mech_Lover</defName>
+    <label>「恋人」</label>
+    <description>为陪伴与照料人类而设计的仿生机械体。「恋人」先进的认知架构使她能够理解人类复杂的情绪，出色地满足日常交流与情感需求。从准备一顿可口的饭菜，到照看熟睡的孩子，她的存在让身边的人生活更加安稳。\n\n「恋人」能够胜任医疗、烹饪、监管、驯兽与保育工作。内置的专业照料系统不仅使她能够承担以往依赖人类完成的细致工作，在许多照料任务中，其表现甚至比未经训练的人类更为娴熟。尽管陪伴与照料才是她的本职，她也能使用人类武器，在危险来临时守护平日里由她照顾的人们。</description>
+
+    <statBases>
+      <MarketValue>1000</MarketValue>
+      <MoveSpeed>5.2</MoveSpeed>
+      <BandwidthCost>2</BandwidthCost>
+      <ControlTakingTime>18</ControlTakingTime>
+      <ArmorRating_Blunt>0.30</ArmorRating_Blunt>
+      <ArmorRating_Sharp>0.50</ArmorRating_Sharp>
+      <ShootingAccuracyFactor_Short>1.5</ShootingAccuracyFactor_Short>
+      <RangedWeapon_Cooldown>0.75</RangedWeapon_Cooldown>
+      <WorkSpeedGlobal>1</WorkSpeedGlobal>
+      <PsychicSensitivity>1</PsychicSensitivity>
+    </statBases>
+
+    <tools Inherit="False">
+      <li>
+        <label>左仿生拳</label>
+        <labelNoLocation>仿生拳</labelNoLocation>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>9</power>
+        <armorPenetration>0.12</armorPenetration>
+        <cooldownTime>1.8</cooldownTime>
+        <linkedBodyPartsGroup>LeftHand</linkedBodyPartsGroup>
+      </li>
+
+      <li>
+        <label>右仿生拳</label>
+        <labelNoLocation>仿生拳</labelNoLocation>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>9</power>
+        <armorPenetration>0.12</armorPenetration>
+        <cooldownTime>1.8</cooldownTime>
+        <linkedBodyPartsGroup>RightHand</linkedBodyPartsGroup>
+      </li>
+
+      <li>
+        <label>头撞</label>
+        <labelNoLocation>头撞</labelNoLocation>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>5</power>
+        <armorPenetration>0.08</armorPenetration>
+        <cooldownTime>2</cooldownTime>
+        <linkedBodyPartsGroup>HeadAttackTool</linkedBodyPartsGroup>
+        <ensureLinkedBodyPartsGroupAlwaysUsable>true</ensureLinkedBodyPartsGroupAlwaysUsable>
+        <chanceFactor>0.2</chanceFactor>
+      </li>
+    </tools>
+
+    <race>
+      <body>MAP_Body_Lover</body>
+      <intelligence>ToolUser</intelligence>
+      <thinkTreeMain>Mechanoid</thinkTreeMain>
+      <renderTree>MAP_Lover</renderTree>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>1.32</baseHealthScale>
+
+      <soundMeleeHitPawn>Pawn_Melee_MechanoidBash_HitPawn</soundMeleeHitPawn>
+      <soundMeleeHitBuilding>Pawn_Melee_MechanoidBash_HitBuilding</soundMeleeHitBuilding>
+      <soundMeleeMiss>Pawn_Melee_MechanoidBash_Miss</soundMeleeMiss>
+
+      <mechWeightClass>Medium</mechWeightClass><!--缺少这个会导致充不了电（恼）-->
+
+      <lifeStageAges Inherit="False">
+        <li>
+          <def>MechanoidFullyFormed</def>
+          <minAge>0</minAge>
+          <soundWounded>Pawn_Mech_Militor_Wounded</soundWounded>
+          <soundDeath>Pawn_Mech_Militor_Death</soundDeath>
+          <soundCall>Pawn_Mech_Militor_Call</soundCall>
+        </li>
+      </lifeStageAges>
+
+      <mechFixedSkillLevel>12</mechFixedSkillLevel>
+
+      <mechEnabledWorkTypes>
+        <li>Firefighter</li> <!-- 灭火 -->
+        <li>Doctor</li> <!-- 医生 -->
+        <li>BasicWorker</li> <!-- 杂项 -->
+        <li>Warden</li> <!-- 监管 -->
+        <li>Handling</li> <!-- 驯兽 -->
+        <li>Cooking</li> <!-- 烹饪 -->
+        <li>Childcare</li> <!-- 育儿 -->
+      </mechEnabledWorkTypes>
+
+    </race>
+
+    <butcherProducts Inherit="False">
+      <Steel>20</Steel>
+      <Plasteel>10</Plasteel>
+    </butcherProducts>
+    
+    <comps>
+      <li Class="MAP_MechanoidMechanitor.CompProperties_WardenWorkUser">
+        <defaultPriority>3</defaultPriority>
+      </li>
+      <li Class="MAP_MechanoidMechanitor.CompProperties_AnimalHandlingWorkUser">
+        <defaultPriority>3</defaultPriority>
+      </li>
+      <li Class="MAP_MechanoidMechanitor.CompProperties_MechanicalChildcareUser">
+        <defaultPriority>1</defaultPriority>
+      </li>
+      <li Class="MAP_MechanoidMechanitor.CompProperties_ColonistLikeSocialTabUser" />
+      <li Class="MAP_MechanoidMechanitor.CompProperties_ColonistLikeMechProfile">
+        <profileVersion>1</profileVersion>
+        <bodyType>MAP_LoverFemale</bodyType>
+        <childhoodBackstory>MAP_Lover_Childhood</childhoodBackstory>
+        <adulthoodBackstory>MAP_Lover_Adulthood</adulthoodBackstory>
+        <skillLevels>
+          <li>
+            <skill>Shooting</skill>
+            <level>10</level>
+          </li>
+          <li>
+            <skill>Melee</skill>
+            <level>10</level>
+          </li>
+          <li>
+            <skill>Social</skill>
+            <level>12</level>
+          </li>
+          <li>
+            <skill>Animals</skill>
+            <level>10</level>
+          </li>
+          <li>
+            <skill>Medicine</skill>
+            <level>10</level>
+          </li>
+          <li>
+            <skill>Cooking</skill>
+            <level>10</level>
+          </li>
+        </skillLevels>
+        <ensureRelationsTracker>false</ensureRelationsTracker>
+        <ensureInteractionsTracker>false</ensureInteractionsTracker>
+        <ensureGuestTracker>true</ensureGuestTracker>
+        <ensureGuiltTracker>true</ensureGuiltTracker>
+        <ensureWorkSettings>true</ensureWorkSettings>
+        <ensureGeneTracker>true</ensureGeneTracker>
+      </li>
+      <li Class="MAP_MechanoidMechanitor.CompProperties_HumanWeaponUser">
+        <allowEquipFloatMenu>true</allowEquipFloatMenu>
+        <allowDropEquipmentFloatMenu>true</allowDropEquipmentFloatMenu>
+        <ensureEquipmentTracker>true</ensureEquipmentTracker>
+      </li>
+
+      <!-- 保留后台作息及课堂兼容，仅隐藏普通恋人的管制行；升格后按机械族机械师显示。 -->
+      <li Class="MAP_MechanoidMechanitor.CompProperties_ColonistLikeTimetableUser">
+        <showInSchedule>false</showInSchedule>
+      </li>
+
+      <!-- 恋人非机械族机械师：通过真实组件获得课堂教师候选能力，并补齐教学基础设施 -->
+      <li Class="MAP_MechanoidMechanitor.CompProperties_ClassroomTeachingUser" />
+
+    </comps>
+
+  </ThingDef>
+
+  <PawnKindDef ParentName="BaseMechanoidKind">
+    <defName>MAP_Mech_Lover</defName>
+    <label>「恋人」</label>
+    <race>MAP_Mech_Lover</race>
+
+    <fixedGender>Female</fixedGender>
+
+    <defaultFactionDef>PlayerColony</defaultFactionDef>
+
+    <combatPower>60</combatPower>
+    <allowInMechClusters>false</allowInMechClusters>
+    <appearsRandomlyInCombatGroups>false</appearsRandomlyInCombatGroups>
+
+    <!-- <weaponMoney>1000~1200</weaponMoney>
+
+    <weaponTags>
+      <li>Gun</li>
+    </weaponTags> -->
+
+    <controlGroupPortraitZoom>1.2</controlGroupPortraitZoom>
+    <destroyGearOnDrop>false</destroyGearOnDrop>
+    <canStrip>true</canStrip>
+
+    <fixedChildBackstories>
+      <li>MAP_Lover_Childhood</li>
+    </fixedChildBackstories>
+    <fixedAdultBackstories>
+      <li>MAP_Lover_Adulthood</li>
+    </fixedAdultBackstories>
+
+    <lifeStages Inherit="False">
+      <li>
+        <bodyGraphicData>
+          <texPath>Mech/Lover/Lover</texPath>
+          <shaderType>Cutout</shaderType>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>1.4</drawSize>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+
+  </PawnKindDef>
+
+</Defs>

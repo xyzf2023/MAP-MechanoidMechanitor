@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 玩家太阳的建筑形态；与据点核心 MAP_Building_SunBOSS 独立。 -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>MAP_Building_Sun</defName>
+    <label>「太阳」（反应堆）</label>
+    <description>处于反应堆形态的「太阳」。在固定自身结构后，其内部的反物质反应堆能够以更稳定的状态持续运转，为殖民地提供庞大能源，其为殖民地机械族提供的「日冕」功能效果也比机械体形态更加强大。\n\n经过重新改装的约束系统已经被整合进机体内部，因此「太阳」无需外部稳定器即可维持反应堆运行。需要时，可向其下达转换命令，重新转化为机械体形态。\n\n注意：「太阳」在高功率产能时会持续释放大量废热。请尽量将其部署在室外，或确保所在区域拥有充足的散热能力。</description>
+    <thingClass>Verse.Building</thingClass>
+    <category>Building</category>
+    <tickerType>Normal</tickerType>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <size>(3,3)</size>
+    <rotatable>false</rotatable>
+    <selectable>true</selectable>
+    <useHitPoints>true</useHitPoints>
+    <passability>Impassable</passability>
+    <!-- 保留空气交换区域，供原版产热组件从 3x3 中心格向房间传热。 -->
+    <fillPercent>0.8</fillPercent>
+    <!-- 允许视线和射击越过；保留非全遮挡以保证中心格产热。 -->
+    <disableImpassableShotOverConfigError>true</disableImpassableShotOverConfigError>
+    <leaveResourcesWhenKilled>false</leaveResourcesWhenKilled>
+    <graphicData>
+      <texPath>Mech/Sun/Sun_Building</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <!-- 主体宽约占贴图的 58.8%；补偿透明边距后贴近 3 格选框。 -->
+      <drawSize>(5.1,5.1)</drawSize>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>10000</MaxHitPoints>
+      <WorkToBuild>60000</WorkToBuild>
+      <Flammability>0</Flammability>
+    </statBases>
+    <designationCategory>Biotech</designationCategory>
+    <costList>
+      <MAP_AntimatterContainmentDevice>1</MAP_AntimatterContainmentDevice>
+      <SubcoreHigh>1</SubcoreHigh>
+      <Plasteel>600</Plasteel>
+      <Steel>1500</Steel>
+      <Uranium>300</Uranium>
+      <ComponentSpacer>25</ComponentSpacer>
+      <ComponentIndustrial>30</ComponentIndustrial>
+      <Gold>50</Gold>
+    </costList>
+    <researchPrerequisites>
+      <li>MAP_AntiparticleApplications</li>
+    </researchPrerequisites>
+    <constructionSkillPrerequisite>12</constructionSkillPrerequisite>
+    <building>
+      <buildingTags>
+        <li>Biotech</li>
+      </buildingTags>
+      <deconstructible>false</deconstructible>
+      <claimable>false</claimable>
+      <repairable>true</repairable>
+      <allowAutoroof>false</allowAutoroof>
+    </building>
+    <comps>
+      <li Class="MAP_MechanoidMechanitor.CompProperties_SunBuildingLight" />
+      <li Class="MAP_MechanoidMechanitor.CompProperties_SunEnergyAura">
+        <buildingForm>true</buildingForm>
+      </li>
+      <li Class="MAP_MechanoidMechanitor.CompProperties_MechFormCarrier" />
+      <li Class="MAP_MechanoidMechanitor.CompProperties_MechBuildingForm">
+        <constructedPawnKind>MAP_Mech_Sun</constructedPawnKind>
+      </li>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerPlant</compClass>
+        <basePowerConsumption>-800000</basePowerConsumption>
+        <transmitsPower>true</transmitsPower>
+        <shortCircuitInRain>false</shortCircuitInRain>
+      </li>
+      <li Class="CompProperties_Flickable" />
+      <!-- 产热组件 -->
+      <li Class="CompProperties_HeatPusher">
+        <compClass>CompHeatPusherPowered</compClass>
+        <heatPerSecond>200</heatPerSecond>
+        <heatPushMaxTemperature>300</heatPushMaxTemperature>
+      </li>
+    </comps>
+  </ThingDef>
+</Defs>

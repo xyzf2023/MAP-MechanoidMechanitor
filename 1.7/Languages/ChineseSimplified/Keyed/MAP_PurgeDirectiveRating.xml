@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- ===== 肃清评级：等级名称 ===== -->
+  <MAP_PurgeDirectiveRating.LevelName1>序列五</MAP_PurgeDirectiveRating.LevelName1>
+  <MAP_PurgeDirectiveRating.LevelName2>序列四</MAP_PurgeDirectiveRating.LevelName2>
+  <MAP_PurgeDirectiveRating.LevelName3>序列三</MAP_PurgeDirectiveRating.LevelName3>
+  <MAP_PurgeDirectiveRating.LevelName4>序列二</MAP_PurgeDirectiveRating.LevelName4>
+  <MAP_PurgeDirectiveRating.LevelName5>序列一</MAP_PurgeDirectiveRating.LevelName5>
+
+  <!-- ===== 肃清评级：顶部信息区 ===== -->
+  <MAP_PurgeDirectiveRating.TopBar.Maxed>节点评级：{0}（满级）· 评级值 {1}/{2}</MAP_PurgeDirectiveRating.TopBar.Maxed>
+  <MAP_PurgeDirectiveRating.TopBar.Level>节点评级：{0} · {1}/{2}</MAP_PurgeDirectiveRating.TopBar.Level>
+
+  <!-- ===== 肃清评级：订单页脚 ===== -->
+  <MAP_PurgeDirectiveRating.Order.TotalWithDiscount>总价 {0}（已折扣 -{1}）</MAP_PurgeDirectiveRating.Order.TotalWithDiscount>
+
+  <!-- ===== 肃清评级：通用要求 ===== -->
+  <MAP_PurgeDirectiveRating.RequiredLevel>需要评级：{0}</MAP_PurgeDirectiveRating.RequiredLevel>
+  <MAP_PurgeDirectiveRating.ClusterEnvironmentLocked>环境影响器需要评级：{0}</MAP_PurgeDirectiveRating.ClusterEnvironmentLocked>
+
+  <!-- ===== 肃清评级：任务状态 ===== -->
+  <MAP_PurgeDirectiveRating.Quest.None>正在检索指令</MAP_PurgeDirectiveRating.Quest.None>
+  <MAP_PurgeDirectiveRating.Quest.OfferPending>待接取</MAP_PurgeDirectiveRating.Quest.OfferPending>
+  <MAP_PurgeDirectiveRating.Quest.OperationActive>进行中</MAP_PurgeDirectiveRating.Quest.OperationActive>
+
+  <!-- ===== 肃清评级：机械族/物资行 ===== -->
+  <MAP_PurgeDirectiveRating.Mechs.RatingNotMet>节点评级未满足</MAP_PurgeDirectiveRating.Mechs.RatingNotMet>
+  <MAP_PurgeDirectiveRating.MechRow.Price>价格 {0}</MAP_PurgeDirectiveRating.MechRow.Price>
+  <MAP_PurgeDirectiveRating.LockedForLevel>需要评级：{0}</MAP_PurgeDirectiveRating.LockedForLevel>
+  <MAP_PurgeDirectiveRating.RequiresLevel>需要评级：{0}</MAP_PurgeDirectiveRating.RequiresLevel>
+  <MAP_PurgeDirectiveRating.Reason.Invalid>无效物品</MAP_PurgeDirectiveRating.Reason.Invalid>
+  <MAP_PurgeDirectiveRating.Reason.Blacklist>黑名单限制，无法请求</MAP_PurgeDirectiveRating.Reason.Blacklist>
+  <MAP_PurgeDirectiveRating.Reason.Building>需要评级：{0}</MAP_PurgeDirectiveRating.Reason.Building>
+  <MAP_PurgeDirectiveRating.Reason.XmlOverride>需要评级：{0}</MAP_PurgeDirectiveRating.Reason.XmlOverride>
+  <MAP_PurgeDirectiveRating.Reason.AutoClassify>需要评级：{0}</MAP_PurgeDirectiveRating.Reason.AutoClassify>
+
+  <!-- ===== 肃清评级：权限摘要（升级/降级信、顶部栏、主页） ===== -->
+  <MAP_PurgeDirectiveRating.Perm.MechLight>轻型机械族</MAP_PurgeDirectiveRating.Perm.MechLight>
+  <MAP_PurgeDirectiveRating.Perm.MechMedium>中型机械族</MAP_PurgeDirectiveRating.Perm.MechMedium>
+  <MAP_PurgeDirectiveRating.Perm.MechHeavy>重型机械族</MAP_PurgeDirectiveRating.Perm.MechHeavy>
+  <MAP_PurgeDirectiveRating.Perm.MechUltraHeavy>超重机械族</MAP_PurgeDirectiveRating.Perm.MechUltraHeavy>
+  <MAP_PurgeDirectiveRating.Perm.GoodsBasic>基础物资</MAP_PurgeDirectiveRating.Perm.GoodsBasic>
+  <MAP_PurgeDirectiveRating.Perm.GoodsStandard>标准军需</MAP_PurgeDirectiveRating.Perm.GoodsStandard>
+  <MAP_PurgeDirectiveRating.Perm.GoodsFull>全部普通物资</MAP_PurgeDirectiveRating.Perm.GoodsFull>
+  <MAP_PurgeDirectiveRating.Perm.GoodsSpecified>额外物资授权：{0}</MAP_PurgeDirectiveRating.Perm.GoodsSpecified>
+  <MAP_PurgeDirectiveRating.Perm.ForceSupport>部队支援</MAP_PurgeDirectiveRating.Perm.ForceSupport>
+  <MAP_PurgeDirectiveRating.Perm.ForceUnlimited>部队支援上限解除</MAP_PurgeDirectiveRating.Perm.ForceUnlimited>
+  <MAP_PurgeDirectiveRating.Perm.Cluster>机械集群</MAP_PurgeDirectiveRating.Perm.Cluster>
+  <MAP_PurgeDirectiveRating.Perm.Environment>环境影响器</MAP_PurgeDirectiveRating.Perm.Environment>
+  <MAP_PurgeDirectiveRating.Perm.Discount>折扣 {0}%</MAP_PurgeDirectiveRating.Perm.Discount>
+  <MAP_PurgeDirectiveRating.Perm.None>无新增权限</MAP_PurgeDirectiveRating.Perm.None>
+
+  <!-- ===== 肃清评级：通讯查询 ===== -->
+  <MAP_PurgeDirectiveRating.Communication.Query.ControlPermission>查询控制权限</MAP_PurgeDirectiveRating.Communication.Query.ControlPermission>
+  <MAP_PurgeDirectiveRating.Communication.Response.ControlPermission>已获取全部主脑指挥权限。</MAP_PurgeDirectiveRating.Communication.Response.ControlPermission>
+
+  <!-- ===== 肃清评级：交付错误 ===== -->
+  <MAP_PurgeDirectiveRating.Delivery.ErrorRatingLocked>存在未解锁评级的机械族或物资，无法交付。</MAP_PurgeDirectiveRating.Delivery.ErrorRatingLocked>
+
+  <!-- ===== 肃清评级：任务 ===== -->
+  <MAP_PurgeDirectiveRating.Quest.Title>指令：肃清{0}</MAP_PurgeDirectiveRating.Quest.Title>
+  <MAP_PurgeDirectiveRating.Quest.Description>情报分析：\n{0}的{1}有碍机械巢发展。\n\n指令：\n于{2}内对该据点执行肃清。\n\n&lt;i&gt;注意：如果未能在目标期限内完成肃清，可能会导致肃清评级降低。&lt;/i&gt;</MAP_PurgeDirectiveRating.Quest.Description>
+  <MAP_PurgeDirectiveRating.Quest.DurationDays>{0}日</MAP_PurgeDirectiveRating.Quest.DurationDays>
+  <MAP_PurgeDirectiveRating.Quest.DurationHours>{0}小时</MAP_PurgeDirectiveRating.Quest.DurationHours>
+  <MAP_PurgeDirectiveRating.Quest.Reward>肃清额度</MAP_PurgeDirectiveRating.Quest.Reward>
+
+  <!-- ===== 肃清评级：升级/降级信件 ===== -->
+  <MAP_PurgeDirectiveRating.Letter.Upgrade.Title>肃清评级提升</MAP_PurgeDirectiveRating.Letter.Upgrade.Title>
+  <MAP_PurgeDirectiveRating.Letter.Upgrade.Text>节点评级：{0} → {1}\n当前评级值：{2}\n\n本次权限变化\n\n{3}</MAP_PurgeDirectiveRating.Letter.Upgrade.Text>
+  <MAP_PurgeDirectiveRating.Letter.Downgrade.Title>肃清评级下降</MAP_PurgeDirectiveRating.Letter.Downgrade.Title>
+  <MAP_PurgeDirectiveRating.Letter.Downgrade.Text>节点评级：{0} → {1}\n当前评级值：{2}\n\n本次权限变化\n\n{3}\n\n已交付的单位与物资不受影响。</MAP_PurgeDirectiveRating.Letter.Downgrade.Text>
+
+  <MAP_PurgeDirectiveRating.Letter.RatingValue>{0} / {1}{2}</MAP_PurgeDirectiveRating.Letter.RatingValue>
+  <MAP_PurgeDirectiveRating.Letter.RatingCapped>（已达上限）</MAP_PurgeDirectiveRating.Letter.RatingCapped>
+  <MAP_PurgeDirectiveRating.Letter.Section.Mechs>机械族调拨</MAP_PurgeDirectiveRating.Letter.Section.Mechs>
+  <MAP_PurgeDirectiveRating.Letter.Section.Goods>物资请求</MAP_PurgeDirectiveRating.Letter.Section.Goods>
+  <MAP_PurgeDirectiveRating.Letter.Section.Protocols>特殊协议</MAP_PurgeDirectiveRating.Letter.Section.Protocols>
+  <MAP_PurgeDirectiveRating.Letter.Section.Discount>调拨优惠</MAP_PurgeDirectiveRating.Letter.Section.Discount>
+  <MAP_PurgeDirectiveRating.Letter.Section.Bandwidth>带宽支持</MAP_PurgeDirectiveRating.Letter.Section.Bandwidth>
+  <MAP_PurgeDirectiveRating.Letter.Change.None>无权限变化。</MAP_PurgeDirectiveRating.Letter.Change.None>
+  <MAP_PurgeDirectiveRating.Letter.Change.MechGranted>解锁{0}。</MAP_PurgeDirectiveRating.Letter.Change.MechGranted>
+  <MAP_PurgeDirectiveRating.Letter.Change.MechRevoked>暂时无法调拨{0}。</MAP_PurgeDirectiveRating.Letter.Change.MechRevoked>
+  <MAP_PurgeDirectiveRating.Letter.Change.GoodsGranted>开放{0}。</MAP_PurgeDirectiveRating.Letter.Change.GoodsGranted>
+  <MAP_PurgeDirectiveRating.Letter.Change.GoodsReduced>普通物资权限降至：{0}。</MAP_PurgeDirectiveRating.Letter.Change.GoodsReduced>
+  <MAP_PurgeDirectiveRating.Letter.Change.GoodsSpecifiedGranted>解锁指定物资：{0}。</MAP_PurgeDirectiveRating.Letter.Change.GoodsSpecifiedGranted>
+  <MAP_PurgeDirectiveRating.Letter.Change.GoodsSpecifiedRevoked>暂时无法请求指定物资：{0}。</MAP_PurgeDirectiveRating.Letter.Change.GoodsSpecifiedRevoked>
+  <MAP_PurgeDirectiveRating.Letter.Change.ProtocolGranted>开放{0}，威胁点上限：{1}。</MAP_PurgeDirectiveRating.Letter.Change.ProtocolGranted>
+  <MAP_PurgeDirectiveRating.Letter.Change.ProtocolRevoked>暂时无法调用{0}。</MAP_PurgeDirectiveRating.Letter.Change.ProtocolRevoked>
+  <MAP_PurgeDirectiveRating.Letter.Change.ProtocolLimit>{0}威胁点上限：{1} → {2}。</MAP_PurgeDirectiveRating.Letter.Change.ProtocolLimit>
+  <MAP_PurgeDirectiveRating.Letter.Change.Unlimited>无限制</MAP_PurgeDirectiveRating.Letter.Change.Unlimited>
+  <MAP_PurgeDirectiveRating.Letter.Change.EnvironmentGranted>允许部署环境影响器。</MAP_PurgeDirectiveRating.Letter.Change.EnvironmentGranted>
+  <MAP_PurgeDirectiveRating.Letter.Change.EnvironmentRevoked>暂时无法部署环境影响器。</MAP_PurgeDirectiveRating.Letter.Change.EnvironmentRevoked>
+  <MAP_PurgeDirectiveRating.Letter.Change.Discount>机械族与物资调拨折扣：{0}% → {1}%。</MAP_PurgeDirectiveRating.Letter.Change.Discount>
+  <MAP_PurgeDirectiveRating.Letter.Change.BandwidthBase>评级基础带宽：{0} → {1}。</MAP_PurgeDirectiveRating.Letter.Change.BandwidthBase>
+  <MAP_PurgeDirectiveRating.Letter.Change.BandwidthCost>额外带宽单价：{0} → {1} 肃清额度（每 {2} 带宽 / {3} 天）。</MAP_PurgeDirectiveRating.Letter.Change.BandwidthCost>
+  <MAP_PurgeDirectiveRating.Letter.Change.BandwidthBaseDeferred>已启用的带宽支持于下一账期下调基础配额。</MAP_PurgeDirectiveRating.Letter.Change.BandwidthBaseDeferred>
+  <MAP_PurgeDirectiveRating.Letter.Change.BandwidthCostDeferred>已购买的额外带宽本期不重新计价，续费按新评级单价结算。</MAP_PurgeDirectiveRating.Letter.Change.BandwidthCostDeferred>
+
+  <!-- ===== 肃清评级：任务完成信件 ===== -->
+  <MAP_PurgeDirectiveRating.Letter.QuestComplete.Title>肃清节点：目标肃清</MAP_PurgeDirectiveRating.Letter.QuestComplete.Title>
+  <MAP_PurgeDirectiveRating.Letter.QuestComplete.Text>你已肃清 {0}（当前{1}）。肃清额度：{2}已发放。</MAP_PurgeDirectiveRating.Letter.QuestComplete.Text>
+  <MAP_PurgeDirectiveRating.Letter.QuestComplete.LegacyText>你已肃清 {0}（当前{1}）。</MAP_PurgeDirectiveRating.Letter.QuestComplete.LegacyText>
+
+</LanguageData>

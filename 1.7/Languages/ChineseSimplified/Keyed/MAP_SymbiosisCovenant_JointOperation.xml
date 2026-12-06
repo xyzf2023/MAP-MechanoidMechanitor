@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <!-- 联合军事行动（L2 解锁的独立机制）文本。C# 只传入动态占位符，完整句子模板在此处。 -->
+
+  <!-- 发起者没有首领时的首领描述兜底。外层模板已包含“{派系}的”。 -->
+  <MAP_MechanoidMechanitor.Symbiosis.JointOp.Proposer.Representative>代表</MAP_MechanoidMechanitor.Symbiosis.JointOp.Proposer.Representative>
+
+  <!-- 邀请说明：{0}=发起派系名，{1}=首领描述（称谓+名 或“{派系}的代表”），{2}=目标派系名，{3}=目标地点，{4}=参与派系列表。 -->
+  <MAP_MechanoidMechanitor.Symbiosis.JointOp.Offer.Text>{0}的{1}向联盟成员发出军事行动邀请，共同进攻{2}的{3}。\n\n目前加入本次军事行动的派系有：{4}。\n\n加入本次军事行动并成功摧毁目标能提升盟约团结度和参与派系对我们的信任度。我们要参与本次军事行动吗？</MAP_MechanoidMechanitor.Symbiosis.JointOp.Offer.Text>
+
+  <!-- 援军撤离通知：{0}=派系名。 -->
+  <MAP_MechanoidMechanitor.Symbiosis.JointOp.AidLeaving>{0} 的援军正在撤离战场。</MAP_MechanoidMechanitor.Symbiosis.JointOp.AidLeaving>
+
+  <!-- 任务名称（无占位符）。 -->
+  <MAP_MechanoidMechanitor.Symbiosis.JointOp.Quest.Name>联合军事行动邀请</MAP_MechanoidMechanitor.Symbiosis.JointOp.Quest.Name>
+
+  <!-- 世界界面目标标识。 -->
+  <MAP_MechanoidMechanitor.Symbiosis.JointOp.TargetInspectLabel>联合军事行动目标</MAP_MechanoidMechanitor.Symbiosis.JointOp.TargetInspectLabel>
+
+  <!-- 援军抵达信件。 -->
+  <MAP_MechanoidMechanitor.Symbiosis.JointOp.Reinforcements.Letter.Label>联合军事行动：援军抵达</MAP_MechanoidMechanitor.Symbiosis.JointOp.Reinforcements.Letter.Label>
+  <MAP_MechanoidMechanitor.Symbiosis.JointOp.Reinforcements.Letter.Text>{0} 的盟约援军已抵达战场。他们将与你共同进攻目标据点。</MAP_MechanoidMechanitor.Symbiosis.JointOp.Reinforcements.Letter.Text>
+
+
+  <!-- 信任变化原因 -->
+  <MAP_MechanoidMechanitor.Symbiosis.TrustReason.JointOperation>联合军事行动</MAP_MechanoidMechanitor.Symbiosis.TrustReason.JointOperation>
+
+
+</LanguageData>

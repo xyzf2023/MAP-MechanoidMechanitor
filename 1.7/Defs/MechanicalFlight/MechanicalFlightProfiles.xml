@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <MAP_MechanoidMechanitor.MechanicalFlightProfileDef>
+    <defName>MAP_DefaultMechanicalFlightProfile</defName>
+    <label>默认机械飞行配置</label>
+    <minimumTakeoffEnergy>0.20</minimumTakeoffEnergy>
+    <automaticLandingEnergy>0.15</automaticLandingEnergy>
+    <energyDrainFraction>0.005</energyDrainFraction>
+    <lightEnergyDrainMultiplier>0.75</lightEnergyDrainMultiplier>
+    <mediumEnergyDrainMultiplier>1.0</mediumEnergyDrainMultiplier>
+    <heavyEnergyDrainMultiplier>1.5</heavyEnergyDrainMultiplier>
+    <ultraHeavyEnergyDrainMultiplier>2.0</ultraHeavyEnergyDrainMultiplier>
+    <energyDrainIntervalTicks>60</energyDrainIntervalTicks>
+    <flightCellsPerSecond>30</flightCellsPerSecond>
+    <lowEnergyWarningThreshold>0.10</lowEnergyWarningThreshold>
+    <emergencyLandingSearchRadius>3</emergencyLandingSearchRadius>
+    <crashDamagePerWeightClass>30</crashDamagePerWeightClass>
+    <crashExplosionRadius>1</crashExplosionRadius>
+    <crashRoofCollapseRadius>2</crashRoofCollapseRadius>
+    <hoverExtraVisualHeight>2.5</hoverExtraVisualHeight>
+    <hoverBobAmplitude>0.15</hoverBobAmplitude>
+    <hoverBobPeriodTicks>100</hoverBobPeriodTicks>
+    <maximumTiltAngle>45</maximumTiltAngle>
+    <minimumTiltStep>0.7</minimumTiltStep>
+    <tiltSpeed>130</tiltSpeed>
+    <thrusterAngleOffset>5</thrusterAngleOffset>
+    <thrusterSparkFleck>MAP_Fleck_MechanicalFlightThrusterSpark</thrusterSparkFleck>
+    <thrusterSparkIntervalTicks>11</thrusterSparkIntervalTicks>
+    <thrusterCruiseWidthFactor>0.62</thrusterCruiseWidthFactor>
+    <thrusterCruiseLengthFactor>1.62</thrusterCruiseLengthFactor>
+    <landingGlowFleck>MAP_Fleck_MechanicalFlightThrusterGlow</landingGlowFleck>
+    <hoverGlowRadius>4.5</hoverGlowRadius>
+    <hoverGlowColor>(105,190,255,0)</hoverGlowColor>
+    <roofBreakRadius>1</roofBreakRadius>
+    <clearBuildRoofArea>true</clearBuildRoofArea>
+    <markNoRoofArea>true</markNoRoofArea>
+  </MAP_MechanoidMechanitor.MechanicalFlightProfileDef>
+</Defs>

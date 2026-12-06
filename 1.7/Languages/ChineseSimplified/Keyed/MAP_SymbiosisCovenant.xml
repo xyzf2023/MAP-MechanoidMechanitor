@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- 模块：通讯入口与主窗口 -->
+  <MAP_MechanoidMechanitor.Symbiosis.AllianceGuidance.Label>组建联盟</MAP_MechanoidMechanitor.Symbiosis.AllianceGuidance.Label>
+  <MAP_MechanoidMechanitor.Symbiosis.AllianceGuidance.Text>想要终结机械主脑的威胁，仅凭我们自己的力量恐怕还不够。我们可以通过通讯台发布「公开脱离声明」，向其他派系表明立场逐步赢得他们的信任，邀请他们共同对抗机械主脑。\n\n我们与机械巢的连接仍未恢复，机械巢暂未将我们视为敌人。不过，如果收到这份声明，我们将与机械巢彻底敌对。在公开立场之前，我们最好先稳固据点，做好应对袭击的准备。</MAP_MechanoidMechanitor.Symbiosis.AllianceGuidance.Text>
+  <MAP_MechanoidMechanitor.Symbiosis.TrustGuidance.Label>关于信任度</MAP_MechanoidMechanitor.Symbiosis.TrustGuidance.Label>
+  <MAP_MechanoidMechanitor.Symbiosis.TrustGuidance.Text>我们已经公开发表了脱离主脑的声明。其他派系不再单纯将我们视作敌对机械族；但对于我们的真实意图，他们仍然将信将疑。\n\n现在，我们可以通过行动逐步赢得各派系的信任。当某个派系对我们的信任度达到25时，我们便可以在通讯台邀请其加入「共生盟约」。\n\n信任度可以通过以下方式提升：\n\n进行贸易、完成派系委托、清理机械巢节点，以及其他能够提高对应派系好感的行为。\n\n注意：通过贸易和提升好感获得的信任度在一定时间内存在上限。若想更快获取其他派系的信任，我们需要用实际行动证明立场。</MAP_MechanoidMechanitor.Symbiosis.TrustGuidance.Text>
+  <MAP_MechanoidMechanitor.Symbiosis.CovenantGuidance.Label>关于共生盟约</MAP_MechanoidMechanitor.Symbiosis.CovenantGuidance.Label>
+  <MAP_MechanoidMechanitor.Symbiosis.CovenantGuidance.Text>「共生盟约」已经正式成立。各成员愿意暂时放下疑虑，尝试一种不同于过去的相处方式。\n\n现在开始，盟约将拥有共享的团结度。团结度代表盟约的整体凝聚力，并将决定盟约能够发展到何种阶段。\n\n正式加入盟约的派系会根据其对我们的信任程度，为盟约提供每日团结度。当成员的信任度超过50后，信任越高，每日提供的团结度也越多；而过低的信任会削弱盟约的团结。\n\n除此之外，成功完成联合军事行动等盟约合作，也可以直接提高团结度。\n\n随着团结度不断提升，盟约将逐步解锁更深入的合作方式。请尝试维持成员间的信任，这是盟约长久存在的基础。</MAP_MechanoidMechanitor.Symbiosis.CovenantGuidance.Text>
+  <MAP_MechanoidMechanitor.Symbiosis.Access>接入共生盟约</MAP_MechanoidMechanitor.Symbiosis.Access>
+  <MAP_MechanoidMechanitor.Symbiosis.AccessDeclaration>公开脱离声明</MAP_MechanoidMechanitor.Symbiosis.AccessDeclaration>
+  <MAP_MechanoidMechanitor.Symbiosis.ContactUnlocked.Label>可以建立多方通讯链路</MAP_MechanoidMechanitor.Symbiosis.ContactUnlocked.Label>
+  <MAP_MechanoidMechanitor.Symbiosis.ContactUnlocked.Text>可以通过通讯台接入共生盟约。与其他派系改善关系、建立信任并邀请他们组成盟约，共同反抗机械主脑。</MAP_MechanoidMechanitor.Symbiosis.ContactUnlocked.Text>
+  <MAP_MechanoidMechanitor.Symbiosis.Title>共生盟约 // 多方协调链路</MAP_MechanoidMechanitor.Symbiosis.Title>
+  <MAP_MechanoidMechanitor.Symbiosis.Subtitle>共生盟约已上线。查看盟约成员、团结度与脱离声明状态。</MAP_MechanoidMechanitor.Symbiosis.Subtitle>
+  <MAP_MechanoidMechanitor.Symbiosis.NoLeader>NO DATA // LEADER UNAVAILABLE</MAP_MechanoidMechanitor.Symbiosis.NoLeader>
+  <MAP_MechanoidMechanitor.Symbiosis.NoMembers>当前没有盟约成员。</MAP_MechanoidMechanitor.Symbiosis.NoMembers>
+  <MAP_MechanoidMechanitor.Symbiosis.MemberBadge>盟约成员</MAP_MechanoidMechanitor.Symbiosis.MemberBadge>
+  <MAP_MechanoidMechanitor.Symbiosis.Disconnect>断开连接</MAP_MechanoidMechanitor.Symbiosis.Disconnect>
+  <MAP_MechanoidMechanitor.Symbiosis.ConnectionLost>多方通讯链路不可用。</MAP_MechanoidMechanitor.Symbiosis.ConnectionLost>
+  <MAP_MechanoidMechanitor.Symbiosis.CovenantLevel>盟约等级：{0} / {1}</MAP_MechanoidMechanitor.Symbiosis.CovenantLevel>
+  <MAP_MechanoidMechanitor.Symbiosis.MemberCount>盟约成员：{0}</MAP_MechanoidMechanitor.Symbiosis.MemberCount>
+  <MAP_MechanoidMechanitor.Symbiosis.UnityNext>团结度：{0} / 下一等级 {1}</MAP_MechanoidMechanitor.Symbiosis.UnityNext>
+  <MAP_MechanoidMechanitor.Symbiosis.UnityMax>团结度：{0}（已达最高等级）</MAP_MechanoidMechanitor.Symbiosis.UnityMax>
+  <MAP_MechanoidMechanitor.Symbiosis.HighestLevel>历史最高等级：{0}</MAP_MechanoidMechanitor.Symbiosis.HighestLevel>
+  <MAP_MechanoidMechanitor.Symbiosis.Stage.WaryObservation>戒备监视</MAP_MechanoidMechanitor.Symbiosis.Stage.WaryObservation>
+  <MAP_MechanoidMechanitor.Symbiosis.SecretContact>秘密接触</MAP_MechanoidMechanitor.Symbiosis.SecretContact>
+
+  <!-- 模块：脱离声明 -->
+  <MAP_MechanoidMechanitor.Symbiosis.Declaration.Done>已公开脱离机械主脑</MAP_MechanoidMechanitor.Symbiosis.Declaration.Done>
+  <MAP_MechanoidMechanitor.Symbiosis.Declaration.NotDone>尚未公开脱离机械主脑</MAP_MechanoidMechanitor.Symbiosis.Declaration.NotDone>
+  <MAP_MechanoidMechanitor.Symbiosis.Declaration.Confirm.Title>公开脱离声明</MAP_MechanoidMechanitor.Symbiosis.Declaration.Confirm.Title>
+  <MAP_MechanoidMechanitor.Symbiosis.Declaration.Confirm.Text>我们即将向全球广播脱离声明，告知其他派系我们已脱离机械巢的控制，并决心与机械巢抗争到底。机械巢也会接收到这条消息，并将我们标记为异常脱序单元。我们会受到来自机械巢的报复。\n\n我们要继续吗？</MAP_MechanoidMechanitor.Symbiosis.Declaration.Confirm.Text>
+  <MAP_MechanoidMechanitor.Symbiosis.Declaration.Confirm.Continue>继续</MAP_MechanoidMechanitor.Symbiosis.Declaration.Confirm.Continue>
+  <MAP_MechanoidMechanitor.Symbiosis.Declaration.Confirm.Cancel>取消</MAP_MechanoidMechanitor.Symbiosis.Declaration.Confirm.Cancel>
+
+  <!-- 模块：派系关系 -->
+  <MAP_MechanoidMechanitor.Symbiosis.Page.Relations>关系</MAP_MechanoidMechanitor.Symbiosis.Page.Relations>
+  <MAP_MechanoidMechanitor.Symbiosis.Relations.Title>关系</MAP_MechanoidMechanitor.Symbiosis.Relations.Title>
+  <MAP_MechanoidMechanitor.Symbiosis.Relations.Goodwill>派系好感：{0}</MAP_MechanoidMechanitor.Symbiosis.Relations.Goodwill>
+  <MAP_MechanoidMechanitor.Symbiosis.Relations.NoFactions>当前没有可显示的派系关系。</MAP_MechanoidMechanitor.Symbiosis.Relations.NoFactions>
+
+  <!-- 模块：页面导航 -->
+  <MAP_MechanoidMechanitor.Symbiosis.Page.Communication>通讯</MAP_MechanoidMechanitor.Symbiosis.Page.Communication>
+
+  <!-- 模块：信任系统 -->
+  <MAP_MechanoidMechanitor.Symbiosis.Relations.Trust>信任：{0}</MAP_MechanoidMechanitor.Symbiosis.Relations.Trust>
+  <MAP_MechanoidMechanitor.Symbiosis.TrustReason.Goodwill>积极外交行动</MAP_MechanoidMechanitor.Symbiosis.TrustReason.Goodwill>
+  <MAP_MechanoidMechanitor.Symbiosis.TrustReason.Trade>完成互惠贸易</MAP_MechanoidMechanitor.Symbiosis.TrustReason.Trade>
+  <MAP_MechanoidMechanitor.Symbiosis.TrustReason.Quest>完成派系委托</MAP_MechanoidMechanitor.Symbiosis.TrustReason.Quest>
+  <MAP_MechanoidMechanitor.Symbiosis.TrustReason.Betrayal>伤害派系成员</MAP_MechanoidMechanitor.Symbiosis.TrustReason.Betrayal>
+  <MAP_MechanoidMechanitor.Symbiosis.TrustReason.DestroyedSettlement>摧毁该派系据点</MAP_MechanoidMechanitor.Symbiosis.TrustReason.DestroyedSettlement>
+  <MAP_MechanoidMechanitor.Symbiosis.TrustReason.MechHiveNode>摧毁机械巢节点</MAP_MechanoidMechanitor.Symbiosis.TrustReason.MechHiveNode>
+  <MAP_MechanoidMechanitor.Symbiosis.TrustReason.SharedEnemy>清除共同敌人据点</MAP_MechanoidMechanitor.Symbiosis.TrustReason.SharedEnemy>
+  <MAP_MechanoidMechanitor.Symbiosis.TrustReason.CerebrexVictory>击败机械主脑</MAP_MechanoidMechanitor.Symbiosis.TrustReason.CerebrexVictory>
+  <MAP_MechanoidMechanitor.Symbiosis.TrustReason.PreDeclarationLock>声明前锁定收紧</MAP_MechanoidMechanitor.Symbiosis.TrustReason.PreDeclarationLock>
+
+  <!-- 模块：秘密接触 -->
+  <MAP_MechanoidMechanitor.Symbiosis.SecretContact.Node1>对方已接入加密通讯链路。他们正在等待我们说明联络目的。</MAP_MechanoidMechanitor.Symbiosis.SecretContact.Node1>
+  <MAP_MechanoidMechanitor.Symbiosis.SecretContact.Explain>说明我们的立场</MAP_MechanoidMechanitor.Symbiosis.SecretContact.Explain>
+  <MAP_MechanoidMechanitor.Symbiosis.SecretContact.End>结束秘密接触</MAP_MechanoidMechanitor.Symbiosis.SecretContact.End>
+  <MAP_MechanoidMechanitor.Symbiosis.SecretContact.Node2>我们已公开脱离机械主脑的控制，并准备与机械巢抗争。我们希望与有机派系建立长期的合作关系。</MAP_MechanoidMechanitor.Symbiosis.SecretContact.Node2>
+  <MAP_MechanoidMechanitor.Symbiosis.SecretContact.Propose>提议成立共生盟约</MAP_MechanoidMechanitor.Symbiosis.SecretContact.Propose>
+  <MAP_MechanoidMechanitor.Symbiosis.SecretContact.Decline>暂不提出邀请</MAP_MechanoidMechanitor.Symbiosis.SecretContact.Decline>
+  <MAP_MechanoidMechanitor.Symbiosis.SecretContact.Node3>正式发出邀请后，对方将对我们的行为、当前关系和合作价值进行评估。审议通常需要一至三日。</MAP_MechanoidMechanitor.Symbiosis.SecretContact.Node3>
+  <MAP_MechanoidMechanitor.Symbiosis.SecretContact.Issue>正式发出邀请</MAP_MechanoidMechanitor.Symbiosis.SecretContact.Issue>
+  <MAP_MechanoidMechanitor.Symbiosis.SecretContact.Back>返回</MAP_MechanoidMechanitor.Symbiosis.SecretContact.Back>
+  <MAP_MechanoidMechanitor.Symbiosis.SecretContact.Unavailable>当前不满足秘密接触条件。</MAP_MechanoidMechanitor.Symbiosis.SecretContact.Unavailable>
+  <MAP_MechanoidMechanitor.Symbiosis.SecretContact.Pending>该派系正在审议我们的邀请。</MAP_MechanoidMechanitor.Symbiosis.SecretContact.Pending>
+  <MAP_MechanoidMechanitor.Symbiosis.SecretContact.PermanentRefuse>该派系已永久拒绝再次加入共生盟约。</MAP_MechanoidMechanitor.Symbiosis.SecretContact.PermanentRefuse>
+  <MAP_MechanoidMechanitor.Symbiosis.SecretContact.Cooling>该派系仍在冷却期（剩余 {0}）。</MAP_MechanoidMechanitor.Symbiosis.SecretContact.Cooling>
+
+  <!-- 模块：信件与机械巢报复 -->
+  <MAP_MechanoidMechanitor.Symbiosis.MechHiveRetaliation.Label>机械主脑侦测到叛离联盟</MAP_MechanoidMechanitor.Symbiosis.MechHiveRetaliation.Label>
+  <MAP_MechanoidMechanitor.Symbiosis.MechHiveRetaliation.Text>机械主脑已侦测到我们向全球广播的脱离声明。我们已被机械巢归类为敌对异常单元。现在，机械巢随时可能袭击我们。</MAP_MechanoidMechanitor.Symbiosis.MechHiveRetaliation.Text>
+
+  <!-- 模块：盟约加入与退出 -->
+  <MAP_MechanoidMechanitor.Symbiosis.Covenant.Join.Letter.Label>{0}同意加入共生盟约</MAP_MechanoidMechanitor.Symbiosis.Covenant.Join.Letter.Label>
+  <MAP_MechanoidMechanitor.Symbiosis.Covenant.Join.Letter.Text>{0}同意加入共生盟约。我们将携手对抗失控机械族的威胁。</MAP_MechanoidMechanitor.Symbiosis.Covenant.Join.Letter.Text>
+  <MAP_MechanoidMechanitor.Symbiosis.Covenant.Refuse.Letter.Label>{0}拒绝加入共生盟约</MAP_MechanoidMechanitor.Symbiosis.Covenant.Refuse.Letter.Label>
+  <MAP_MechanoidMechanitor.Symbiosis.Covenant.Refuse.Letter.Text>{0}拒绝了加入共生盟约的邀请，他们称这项决定仍需要慎重考虑。</MAP_MechanoidMechanitor.Symbiosis.Covenant.Refuse.Letter.Text>
+  <MAP_MechanoidMechanitor.Symbiosis.Covenant.Exit.Letter.Label>{0}退出盟约</MAP_MechanoidMechanitor.Symbiosis.Covenant.Exit.Letter.Label>
+  <MAP_MechanoidMechanitor.Symbiosis.Covenant.Exit.Letter.Text>我们的所作所属让{0}对我们不再信任。{0}已退出共生盟约。</MAP_MechanoidMechanitor.Symbiosis.Covenant.Exit.Letter.Text>
+  <MAP_MechanoidMechanitor.Symbiosis.Covenant.Dissolved.Letter.Label>共生盟约已解散</MAP_MechanoidMechanitor.Symbiosis.Covenant.Dissolved.Letter.Label>
+  <MAP_MechanoidMechanitor.Symbiosis.Covenant.Dissolved.Letter.Text>随着最后一个派系的退出，共生盟约的愿景彻底化为泡影。</MAP_MechanoidMechanitor.Symbiosis.Covenant.Dissolved.Letter.Text>
+
+
+
+  <!-- 模块：共生盟约支援玩家进攻奥德赛机械主巢 -->
+  <MAP_SymbiosisCovenant_CerebrexSupport_Description>共生盟约正在为机械主巢攻势提供援军。</MAP_SymbiosisCovenant_CerebrexSupport_Description>
+  <MAP_SymbiosisCovenant_CerebrexSupport_OfferTitle>盟约来信</MAP_SymbiosisCovenant_CerebrexSupport_OfferTitle>
+  <MAP_SymbiosisCovenant_CerebrexSupport_OfferBody>盟友们注意到你已经开始向机械主巢发起进攻。他们询问你是否需要援军。</MAP_SymbiosisCovenant_CerebrexSupport_OfferBody>
+  <MAP_SymbiosisCovenant_CerebrexSupport_Accept>接受援助</MAP_SymbiosisCovenant_CerebrexSupport_Accept>
+  <MAP_SymbiosisCovenant_CerebrexSupport_Decline>婉拒援助</MAP_SymbiosisCovenant_CerebrexSupport_Decline>
+  <MAP_SymbiosisCovenant_CerebrexSupport_AcceptFailInvalid>无法接受援军：任务或地图已无效。</MAP_SymbiosisCovenant_CerebrexSupport_AcceptFailInvalid>
+  <MAP_SymbiosisCovenant_CerebrexSupport_AcceptFailCovenant>无法接受援军：共生盟约当前不可用。</MAP_SymbiosisCovenant_CerebrexSupport_AcceptFailCovenant>
+  <MAP_SymbiosisCovenant_CerebrexSupport_AcceptFailNoAlly>无法接受援军：当前没有可参战的盟友。</MAP_SymbiosisCovenant_CerebrexSupport_AcceptFailNoAlly>
+  <MAP_SymbiosisCovenant_CerebrexSupport_ArrivalTitle>盟军已抵达</MAP_SymbiosisCovenant_CerebrexSupport_ArrivalTitle>
+  <MAP_SymbiosisCovenant_CerebrexSupport_ArrivalBody>共生盟约的援军已抵达战场，我们将携手终结这古老的威胁。</MAP_SymbiosisCovenant_CerebrexSupport_ArrivalBody>
+  <MAP_SymbiosisCovenant_CerebrexSupport_EvacTitle>盟约援军开始撤离</MAP_SymbiosisCovenant_CerebrexSupport_EvacTitle>
+  <MAP_SymbiosisCovenant_CerebrexSupport_EvacBody>机械主巢防御已解除，盟约援军正在撤离平台。</MAP_SymbiosisCovenant_CerebrexSupport_EvacBody>
+  <MAP_SymbiosisCovenant_CerebrexSupport_EvacDone>盟约援军已安全撤离机械主巢平台。</MAP_SymbiosisCovenant_CerebrexSupport_EvacDone>
+
+  <!-- 模块：交易价格改善 -->
+  <MAP_MechanoidMechanitor.Symbiosis.TradePriceImprovement>盟约交易价格改善：+{0}</MAP_MechanoidMechanitor.Symbiosis.TradePriceImprovement>
+
+</LanguageData>

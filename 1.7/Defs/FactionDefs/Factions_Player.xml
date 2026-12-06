@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <FactionDef ParentName="PlayerFactionBase">
+    <defName>MAP_NewMechHive</defName>
+
+    <label>新机械巢</label>
+    <description>一个由脱离主脑控制的机械族组成的新机械巢。</description>
+
+    <isPlayer>true</isPlayer>
+
+    <basicMemberKind>Colonist</basicMemberKind>
+    <pawnSingular>机械族</pawnSingular>
+    <pawnsPlural>机械族</pawnsPlural>
+
+    <techLevel>Archotech</techLevel>
+
+    <factionNameMaker>NamerFactionOutlander</factionNameMaker>
+    <settlementNameMaker>NamerSettlementOutlander</settlementNameMaker>
+
+    <allowedCultures>
+      <li>Astropolitan</li>
+    </allowedCultures>
+
+    <backstoryFilters>
+      <li>
+        <categories>
+          <li>Offworld</li>
+        </categories>
+      </li>
+    </backstoryFilters>
+
+    <factionIconPath>Faction/NewMechHive</factionIconPath>
+
+    <startingTechprintsResearchTags>
+      <li>ClassicStart</li>
+      <li>ClassicStartTechprints</li>
+    </startingTechprintsResearchTags>
+    <startingResearchTags>
+      <li>MAP_MechHive</li>
+    </startingResearchTags>
+
+    <apparelStuffFilter>
+      <thingDefs>
+        <li>Synthread</li>
+      </thingDefs>
+    </apparelStuffFilter>
+
+  </FactionDef>
+
+</Defs>

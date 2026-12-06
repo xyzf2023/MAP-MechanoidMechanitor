@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Patch>
+  <!-- 保留：向原版抽象父级 MechanitorImplantCraftableBase 的 comps 添加本 MOD 植入体标记组件。 -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[@Name="MechanitorImplantCraftableBase"]/comps</xpath>
+    <value>
+      <li Class="MAP_MechanoidMechanitor.CompProperties_MechanoidMechanitorImplantMarker"/>
+    </value>
+  </Operation>
+
+</Patch>

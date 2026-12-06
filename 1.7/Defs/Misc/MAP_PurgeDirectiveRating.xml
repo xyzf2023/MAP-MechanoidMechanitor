@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- 肃清指令节点评级统一配置入口 -->
+  <MAP_MechanoidMechanitor.Scenarios.PurgeDirectiveRatingConfigDef>
+    <defName>MAP_PurgeDirectiveRatingConfig</defName>
+    <label>purge directive node rating configuration</label>
+
+    <!-- 评级等级额度 -->
+    <ratingLevelStart1>0</ratingLevelStart1>
+    <ratingLevelStart2>750</ratingLevelStart2>
+    <ratingLevelStart3>1500</ratingLevelStart3>
+    <ratingLevelStart4>2250</ratingLevelStart4>
+    <ratingLevelStart5>3000</ratingLevelStart5>
+    <maxRatingValue>4000</maxRatingValue>
+
+    <!-- 折扣配置 -->
+    <discountLevel1>0.00</discountLevel1>
+    <discountLevel2>0.00</discountLevel2>
+    <discountLevel3>0.00</discountLevel3>
+    <discountLevel4>0.10</discountLevel4>
+    <discountLevel5>0.20</discountLevel5>
+    <takeoverDiscount>0.20</takeoverDiscount>
+
+    <!-- 带宽支持配置。 -->
+    <bandwidthSupportBaseByLevel><li>10</li><li>20</li><li>30</li><li>40</li><li>50</li></bandwidthSupportBaseByLevel>
+    <bandwidthSupportCostByLevel><li>30</li><li>25</li><li>20</li><li>15</li><li>10</li></bandwidthSupportCostByLevel>
+    <bandwidthSupportUnit>5</bandwidthSupportUnit>
+    <bandwidthSupportPeriodDays>15</bandwidthSupportPeriodDays>
+
+    <!-- 机械族重量级所需最低评级等级 -->
+    <mechLightRequiredLevel>1</mechLightRequiredLevel>
+    <mechMediumRequiredLevel>2</mechMediumRequiredLevel>
+    <mechHeavyRequiredLevel>3</mechHeavyRequiredLevel>
+    <mechUltraHeavyRequiredLevel>4</mechUltraHeavyRequiredLevel>
+
+    <!-- 物资三级自动分类边界（按目录条目的默认参考单位市场价值） -->
+    <goodsSpecialMarketValueThreshold>2000</goodsSpecialMarketValueThreshold>
+    <goodsMedicineTier1MaxValue>25</goodsMedicineTier1MaxValue>
+    <goodsMaterialTier1MaxValue>10</goodsMaterialTier1MaxValue>
+    <goodsOtherTier1MaxValue>50</goodsOtherTier1MaxValue>
+
+    <!-- 机械巢节点建设贡献评级 -->
+    <nodeDemandDeliveryRatingMultiplier>0.075</nodeDemandDeliveryRatingMultiplier>
+
+    <!-- 特殊协议威胁点上限（L1-L5）-->
+    <mechForceSupportMaxThreatPointsByLevel>
+      <li>0</li>
+      <li>5000</li>
+      <li>10000</li>
+      <li>20000</li>
+      <li>2147483647</li>
+    </mechForceSupportMaxThreatPointsByLevel>
+    <mechClusterMaxThreatPointsByLevel>
+      <li>0</li>
+      <li>0</li>
+      <li>0</li>
+      <li>5000</li>
+      <li>10000</li>
+    </mechClusterMaxThreatPointsByLevel>
+    <mechClusterEnvironmentMinLevel>5</mechClusterEnvironmentMinLevel>
+
+    <!-- 肃清评级任务调度（唯一权威数值源） -->
+    <questMinRatingLevel>1</questMinRatingLevel>
+    <questMaxActive>1</questMaxActive>
+    <questOfferTimeoutDays>3</questOfferTimeoutDays>
+    <questOperationTimeoutDays>15</questOperationTimeoutDays>
+    <questSettlementMinDaysPassed>60</questSettlementMinDaysPassed>
+    <questWorkSiteMinRemainingDays>5</questWorkSiteMinRemainingDays>
+    <questOutpostTimeoutDays>20</questOutpostTimeoutDays>
+    <questSettlementTimeoutDays>30</questSettlementTimeoutDays>
+    <questFirstDelayDaysMin>4</questFirstDelayDaysMin>
+    <questFirstDelayDaysMax>6</questFirstDelayDaysMax>
+    <questRetryDelayDaysMin>7</questRetryDelayDaysMin>
+    <questRetryDelayDaysMax>10</questRetryDelayDaysMax>
+    <questNoTargetRetryDays>1</questNoTargetRetryDays>
+
+    <!-- 肃清评级任务奖励 -->
+    <questBaseRewardPoints>200</questBaseRewardPoints>
+    <questWorkSiteExtraRewardPoints>150</questWorkSiteExtraRewardPoints>
+    <questOutpostExtraRewardPoints>300</questOutpostExtraRewardPoints>
+    <questSettlementExtraRewardPoints>600</questSettlementExtraRewardPoints>
+
+    <!-- 评级处罚 -->
+    <yellowWarningPenalty>100</yellowWarningPenalty>
+    <orange1WarningPenalty>250</orange1WarningPenalty>
+    <orange2WarningPenalty>500</orange2WarningPenalty>
+    <workSiteFailurePenalty>150</workSiteFailurePenalty>
+    <outpostFailurePenalty>300</outpostFailurePenalty>
+    <baseFailurePenalty>600</baseFailurePenalty>
+
+  </MAP_MechanoidMechanitor.Scenarios.PurgeDirectiveRatingConfigDef>
+
+  <!-- 肃清评级任务配置 -->
+  <MAP_MechanoidMechanitor.Scenarios.PurgeDirectiveQuestConfigDef>
+    <defName>MAP_PurgeDirectiveQuestConfig</defName>
+    <label>purge directive rating quest configuration</label>
+    <questScriptDef>MAP_PurgeDirectiveQuest</questScriptDef>
+  </MAP_MechanoidMechanitor.Scenarios.PurgeDirectiveQuestConfigDef>
+
+  <!-- 肃清评级任务的 QuestScriptDef -->
+  <QuestScriptDef>
+    <defName>MAP_PurgeDirectiveQuest</defName>
+    <label>purge directive node rating quest</label>
+    <autoAccept>true</autoAccept>
+    <defaultHidden>false</defaultHidden>
+    <everAcceptableInSpace>true</everAcceptableInSpace>
+    <root Class="MAP_MechanoidMechanitor.Scenarios.QuestNode_Root_PurgeDirectiveQuest" />
+  </QuestScriptDef>
+
+</Defs>

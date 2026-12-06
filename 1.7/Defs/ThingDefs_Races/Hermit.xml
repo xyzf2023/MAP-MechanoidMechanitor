@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <ThingDef ParentName="BaseMechanoid">
+    <defName>MAP_Mech_Hermit</defName>
+    <label>「隐者」</label>
+    <description>为代理指挥而设计的中型机械体。「隐者」能够维持机控连接、处理基础决策，并向下属机械族转发指令。它自带带宽，可以率领一支小规模机械队伍远离主指挥节点行动。虽然运算能力不及「正义」，但较低的造价与不俗的计算能力，使它常被部署在「正义」麾下，承担辅助指挥任务。\n\n「隐者」尤其擅长科研工作，能够独自分析资料、推进技术研究。它也能使用人类武器，但缓慢的行动速度使它更适合在护卫机械族的掩护下工作。当队伍深入陌生地区时，它既能维持下属机械族的协同行动，也能出色地完成所需的研究工作。</description>
+    <statBases>
+      <MarketValue>800</MarketValue>
+      <MoveSpeed>2.0</MoveSpeed>
+      <WorkSpeedGlobal>1</WorkSpeedGlobal>
+      <MechEnergyLossPerHP>0.25</MechEnergyLossPerHP>
+      <BandwidthCost MayRequire="Ludeon.RimWorld.Biotech">5</BandwidthCost>
+      <ControlTakingTime>15</ControlTakingTime>
+      <EMPResistance>0</EMPResistance>
+      <ArmorRating_Blunt>0.60</ArmorRating_Blunt>
+      <ArmorRating_Sharp>0.80</ArmorRating_Sharp>
+    </statBases>
+    <tools>
+      <li>
+        <label>head</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>9</power>
+        <armorPenetration>0.16</armorPenetration>
+        <cooldownTime>1.6</cooldownTime>
+        <linkedBodyPartsGroup>HeadAttackTool</linkedBodyPartsGroup>
+        <ensureLinkedBodyPartsGroupAlwaysUsable>true</ensureLinkedBodyPartsGroupAlwaysUsable>
+        <chanceFactor>0.2</chanceFactor>
+      </li>
+    </tools>
+    <comps>
+      <li Class="MAP_MechanoidMechanitor.CompProperties_AutonomousMech">
+        <setting>Hermit</setting>
+      </li>
+      <li Class="MAP_MechanoidMechanitor.CompProperties_MAPMechanitorNode">
+        <controlBackend>Vanilla</controlBackend>
+        <extraMechBandwidth>8</extraMechBandwidth>
+        <extraMechControlGroups>1</extraMechControlGroups>
+      </li>
+      <li Class="MAP_MechanoidMechanitor.CompProperties_MechCommandRange">
+        <allowCrossMapCommand>true</allowCrossMapCommand>
+      </li>
+      <li Class="MAP_MechanoidMechanitor.CompProperties_CommanderSkills">
+        <bodyType>Male</bodyType>
+        <skillLevels>
+          <li>
+            <skill>Intellectual</skill>
+            <level>12</level>
+          </li>
+          <li>
+            <skill>Shooting</skill>
+            <level>10</level>
+          </li>
+          <li>
+            <skill>Melee</skill>
+            <level>8</level>
+          </li>
+
+        </skillLevels>
+      </li>
+
+      <li Class="MAP_MechanoidMechanitor.CompProperties_HumanWeaponUser">
+        <allowEquipFloatMenu>true</allowEquipFloatMenu>
+        <allowDropEquipmentFloatMenu>true</allowDropEquipmentFloatMenu>
+        <ensureEquipmentTracker>true</ensureEquipmentTracker>
+      </li>
+
+      <li Class="MAP_MechanoidMechanitor.CompProperties_MechRestrictedWorkGiverUser">
+        <allowedWorkTypes>
+          <li>Research</li>
+        </allowedWorkTypes>
+      </li>
+      
+      <li Class="MAP_MechanoidMechanitor.CompProperties_MAPMechanitorTravelNode">
+        <canLeadCaravan>true</canLeadCaravan>
+        <canCollectCaravanItems>true</canCollectCaravanItems>
+        <refreshTrackersOnTransporterArrival>true</refreshTrackersOnTransporterArrival>
+      </li>
+    </comps>
+    <race>
+      <body>MAP_Body_Hermit</body>
+      <intelligence>ToolUser</intelligence>
+      <thinkTreeMain>Mechanoid</thinkTreeMain>
+      <baseBodySize>1.0</baseBodySize>
+      <baseHealthScale>1.32</baseHealthScale>
+      <mechWeightClass>Medium</mechWeightClass>
+      <lifeStageAges Inherit="False">
+        <li>
+          <def>MechanoidFullyFormed</def>
+          <minAge>0</minAge>
+          <soundWounded>Pawn_Mech_Militor_Wounded</soundWounded>
+          <soundDeath>Pawn_Mech_Militor_Death</soundDeath>
+          <soundCall>Pawn_Mech_Militor_Call</soundCall>
+        </li>
+        <li MayRequire="Ludeon.RimWorld.Biotech">
+          <def>MechanoidFullyFormed</def>
+          <minAge>100</minAge>
+          <soundWounded>Pawn_Mech_Militor_Wounded</soundWounded>
+          <soundDeath>Pawn_Mech_Militor_Death</soundDeath>
+          <soundCall>Pawn_Mech_Militor_Call</soundCall>
+        </li>
+      </lifeStageAges>
+      <soundMeleeHitPawn>Pawn_Melee_MechanoidBash_HitPawn</soundMeleeHitPawn>
+      <soundMeleeHitBuilding>Pawn_Melee_MechanoidBash_HitBuilding</soundMeleeHitBuilding>
+      <soundMeleeMiss>Pawn_Melee_MechanoidBash_Miss</soundMeleeMiss>
+      <mechFixedSkillLevel>10</mechFixedSkillLevel>
+      <mechEnabledWorkTypes>
+        <li>Research</li>
+      </mechEnabledWorkTypes>
+    </race>
+    <butcherProducts Inherit="False">
+      <Steel>15</Steel>
+    </butcherProducts>
+  </ThingDef>
+
+  <PawnKindDef ParentName="BaseMechanoidKind">
+    <defName>MAP_Mech_Hermit</defName>
+    <label>「隐者」</label>
+    <race>MAP_Mech_Hermit</race>
+    <defaultFactionDef>PlayerColony</defaultFactionDef>
+    <destroyGearOnDrop>false</destroyGearOnDrop>
+    <combatPower>40</combatPower>
+    <allowInMechClusters>false</allowInMechClusters>
+    <appearsRandomlyInCombatGroups>false</appearsRandomlyInCombatGroups>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Mech/Hermit/Hermit</texPath>
+          <shaderType>Cutout</shaderType>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>2</drawSize>
+          <shadowData>
+            <volume>(0.4, 0.8, 0.4)</volume>
+          </shadowData>
+        </bodyGraphicData>
+      </li>
+      <li>
+        <bodyGraphicData>
+          <texPath>Mech/Hermit/Hermit</texPath>
+          <shaderType>Cutout</shaderType>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>2</drawSize>
+          <shadowData>
+            <volume>(0.4, 0.8, 0.4)</volume>
+          </shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+</Defs>

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- 模块：基础设置 -->
+  <MAP_OvermindEconomy.Settings.Title>肃清指令：动态物资调拨</MAP_OvermindEconomy.Settings.Title>
+  <MAP_OvermindEconomy.Settings.Enabled>启用动态物资调拨</MAP_OvermindEconomy.Settings.Enabled>
+  <MAP_OvermindEconomy.Settings.Enabled.Desc>开启后，“联络主脑”的物资调拨会动态调整价格，同时限制每种物资在一段时间内的可购数量。</MAP_OvermindEconomy.Settings.Enabled.Desc>
+  <MAP_OvermindEconomy.Settings.Reset>恢复动态价格默认设置</MAP_OvermindEconomy.Settings.Reset>
+
+  <!-- 模块：供应补充与价格恢复时间 -->
+  <MAP_OvermindEconomy.Settings.Section.Time>供应补充与价格恢复时间（游戏日）</MAP_OvermindEconomy.Settings.Section.Time>
+  <MAP_OvermindEconomy.Settings.RefillDays>每种物资供应额度补满时间</MAP_OvermindEconomy.Settings.RefillDays>
+  <MAP_OvermindEconomy.Settings.RefillDays.Desc>每种物资的供应额度从耗尽到补满所需的游戏天数。</MAP_OvermindEconomy.Settings.RefillDays.Desc>
+  <MAP_OvermindEconomy.Settings.PressureDays>近期采购压力减半时间</MAP_OvermindEconomy.Settings.PressureDays>
+  <MAP_OvermindEconomy.Settings.PressureDays.Desc>停止购买后，累计采购压力每经过设定天数减半。</MAP_OvermindEconomy.Settings.PressureDays.Desc>
+  <MAP_OvermindEconomy.Settings.DemandDays>节点需求减少后的加价消退时间</MAP_OvermindEconomy.Settings.DemandDays>
+  <MAP_OvermindEconomy.Settings.DemandDays.Desc>节点需求减少后，加价在设定天数内逐渐消退。</MAP_OvermindEconomy.Settings.DemandDays.Desc>
+  <MAP_OvermindEconomy.Settings.BenefitDays>非需求物资交付优惠持续时间</MAP_OvermindEconomy.Settings.BenefitDays>
+  <MAP_OvermindEconomy.Settings.BenefitDays.Desc>非需求物资交付优惠在设定天数内逐渐消退。</MAP_OvermindEconomy.Settings.BenefitDays.Desc>
+
+  <!-- 模块：基础价格与供应上限 -->
+  <MAP_OvermindEconomy.Settings.Section.Supply>各类物资的基础价格与供应上限</MAP_OvermindEconomy.Settings.Section.Supply>
+  <MAP_OvermindEconomy.Settings.MaterialPrice>常用工业材料基础售价倍率</MAP_OvermindEconomy.Settings.MaterialPrice>
+  <MAP_OvermindEconomy.Settings.MaterialPrice.Desc>钢铁、塑钢及零部件等材料的基础售价倍率。。</MAP_OvermindEconomy.Settings.MaterialPrice.Desc>
+  <MAP_OvermindEconomy.Settings.OrdinaryPrice>普通装备及其他物资基础售价倍率</MAP_OvermindEconomy.Settings.OrdinaryPrice>
+  <MAP_OvermindEconomy.Settings.OrdinaryPrice.Desc>普通武器等物资的基础售价倍率。</MAP_OvermindEconomy.Settings.OrdinaryPrice.Desc>
+  <MAP_OvermindEconomy.Settings.ScarcePrice>食物、药品及服装基础售价倍率</MAP_OvermindEconomy.Settings.ScarcePrice>
+  <MAP_OvermindEconomy.Settings.ScarcePrice.Desc>可售食物、医疗药品和服装的基础售价倍率。默认×3指原基础费用的3倍。</MAP_OvermindEconomy.Settings.ScarcePrice.Desc>
+  <MAP_OvermindEconomy.Settings.MaterialSupply>常用工业材料供应上限倍率</MAP_OvermindEconomy.Settings.MaterialSupply>
+  <MAP_OvermindEconomy.Settings.MaterialSupply.Desc>每种工业材料的供应额度上限。</MAP_OvermindEconomy.Settings.MaterialSupply.Desc>
+  <MAP_OvermindEconomy.Settings.OrdinarySupply>普通装备及其他物资供应上限倍率</MAP_OvermindEconomy.Settings.OrdinarySupply>
+  <MAP_OvermindEconomy.Settings.OrdinarySupply.Desc>每种普通物资的供应额度上限。</MAP_OvermindEconomy.Settings.OrdinarySupply.Desc>
+  <MAP_OvermindEconomy.Settings.ScarceSupply>食物、药品及服装供应上限倍率</MAP_OvermindEconomy.Settings.ScarceSupply>
+  <MAP_OvermindEconomy.Settings.ScarceSupply.Desc>每种可售食物、医疗药品和服装的供应额度上限。</MAP_OvermindEconomy.Settings.ScarceSupply.Desc>
+
+  <!-- 模块：节点建设需求加价 -->
+  <MAP_OvermindEconomy.Settings.Section.Construction>全局节点建设需求造成的加价</MAP_OvermindEconomy.Settings.Section.Construction>
+  <MAP_OvermindEconomy.Settings.Protection>建设期间最低成交价／交付回报倍率</MAP_OvermindEconomy.Settings.Protection>
+  <MAP_OvermindEconomy.Settings.Protection.Desc>存在节点建设需求时，最低成交价按交付回报计算。</MAP_OvermindEconomy.Settings.Protection.Desc>
+  <MAP_OvermindEconomy.Settings.DemandStrength>全局建设需求额外加价强度</MAP_OvermindEconomy.Settings.DemandStrength>
+  <MAP_OvermindEconomy.Settings.DemandStrength.Desc>全局需求每相当于该物资一份供应上限时，额外加收的比例。</MAP_OvermindEconomy.Settings.DemandStrength.Desc>
+  <MAP_OvermindEconomy.Settings.DemandCap>全局建设需求额外加价上限</MAP_OvermindEconomy.Settings.DemandCap>
+  <MAP_OvermindEconomy.Settings.DemandCap.Desc>节点需求额外加价的上限，不影响采购涨价和最低成交价。</MAP_OvermindEconomy.Settings.DemandCap.Desc>
+
+  <!-- 模块：近期采购涨价 -->
+  <MAP_OvermindEconomy.Settings.Section.Purchase>玩家近期大量购买造成的涨价</MAP_OvermindEconomy.Settings.Section.Purchase>
+  <MAP_OvermindEconomy.Settings.PressureStrength>累计购买导致的涨价强度</MAP_OvermindEconomy.Settings.PressureStrength>
+  <MAP_OvermindEconomy.Settings.PressureStrength.Desc>累计购买价值每相当于一份供应上限，后续售价增加的比例。</MAP_OvermindEconomy.Settings.PressureStrength.Desc>
+  <MAP_OvermindEconomy.Settings.PressureCap>近期采购最多额外加价</MAP_OvermindEconomy.Settings.PressureCap>
+  <MAP_OvermindEconomy.Settings.PressureCap.Desc>近期采购的额外加价上限倍率。</MAP_OvermindEconomy.Settings.PressureCap.Desc>
+
+  <!-- 模块：非需求物资交付优惠 -->
+  <MAP_OvermindEconomy.Settings.Section.Delivery>向节点交付非需求物资获得的优惠</MAP_OvermindEconomy.Settings.Section.Delivery>
+  <MAP_OvermindEconomy.Settings.BenefitStrength>非需求物资交付降价强度</MAP_OvermindEconomy.Settings.BenefitStrength>
+  <MAP_OvermindEconomy.Settings.BenefitStrength.Desc>按交付价值与供应上限的比例降低基础售价。</MAP_OvermindEconomy.Settings.BenefitStrength.Desc>
+  <MAP_OvermindEconomy.Settings.BenefitCap>非需求物资累计降价上限</MAP_OvermindEconomy.Settings.BenefitCap>
+  <MAP_OvermindEconomy.Settings.BenefitCap.Desc>非需求物资交付优惠的累计上限倍率。</MAP_OvermindEconomy.Settings.BenefitCap.Desc>
+
+  <!-- 模块：物资请求与价格显示 -->
+  <MAP_OvermindEconomy.Days>{0} 天</MAP_OvermindEconomy.Days>
+  <MAP_OvermindEconomy.NextPrice>价格：{0}</MAP_OvermindEconomy.NextPrice>
+  <MAP_OvermindEconomy.Stock>可请求数量：{0}　每日补充：{1}　补满还需：{2} 天</MAP_OvermindEconomy.Stock>
+  <MAP_OvermindEconomy.StockCompact>可请求数量：{0}</MAP_OvermindEconomy.StockCompact>
+  <MAP_OvermindEconomy.Fluctuation>当前价格波动：{0}%</MAP_OvermindEconomy.Fluctuation>
+  <MAP_OvermindEconomy.Factors>基础 ×{0}　采购 +{1}%　交付 -{2}%　建设：{3}</MAP_OvermindEconomy.Factors>
+
+  <!-- 模块：节点需求状态 -->
+  <MAP_OvermindEconomy.Demand.Active>需求中</MAP_OvermindEconomy.Demand.Active>
+  <MAP_OvermindEconomy.Demand.Fading>溢价消退中</MAP_OvermindEconomy.Demand.Fading>
+  <MAP_OvermindEconomy.Demand.Global>全局价格保护</MAP_OvermindEconomy.Demand.Global>
+  <MAP_OvermindEconomy.Demand.None>无</MAP_OvermindEconomy.Demand.None>
+
+  <!-- 模块：交易限制与说明 -->
+  <MAP_OvermindEconomy.InsufficientSupply>物资供应不足，请减少订单数量。</MAP_OvermindEconomy.InsufficientSupply>
+  <MAP_OvermindEconomy.DetailsTip>同种物资共享供应额度与采购压力。</MAP_OvermindEconomy.DetailsTip>
+  <MAP_OvermindEconomy.PriceTip>价格受各种因素影响而波动。</MAP_OvermindEconomy.PriceTip>
+
+</LanguageData>

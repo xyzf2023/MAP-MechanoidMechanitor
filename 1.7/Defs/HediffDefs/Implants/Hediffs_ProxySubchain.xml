@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <HediffDef MayRequire="ludeon.rimworld.biotech">
+    <defName>MAP_ProxySubchain</defName>
+    <modExtensions>
+      <li Class="MAP_MechanoidMechanitor.HediffDefExtension_MechResurrectionProtection" />
+    </modExtensions>
+    <hediffClass>HediffWithComps</hediffClass>
+    <descriptionHyperlinks>
+      <ThingDef>MAP_ProxySubchain</ThingDef>
+    </descriptionHyperlinks>
+    <label>代理子链</label>
+    <labelNoun>代理子链</labelNoun>
+    <description>一种内置代理人工智能的机械师植入体。当机械师暂时失去指挥能力时，它会接管既有控制网络，使受控机械族继续维持正常行动。</description>
+    <descriptionShort>该机械师监管的机械族可以在机械师失能时继续被指挥。</descriptionShort>
+    <defaultLabelColor>(0.6, 1.0, 0.6)</defaultLabelColor>
+    <isBad>false</isBad>
+    <priceImpact>true</priceImpact>
+    <initialSeverity>1</initialSeverity>
+    <minSeverity>0</minSeverity>
+    <maxSeverity>1</maxSeverity>
+    <keepOnBodyPartRestoration>true</keepOnBodyPartRestoration>
+    <levelIsQuantity>false</levelIsQuantity>
+    <comps>
+      <li Class="MAP_MechanoidMechanitor.HediffCompProperties_ProxySubchain"/>
+    </comps>
+    <stages>
+      <li>
+        <minSeverity>1</minSeverity>
+      </li>
+    </stages>
+    <duplicationAllowed>false</duplicationAllowed>
+  </HediffDef>
+</Defs>

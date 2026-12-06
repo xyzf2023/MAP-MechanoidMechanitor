@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <HediffDef MayRequire="ludeon.rimworld.biotech">
+    <defName>MAP_MicroCommunicator</defName>
+    <modExtensions>
+      <li Class="MAP_MechanoidMechanitor.HediffDefExtension_MechResurrectionProtection" />
+    </modExtensions>
+    <hediffClass>HediffWithComps</hediffClass>
+
+    <label>微型通讯器</label>
+    <description>一个迷你通讯装置，可以使安装者在不借助通讯台的情况下进行联络。</description>
+    <descriptionShort>该单位可以使用自带的通讯功能进行联络。</descriptionShort>
+    <defaultLabelColor>(0.6, 1.0, 0.6)</defaultLabelColor>
+
+    <descriptionHyperlinks>
+      <ThingDef>MAP_MicroCommunicator</ThingDef>
+    </descriptionHyperlinks>
+
+    <isBad>false</isBad>
+    <priceImpact>true</priceImpact>
+
+    <initialSeverity>1</initialSeverity>
+    <minSeverity>0</minSeverity>
+    <maxSeverity>1</maxSeverity>
+
+    <keepOnBodyPartRestoration>true</keepOnBodyPartRestoration>
+    <levelIsQuantity>false</levelIsQuantity>
+    <duplicationAllowed>false</duplicationAllowed>
+
+    <comps>
+      <li Class="MAP_MechanoidMechanitor.HediffCompProperties_PortableComms"/>
+    </comps>
+
+    <stages>
+      <li>
+        <minSeverity>1</minSeverity>
+      </li>
+    </stages>
+
+  </HediffDef>
+
+</Defs>

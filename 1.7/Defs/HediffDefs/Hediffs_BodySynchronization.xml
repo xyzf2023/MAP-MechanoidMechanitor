@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!--机体同调  -->
+  <HediffDef>
+    <defName>MAP_BodySynchronization</defName>
+    <hediffClass>MAP_MechanoidMechanitor.Hediff_BodySynchronization</hediffClass>
+    <comps>
+      <li Class="MAP_MechanoidMechanitor.HediffCompProperties_ExtraEffectDescription">
+        <providers>
+          <li Class="MAP_MechanoidMechanitor.HediffExtraDescriptionProvider_BodySynchronization" />
+        </providers>
+      </li>
+    </comps>
+    <label>机体同调</label>
+    <description>穿戴者与机械体的控制系统建立了深度同步，使其能够直接调用机体的动力、结构与功能模块。\n合体期间，机械体的机体性能将同步映射至穿戴者。</description>
+    <descriptionShort>该殖民者与机械体的控制系统建立了深度同步。</descriptionShort>
+    <defaultLabelColor>(0.6, 1.0, 0.6)</defaultLabelColor>
+    <isBad>false</isBad>
+    <scenarioCanAdd>false</scenarioCanAdd>
+  </HediffDef>
+  <!-- 机控同调 -->
+  <HediffDef>
+    <defName>MAP_MechControlSynchronization</defName>
+    <hediffClass>MAP_MechanoidMechanitor.Hediff_MechControlSynchronization</hediffClass>
+    <comps>
+      <li Class="MAP_MechanoidMechanitor.HediffCompProperties_ExtraEffectDescription">
+        <providers>
+          <li Class="MAP_MechanoidMechanitor.HediffExtraDescriptionProvider_MechControlSynchronization" />
+        </providers>
+      </li>
+    </comps>
+    <label>机控同调</label>
+    <description>穿戴者与机械族的机控系统建立了临时同步，其监管权限及控制网络随合体一并转移。\n合体期间，穿戴者能够继承机械体的机控能力，并继续监管原本受其控制的机械族。</description>
+    <descriptionShort>该殖民者与机械族的机控系统建立了临时同步。</descriptionShort>
+    <defaultLabelColor>(0.6, 1.0, 0.6)</defaultLabelColor>
+    <isBad>false</isBad>
+    <scenarioCanAdd>false</scenarioCanAdd>
+  </HediffDef>
+  <!-- 灵能同调 -->
+  <HediffDef MayRequire="ludeon.rimworld.biotech,ludeon.rimworld.royalty">
+    <defName>MAP_PsychicSynchronization</defName>
+    <hediffClass>MAP_MechanoidMechanitor.Hediff_PsychicSynchronization</hediffClass>
+    <comps>
+      <li Class="MAP_MechanoidMechanitor.HediffCompProperties_ExtraEffectDescription">
+        <providers>
+          <li Class="MAP_MechanoidMechanitor.HediffExtraDescriptionProvider_PsychicCore" />
+        </providers>
+      </li>
+    </comps>
+    <label>灵能同调</label>
+    <description>穿戴者的灵能通路与机械体的心灵中枢建立了同步。\n合体期间，机械体搭载的心灵中枢能够直接作用于穿戴者。</description>
+    <descriptionShort>该殖民者的灵能通路与机械体的心灵中枢建立了同步。</descriptionShort>
+    <defaultLabelColor>(0.6, 1.0, 0.6)</defaultLabelColor>
+    <isBad>false</isBad>
+    <priceImpact>false</priceImpact>
+    <scenarioCanAdd>false</scenarioCanAdd>
+    <initialSeverity>1</initialSeverity>
+    <minSeverity>1</minSeverity>
+    <maxSeverity>10</maxSeverity>
+    <levelIsQuantity>false</levelIsQuantity>
+    <duplicationAllowed>false</duplicationAllowed>
+    <stages>
+      <li>
+        <minSeverity>1</minSeverity>
+        <statOffsets><PsychicSensitivity>0.25</PsychicSensitivity></statOffsets>
+        <statFactors><PsychicEntropyGain>0.90</PsychicEntropyGain></statFactors>
+      </li>
+      <li>
+        <minSeverity>2</minSeverity>
+        <statOffsets><PsychicSensitivity>0.50</PsychicSensitivity></statOffsets>
+        <statFactors><PsychicEntropyGain>0.85</PsychicEntropyGain></statFactors>
+      </li>
+      <li>
+        <minSeverity>3</minSeverity>
+        <statOffsets><PsychicSensitivity>0.75</PsychicSensitivity></statOffsets>
+        <statFactors><PsychicEntropyGain>0.80</PsychicEntropyGain></statFactors>
+      </li>
+      <li>
+        <minSeverity>4</minSeverity>
+        <statOffsets><PsychicSensitivity>1.00</PsychicSensitivity></statOffsets>
+        <statFactors><PsychicEntropyGain>0.75</PsychicEntropyGain></statFactors>
+      </li>
+      <li>
+        <minSeverity>5</minSeverity>
+        <statOffsets><PsychicSensitivity>1.50</PsychicSensitivity></statOffsets>
+        <statFactors><PsychicEntropyGain>0.70</PsychicEntropyGain></statFactors>
+      </li>
+      <li>
+        <minSeverity>6</minSeverity>
+        <statOffsets><PsychicSensitivity>2.00</PsychicSensitivity></statOffsets>
+        <statFactors><PsychicEntropyGain>0.65</PsychicEntropyGain></statFactors>
+      </li>
+      <li>
+        <minSeverity>7</minSeverity>
+        <statOffsets><PsychicSensitivity>2.75</PsychicSensitivity></statOffsets>
+        <statFactors><PsychicEntropyGain>0.55</PsychicEntropyGain></statFactors>
+      </li>
+      <li>
+        <minSeverity>8</minSeverity>
+        <statOffsets><PsychicSensitivity>3.50</PsychicSensitivity></statOffsets>
+        <statFactors><PsychicEntropyGain>0.45</PsychicEntropyGain></statFactors>
+      </li>
+      <li>
+        <minSeverity>9</minSeverity>
+        <statOffsets><PsychicSensitivity>4.25</PsychicSensitivity></statOffsets>
+        <statFactors><PsychicEntropyGain>0.30</PsychicEntropyGain></statFactors>
+      </li>
+      <li>
+        <minSeverity>10</minSeverity>
+        <statOffsets><PsychicSensitivity>5.00</PsychicSensitivity></statOffsets>
+        <statFactors><PsychicEntropyGain>0.15</PsychicEntropyGain></statFactors>
+        <blocksMentalBreaks>true</blocksMentalBreaks>
+      </li>
+    </stages>
+  </HediffDef>
+  <!--合体期间的内部维持标记，用于继续推进后台机械族的健康状态计时-->
+  <HediffDef>
+    <defName>MAP_FusionDormantGuard</defName>
+    <hediffClass>HediffWithComps</hediffClass>
+    <label>合体休眠维持</label>
+    <description>合体期间维持源机械族健康状态计时。</description>
+    <isBad>false</isBad>
+    <scenarioCanAdd>false</scenarioCanAdd>
+    <comps>
+      <li Class="MAP_MechanoidMechanitor.HediffCompProperties_FusionDormantGuard" />
+    </comps>
+  </HediffDef>
+</Defs>

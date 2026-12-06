@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <ThingDef ParentName="BaseMechanoid">
+    <defName>MAP_Mech_Moon</defName>
+    <label>「月亮」</label>
+    <description>为适应人类装备体系而设计的仿生战斗机械体。「月亮」采用高度类人的身体结构，能够自由穿戴人类护甲、使用人类武器，并适配大多数人类植入体。这种开放式设计使其可以充分利用殖民地的装备与改造技术，灵活应对不同的战场需求。\n\n「月亮」搭载了高性能作战系统，无论近身搏斗还是远程交火都能展现出强大的战斗力；先进的机体装甲则为其提供了可靠的防护，使它足以胜任最为激烈的正面交锋。</description>
+
+    <statBases>
+      <MarketValue>1350</MarketValue>
+      <MoveSpeed>5.2</MoveSpeed>
+      <BandwidthCost>3</BandwidthCost>
+      <ControlTakingTime>18</ControlTakingTime>
+      <ArmorRating_Blunt>1.0</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1.0</ArmorRating_Sharp>
+      <ShootingAccuracyFactor_Short>1.5</ShootingAccuracyFactor_Short>
+      <RangedWeapon_Cooldown>0.75</RangedWeapon_Cooldown>
+      <WorkSpeedGlobal>1</WorkSpeedGlobal>
+      <PsychicSensitivity>1</PsychicSensitivity>
+    </statBases>
+
+    <tools Inherit="False">
+      <li>
+        <label>左仿生拳</label>
+        <labelNoLocation>仿生拳</labelNoLocation>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>12</power>
+        <armorPenetration>0.18</armorPenetration>
+        <cooldownTime>1.2</cooldownTime>
+        <linkedBodyPartsGroup>LeftHand</linkedBodyPartsGroup>
+      </li>
+
+      <li>
+        <label>右仿生拳</label>
+        <labelNoLocation>仿生拳</labelNoLocation>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>12</power>
+        <armorPenetration>0.18</armorPenetration>
+        <cooldownTime>1.2</cooldownTime>
+        <linkedBodyPartsGroup>RightHand</linkedBodyPartsGroup>
+      </li>
+
+      <li>
+        <label>头撞</label>
+        <labelNoLocation>头撞</labelNoLocation>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>5</power>
+        <armorPenetration>0.08</armorPenetration>
+        <cooldownTime>2</cooldownTime>
+        <linkedBodyPartsGroup>HeadAttackTool</linkedBodyPartsGroup>
+        <ensureLinkedBodyPartsGroupAlwaysUsable>true</ensureLinkedBodyPartsGroupAlwaysUsable>
+        <chanceFactor>0.2</chanceFactor>
+      </li>
+    </tools>
+
+    <race>
+      <body>MAP_Body_Moon</body>
+      <intelligence>ToolUser</intelligence>
+      <thinkTreeMain>Mechanoid</thinkTreeMain>
+      <renderTree>MAP_Moon</renderTree>
+      <baseBodySize>1.8</baseBodySize>
+      <baseHealthScale>2.5</baseHealthScale>
+
+      <soundMeleeHitPawn>Pawn_Melee_MechanoidBash_HitPawn</soundMeleeHitPawn>
+      <soundMeleeHitBuilding>Pawn_Melee_MechanoidBash_HitBuilding</soundMeleeHitBuilding>
+      <soundMeleeMiss>Pawn_Melee_MechanoidBash_Miss</soundMeleeMiss>
+
+      <mechWeightClass>Medium</mechWeightClass><!--缺少这个会导致充不了电（恼）-->
+
+      <lifeStageAges Inherit="False">
+        <li>
+          <def>MechanoidFullyFormed</def>
+          <minAge>0</minAge>
+          <soundWounded>Pawn_Mech_Militor_Wounded</soundWounded>
+          <soundDeath>Pawn_Mech_Militor_Death</soundDeath>
+          <soundCall>Pawn_Mech_Militor_Call</soundCall>
+        </li>
+      </lifeStageAges>
+
+
+    </race>
+
+    <butcherProducts Inherit="False">
+      <Steel>20</Steel>
+      <Plasteel>10</Plasteel>
+    </butcherProducts>
+
+    <uiIconPath>Mech/Moon/Moon_fullbody</uiIconPath>
+
+    <comps>
+      <li Class="MAP_MechanoidMechanitor.CompProperties_ColonistLikeSocialTabUser" />
+      <li Class="MAP_MechanoidMechanitor.CompProperties_ColonistLikeMechProfile">
+        <profileVersion>1</profileVersion>
+        <bodyType>Male</bodyType>
+        <headType>MAP_MoonHead</headType>
+        <skillLevels>
+          <li>
+            <skill>Shooting</skill>
+            <level>20</level>
+          </li>
+          <li>
+            <skill>Melee</skill>
+            <level>20</level>
+          </li>
+        </skillLevels>
+        <ensureRelationsTracker>false</ensureRelationsTracker>
+        <ensureInteractionsTracker>false</ensureInteractionsTracker>
+        <ensureGuestTracker>true</ensureGuestTracker>
+        <ensureGuiltTracker>true</ensureGuiltTracker>
+        <ensureWorkSettings>true</ensureWorkSettings>
+        <ensureGeneTracker>true</ensureGeneTracker>
+      </li>
+      <li Class="MAP_MechanoidMechanitor.CompProperties_HumanApparelUser">
+        <allowWearFloatMenu>true</allowWearFloatMenu>
+        <allowRemoveApparel>true</allowRemoveApparel>
+        <ensureApparelTracker>true</ensureApparelTracker>
+        <enableHumanApparelRendering>true</enableHumanApparelRendering>
+      </li>
+
+      <li Class="MAP_MechanoidMechanitor.CompProperties_HumanWeaponUser">
+        <allowEquipFloatMenu>true</allowEquipFloatMenu>
+        <allowDropEquipmentFloatMenu>true</allowDropEquipmentFloatMenu>
+        <ensureEquipmentTracker>true</ensureEquipmentTracker>
+      </li>
+
+      <li Class="MAP_MechanoidMechanitor.CompProperties_HumanImplantUser" />
+
+    </comps>
+
+  </ThingDef>
+
+  <PawnKindDef ParentName="BaseMechanoidKind">
+    <defName>MAP_Mech_Moon</defName>
+    <label>「月亮」</label>
+    <race>MAP_Mech_Moon</race>
+
+    <defaultFactionDef>PlayerColony</defaultFactionDef>
+
+    <combatPower>225</combatPower>
+    <allowInMechClusters>false</allowInMechClusters>
+    <appearsRandomlyInCombatGroups>false</appearsRandomlyInCombatGroups>
+
+    <controlGroupPortraitZoom>1.2</controlGroupPortraitZoom>
+    <destroyGearOnDrop>false</destroyGearOnDrop>
+    <canStrip>true</canStrip>
+
+    <lifeStages Inherit="False">
+      <li>
+        <bodyGraphicData>
+          <texPath>Mech/Moon/MoonBody</texPath>
+          <shaderType>CutoutComplex</shaderType>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>1.6</drawSize>
+          <shadowData>
+            <volume>(0.35,1,0.35)</volume>
+            <offset>(0,0,0)</offset>
+          </shadowData>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+
+  </PawnKindDef>
+
+</Defs>

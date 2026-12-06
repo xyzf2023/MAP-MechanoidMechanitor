@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- 模块：生成、建设与清理信件 -->
+  <MAP_MechanoidMechanitor.MechHiveNode.Letter.Created.Label>正在建设中的机械巢节点</MAP_MechanoidMechanitor.MechHiveNode.Letter.Created.Label>
+  <MAP_MechanoidMechanitor.MechHiveNode.Letter.Created.Text>殖民地附近出现了一个正在建设中的机械巢节点。</MAP_MechanoidMechanitor.MechHiveNode.Letter.Created.Text>
+  <MAP_MechanoidMechanitor.MechHiveNode.Letter.Completed.Label>机械巢节点建设完毕</MAP_MechanoidMechanitor.MechHiveNode.Letter.Completed.Label>
+  <MAP_MechanoidMechanitor.MechHiveNode.Letter.Completed.Ally>附近一个机械巢节点已经建设完毕。当殖民地遇到袭击时，该节点可能会派出支援。</MAP_MechanoidMechanitor.MechHiveNode.Letter.Completed.Ally>
+  <MAP_MechanoidMechanitor.MechHiveNode.Letter.Completed.Hostile>附近一个机械巢节点已经建设完毕。该节点可能会派出机械族袭击殖民地。</MAP_MechanoidMechanitor.MechHiveNode.Letter.Completed.Hostile>
+  <MAP_MechanoidMechanitor.MechHiveNode.Letter.Completed.Neutral>附近一个机械巢节点已经建设完毕。</MAP_MechanoidMechanitor.MechHiveNode.Letter.Completed.Neutral>
+  <MAP_MechanoidMechanitor.MechHiveNode.Letter.Cleaned.Label>机械巢节点已肃清</MAP_MechanoidMechanitor.MechHiveNode.Letter.Cleaned.Label>
+  <MAP_MechanoidMechanitor.MechHiveNode.Letter.Cleaned.Text>该机械巢节点的集群威胁已解除。</MAP_MechanoidMechanitor.MechHiveNode.Letter.Cleaned.Text>
+
+  <!-- 模块：建设材料需求 -->
+  <MAP_MechanoidMechanitor.MechHiveNode.MaterialDemand>材料需求：{0} ×{1}</MAP_MechanoidMechanitor.MechHiveNode.MaterialDemand>
+
+  <!-- 模块：远行队交付 -->
+  <MAP_MechanoidMechanitor.MechHiveNode.Caravan.GoDeliver>前往交付材料：{0}</MAP_MechanoidMechanitor.MechHiveNode.Caravan.GoDeliver>
+  <MAP_MechanoidMechanitor.MechHiveNode.ProvideMaterials.Label>提供材料</MAP_MechanoidMechanitor.MechHiveNode.ProvideMaterials.Label>
+  <MAP_MechanoidMechanitor.MechHiveNode.ProvideMaterials.Desc>向该节点提供所需材料，以加快其建设。</MAP_MechanoidMechanitor.MechHiveNode.ProvideMaterials.Desc>
+  <MAP_MechanoidMechanitor.MechHiveNode.Caravan.Insufficient>远行队携带的目标材料不足以满足当前需求。</MAP_MechanoidMechanitor.MechHiveNode.Caravan.Insufficient>
+  <MAP_MechanoidMechanitor.MechHiveNode.Caravan.QuotaUnavailable>当前无法结算交付额度：账户不可用、余额将溢出或材料价值无效。材料尚未扣除。</MAP_MechanoidMechanitor.MechHiveNode.Caravan.QuotaUnavailable>
+  <MAP_MechanoidMechanitor.MechHiveNode.QuotaFailed>节点交付额度未能入账，详情已记录到日志。交付流程可能已经消费物资，此提示不代表退款或回滚。</MAP_MechanoidMechanitor.MechHiveNode.QuotaFailed>
+  <MAP_MechanoidMechanitor.MechHiveNode.Caravan.Delivered>已向机械巢节点提供材料，其建设将会加快。</MAP_MechanoidMechanitor.MechHiveNode.Caravan.Delivered>
+
+  <!-- 模块：运输舱交付 -->
+  <MAP_MechanoidMechanitor.MechHiveNode.Transport.Deliver>空投交付材料</MAP_MechanoidMechanitor.MechHiveNode.Transport.Deliver>
+  <MAP_MechanoidMechanitor.MechHiveNode.Transport.ConvertQuota>空投并折算为肃清额度</MAP_MechanoidMechanitor.MechHiveNode.Transport.ConvertQuota>
+  <MAP_MechanoidMechanitor.MechHiveNode.Transport.DumpLost>空投（内容将失踪）</MAP_MechanoidMechanitor.MechHiveNode.Transport.DumpLost>
+  <MAP_MechanoidMechanitor.MechHiveNode.Transport.InsufficientConfirm>当前所交付的材料无法满足节点建设需求，因此只会按其价值的0.2折算为肃清额度，不会为节点建设提供进度。\n\n仍要发射？</MAP_MechanoidMechanitor.MechHiveNode.Transport.InsufficientConfirm>
+  <MAP_MechanoidMechanitor.MechHiveNode.Transport.DeliveredMessage>运输舱已向机械巢节点交付材料，其建设将会加快。</MAP_MechanoidMechanitor.MechHiveNode.Transport.DeliveredMessage>
+  <MAP_MechanoidMechanitor.MechHiveNode.Transport.QuotaMessage>运输舱内容已按价值折算为肃清额度。</MAP_MechanoidMechanitor.MechHiveNode.Transport.QuotaMessage>
+
+  <!-- 模块：进攻限制 -->
+  <MAP_MechanoidMechanitor.MechHiveNode.Attack.NodeUnavailable>目标机械巢节点已不可进攻。</MAP_MechanoidMechanitor.MechHiveNode.Attack.NodeUnavailable>
+
+  <MAP_MechanoidMechanitor.MechHiveNode.Attack.RelationBlocked>我们与机械巢的关系不适合进攻该节点。</MAP_MechanoidMechanitor.MechHiveNode.Attack.RelationBlocked>
+  <MAP_MechanoidMechanitor.MechHiveNode.Attack.TurnHostileFailed>无法将机械巢转为敌对，进攻已取消。</MAP_MechanoidMechanitor.MechHiveNode.Attack.TurnHostileFailed>
+  <MAP_MechanoidMechanitor.MechHiveNode.Attack.MapInitFailed>机械巢节点防御设施初始化失败，本次进入已取消。</MAP_MechanoidMechanitor.MechHiveNode.Attack.MapInitFailed>
+
+  <!-- 模块：新机械巢命名 -->
+  <MAP_MechanoidMechanitor.MechHiveNode.NewHive.FactionName>{0}节点</MAP_MechanoidMechanitor.MechHiveNode.NewHive.FactionName>
+  <MAP_MechanoidMechanitor.MechHiveNode.NewHive.SettlementName>节点-{0}</MAP_MechanoidMechanitor.MechHiveNode.NewHive.SettlementName>
+  <MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Alpha>阿尔法</MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Alpha>
+  <MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Beta>贝塔</MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Beta>
+  <MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Gamma>伽马</MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Gamma>
+  <MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Delta>德尔塔</MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Delta>
+  <MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Epsilon>艾普西隆</MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Epsilon>
+  <MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Zeta>泽塔</MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Zeta>
+  <MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Eta>伊塔</MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Eta>
+  <MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Theta>西塔</MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Theta>
+  <MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Iota>约塔</MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Iota>
+  <MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Kappa>卡帕</MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Kappa>
+  <MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Lambda>拉姆达</MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Lambda>
+  <MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Xi>克西</MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Xi>
+  <MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Omicron>奥密克戎</MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Omicron>
+  <MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Sigma>西格玛</MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Sigma>
+  <MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Upsilon>宇普西隆</MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Upsilon>
+  <MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Psi>普西</MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Psi>
+  <MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Omega>欧米伽</MAP_MechanoidMechanitor.MechHiveNode.NewHive.Greek.Omega>
+
+</LanguageData>

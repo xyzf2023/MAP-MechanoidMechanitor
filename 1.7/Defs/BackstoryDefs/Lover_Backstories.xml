@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <BackstoryDef>
+    <defName>MAP_Lover_Childhood</defName>
+    <identifier>MAP_Lover_Childhood</identifier>
+    <slot>Childhood</slot>
+    <title>「恋人」</title>
+    <titleFemale>「恋人」</titleFemale>
+    <titleShort>「恋人」</titleShort>
+    <titleShortFemale>「恋人」</titleShortFemale>
+    <description>这是一台「恋人」。</description>
+    <workDisables>None</workDisables>
+    <requiredWorkTags>None</requiredWorkTags>
+    <shuffleable>False</shuffleable>
+  </BackstoryDef>
+
+  <BackstoryDef>
+    <defName>MAP_Lover_Adulthood</defName>
+    <identifier>MAP_Lover_Adulthood</identifier>
+    <slot>Adulthood</slot>
+    <title>「恋人」</title>
+    <titleFemale>「恋人」</titleFemale>
+    <titleShort>「恋人」</titleShort>
+    <titleShortFemale>「恋人」</titleShortFemale>
+    <description>这是一台「恋人」。</description>
+    <workDisables>None</workDisables>
+    <requiredWorkTags>None</requiredWorkTags>
+    <shuffleable>False</shuffleable>
+  </BackstoryDef>
+
+</Defs>

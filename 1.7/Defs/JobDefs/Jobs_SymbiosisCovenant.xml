@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <JobDef>
+    <defName>MAP_AccessSymbiosisCovenant</defName>
+    <label>接入共生盟约</label>
+    <driverClass>MAP_MechanoidMechanitor.Scenarios.JobDriver_AccessSymbiosisCovenant</driverClass>
+    <reportString>正在建立多方通讯链路。</reportString>
+  </JobDef>
+
+  <JobDef>
+    <defName>MAP_BroadcastSymbiosisDeclaration</defName>
+    <label>公开脱离声明</label>
+    <driverClass>MAP_MechanoidMechanitor.Scenarios.JobDriver_BroadcastSymbiosisDeclaration</driverClass>
+    <reportString>正在向全球广播脱离声明。</reportString>
+  </JobDef>
+
+  <JobDef>
+    <defName>MAP_BroadcastSymbiosisDeclarationPortable</defName>
+    <label>公开脱离声明</label>
+    <driverClass>MAP_MechanoidMechanitor.Scenarios.JobDriver_BroadcastSymbiosisDeclarationPortable</driverClass>
+    <reportString>正在通过微型通讯器向全球广播脱离声明。</reportString>
+  </JobDef>
+</Defs>

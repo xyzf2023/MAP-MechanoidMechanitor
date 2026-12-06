@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+  <MAP_MechanoidMechanitor.Symbiosis.Delegation.Letter.Label>共生盟约贸易代表团抵达</MAP_MechanoidMechanitor.Symbiosis.Delegation.Letter.Label>
+  <MAP_MechanoidMechanitor.Symbiosis.Delegation.Letter.Text>由{0}组织的共生盟约联合贸易代表团已经抵达。\n\n本次贸易类型：{1}\n当前盟约等级：{2}\n参与成员：{3}</MAP_MechanoidMechanitor.Symbiosis.Delegation.Letter.Text>
+
+</LanguageData>

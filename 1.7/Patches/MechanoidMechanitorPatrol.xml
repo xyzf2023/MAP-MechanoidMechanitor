@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- 只标记工作模式下的战斗巡逻，保留原节点及其存档键。 -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThinkTreeDef[defName="Mechanoid"]//li[@Class="ThinkNode_ConditionalWorkMode" and workMode="Work"]/subNodes/li[@Class="ThinkNode_ConditionalWorkMech" and invert="true"]/subNodes/li[@Class="ThinkNode_Tagger" and tagToGive="MiscWork"]/subNodes/li[@Class="JobGiver_WanderColony"]</xpath>
+    <value>
+      <tag>MAP_CombatMechPatrol</tag>
+    </value>
+  </Operation>
+</Patch>

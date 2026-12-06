@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!--
+    唯一的固定合体服装。禁止运行时动态创建 Def，禁止按机械族改写本 Def。
+    固定环境能力由本 Def 提供；因源机械族而异的实例属性保存在合体记录中，
+    并由窄范围 Stat 补丁按实例提供。本 Def 不含 Stuff、不含 CompQuality、不产生品质。
+  -->
+  <ThingDef>
+    <defName>MAP_MechFusionShell</defName>
+    <label>合体外甲</label>
+    <description>供机械族与人类合体使用的外骨骼。</description>
+    <thingClass>Apparel</thingClass>
+    <category>Item</category>
+    <altitudeLayer>Item</altitudeLayer>
+    <selectable>true</selectable>
+    <rotatable>false</rotatable>
+    <useHitPoints>true</useHitPoints>
+    <!-- 合体事务直接创建本物品；普通服装和交易生成不应产出独立外甲。 -->
+    <tradeability>None</tradeability>
+    <generateCommonality>0</generateCommonality>
+    <generateAllowChance>0</generateAllowChance>
+    <!-- 非服装追踪器发起的原版掉落也不能留下独立外甲。 -->
+    <destroyOnDrop>true</destroyOnDrop>
+    <drawerType>MapMeshOnly</drawerType>
+    <tickerType>Never</tickerType>
+    <graphicData>
+      <texPath>Things/Apparel/MAP_MechFusionShell</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <apparel>
+      <canBeGeneratedToSatisfyWarmth>false</canBeGeneratedToSatisfyWarmth>
+      <canBeGeneratedToSatisfyVacuumResistance>false</canBeGeneratedToSatisfyVacuumResistance>
+      <canBeGeneratedToSatisfyToxicEnvironmentResistance>false</canBeGeneratedToSatisfyToxicEnvironmentResistance>
+      <canBeDesiredForIdeo>false</canBeDesiredForIdeo>
+      <developmentalStageFilter>Child, Adult</developmentalStageFilter>
+      <bodyPartGroups>
+        <li>Torso</li>
+        <li>Neck</li>
+        <li>Shoulders</li>
+        <li>Arms</li>
+        <li>Hands</li>
+        <li>Legs</li>
+        <li>Feet</li>
+        <li>Waist</li>
+        <li>FullHead</li>
+        <li>Eyes</li>
+        <li>Teeth</li>
+        <li>Mouth</li>
+      </bodyPartGroups>
+      <!-- 显式禁用外观遮挡 -->
+      <renderSkipFlags>
+        <li>None</li>
+      </renderSkipFlags>
+      <wornGraphicPath>Things/Apparel/MAP_MechFusionShell</wornGraphicPath>
+      <layers>
+        <li>Middle</li>
+        <li>Shell</li>
+        <li>Overhead</li>
+        <li>EyeCover</li>
+      </layers>
+    </apparel>
+    <statBases>
+      <MaxHitPoints>400</MaxHitPoints>
+      <MarketValue>0</MarketValue>
+      <Mass>0</Mass>
+      <Flammability>0</Flammability>
+      <DeteriorationRate>0</DeteriorationRate>
+      <EquipDelay>0</EquipDelay>
+      <Insulation_Cold>50</Insulation_Cold>
+      <Insulation_Heat>50</Insulation_Heat>
+    </statBases>
+    <equippedStatOffsets>
+      <ToxicEnvironmentResistance>1</ToxicEnvironmentResistance>
+      <VacuumResistance MayRequire="Ludeon.RimWorld.Odyssey">1</VacuumResistance>
+    </equippedStatOffsets>
+    <thingCategories>
+      <li>ApparelArmor</li>
+    </thingCategories>
+    <comps>
+      <li Class="MAP_MechanoidMechanitor.CompProperties_MechFormCarrier" />
+      <li Class="MAP_MechanoidMechanitor.CompProperties_MechFusionShell" />
+    </comps>
+  </ThingDef>
+</Defs>

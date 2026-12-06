@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <ThingDef ParentName="MAP_SunBase">
+    <defName>MAP_Mech_SunBOSS</defName>
+    <label>「太阳」- 能源核心</label>
+    <description>一台从休眠中苏醒的超重型机械体，其核心是一座输出功率极其恐怖的高能反应堆。六台环绕在周围的稳定器持续约束着反应堆中狂暴的能量，使其得以维持稳定运行。与其说「太阳」- 能源核心是一台传统意义上的机械体，不如说它是一座能够自行移动的巨型反应堆。\n\n这些稳定器不仅维持着「太阳」的反应堆稳定，也使其能以全功率持续运转。只要稳定系统仍然完整，它看起来几乎坚不可摧。\n\n如果我们能从这些稳定器下手，或许就能破坏反应堆的稳态，迫使「太阳」逐渐失去战斗力……</description>
+    <race>
+      <baseHealthScale>8</baseHealthScale>
+      <thinkTreeMain>MAP_SunBossCombat</thinkTreeMain>
+      <thinkTreeConstant>MAP_SunBossConstant</thinkTreeConstant>
+    </race>
+    <statBases>
+      <MoveSpeed>1.0</MoveSpeed>
+      <BandwidthCost MayRequire="Ludeon.RimWorld.Biotech">9999</BandwidthCost>
+    </statBases>
+    <killedLeavings Inherit="False">
+      <MAP_AntimatterContainmentDevice>1</MAP_AntimatterContainmentDevice>
+    </killedLeavings>
+    <killedLeavingsChance>1</killedLeavingsChance>
+    <comps>
+      <!-- 太阳 BOSS：高能激光束蓄力时保持初始落点 -->
+      <li Class="MAP_MechanoidMechanitor.CompProperties_HighEnergyLaserBeam">
+        <range>20</range>
+        <warmupTicks>180</warmupTicks>
+        <cooldownTicks>0</cooldownTicks>
+        <damageAmount>50</damageAmount>
+        <durationTicks>300</durationTicks>
+        <recoveryTicks>36</recoveryTicks>
+        <trackingSpeed>0.8</trackingSpeed>
+        <trackPawnDuringWarmup>false</trackPawnDuringWarmup>
+      </li>
+      <!-- 产热组件 -->
+      <li Class="CompProperties_HeatPusher">
+        <compClass>MAP_MechanoidMechanitor.CompPawnHeatPusher</compClass>
+        <heatPerSecond>1000</heatPerSecond>
+        <heatPushMaxTemperature>300</heatPushMaxTemperature>
+      </li>
+      <li Class="MAP_MechanoidMechanitor.CompProperties_SunBossState">
+        <maxStructure>8000</maxStructure>
+        <coolingFailureDamagePerSecond>6</coolingFailureDamagePerSecond>
+        <unstableDamagePerSecond>48</unstableDamagePerSecond>
+        <criticalDamagePerSecond>240</criticalDamagePerSecond>
+      </li>
+      <!-- 太阳BOSS热场 -->
+      <li Class="MAP_MechanoidMechanitor.CompProperties_SunBossHeatAura" />
+      <!-- 能量脉冲数值 -->
+      <li Class="MAP_MechanoidMechanitor.CompProperties_EnergyPulse">
+        <warmupTicks>180</warmupTicks>
+        <recoveryTicks>42</recoveryTicks>
+        <radius>10</radius>
+        <stunTicks>300</stunTicks>
+        <propagationSpeed>0.5</propagationSpeed>
+        <cooldownTicks>0</cooldownTicks>
+        <releaseEffecter>BlastMechBandShockwave</releaseEffecter>
+        <effectReferenceRadius>30.9</effectReferenceRadius>
+        <iconPath>UI/Commands/MM_EnergyPulse</iconPath>
+      </li>
+      <!-- 湮灭炮 -->
+      <li Class="MAP_MechanoidMechanitor.CompProperties_AnnihilationCannon">
+        <warmupTicks>600</warmupTicks>
+        <deployTicks>60</deployTicks>
+        <brakeTicks>36</brakeTicks>
+        <alignTicks>30</alignTicks>
+        <closeTicks>24</closeTicks>
+        <innerRadius>4.9</innerRadius>
+        <outerRadius>9.8</outerRadius>
+        <skipEffectRadius>15</skipEffectRadius>
+        <explosionDamage>1000</explosionDamage>
+        <armorPenetration>15</armorPenetration>
+        <range>37.8</range>
+        <minRange>5.9</minRange>
+        <projectileSpeed>75</projectileSpeed>
+        <phaseDelayTicks>3</phaseDelayTicks>
+        <cooldownTicks>0</cooldownTicks>
+        <effectExpandTicks>15</effectExpandTicks>
+        <effectHoldTicks>60</effectHoldTicks>
+        <effectContractTicks>20</effectContractTicks>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <PawnKindDef ParentName="MAP_SunKindBase">
+    <defName>MAP_Mech_SunBOSS</defName>
+    <label>「太阳」- 能源核心</label>
+    <race>MAP_Mech_SunBOSS</race>
+    <!-- BOSS 的两个年龄阶段均使用 Ancient 本体，玩家太阳继续继承普通贴图。 -->
+    <lifeStages Inherit="False">
+      <li>
+        <bodyGraphicData>
+          <texPath>Mech/SunAncient/SunAncient</texPath>
+          <shaderType>Cutout</shaderType>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(5.1,5.1)</drawSize>
+        </bodyGraphicData>
+      </li>
+      <li>
+        <bodyGraphicData>
+          <texPath>Mech/SunAncient/SunAncient</texPath>
+          <shaderType>Cutout</shaderType>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>(5.1,5.1)</drawSize>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+    <defaultFactionDef>Mechanoid</defaultFactionDef>
+    <destroyGearOnDrop>true</destroyGearOnDrop>
+    <isBoss>true</isBoss>
+  </PawnKindDef>
+
+</Defs>

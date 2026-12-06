@@ -1,5 +1,8 @@
 using HarmonyLib;
 using Verse;
+#if !NETFRAMEWORK
+using MovementCostImmunityCore = MK3expand.MovementCostImmunityCore;
+#endif
 
 namespace MAP_MechanoidMechanitor
 {

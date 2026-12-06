@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+  <MechWorkModeDef>
+    <defName>MAP_WorkMode_AutonomousDirective</defName>
+    <label>自律指令</label>
+    <description>机械族机械师本体进入自律执行状态，后续可映射为自动工作行为。</description>
+    <uiOrder>140</uiOrder>
+    <iconPath>UI/Icons/WorkMode/Work</iconPath>
+  </MechWorkModeDef>
+
+  <MechWorkModeDef>
+    <defName>MAP_WorkMode_EfficientExecution</defName>
+    <label>工作（高效执行）</label>
+    <uiOrder>150</uiOrder>
+    <iconPath>UI/WorkModes/MM_EfficientExecution</iconPath>
+  </MechWorkModeDef>
+
+  <MechWorkModeDef>
+    <defName>MAP_WorkMode_MobileCombat</defName>
+    <label>工作（机动作战）</label>
+    <uiOrder>160</uiOrder>
+    <iconPath>UI/Icons/WorkMode/Work</iconPath>
+  </MechWorkModeDef>
+
+  <MechWorkModeDef>
+    <defName>MAP_WorkMode_MobileCombat_Guard</defName>
+    <label>守卫（机动作战）</label>
+    <uiOrder>210</uiOrder>
+    <iconPath>UI/Icons/WorkMode/Escort</iconPath>
+  </MechWorkModeDef>
+
+  <MechWorkModeDef>
+    <defName>MAP_WorkMode_FortifiedDefense</defName>
+    <label>工作（阵地防御）</label>
+    <uiOrder>170</uiOrder>
+    <iconPath>UI/Icons/WorkMode/Work</iconPath>
+  </MechWorkModeDef>
+</Defs>

@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <MAP_Settings.Category>[MAP]机械族机械师</MAP_Settings.Category>
+  <MAP_Settings.PsychicCoreMentalStateRecovery.Label>允许10级心灵中枢移除精神状态</MAP_Settings.PsychicCoreMentalStateRecovery.Label>
+  <MAP_Settings.PsychicCoreMentalStateRecovery.Description>开启后，每10秒尝试移除心灵中枢已满级的角色的精神状态。</MAP_Settings.PsychicCoreMentalStateRecovery.Description>
+
+  <!-- 设置页导航与分组 -->
+  <MAP_Settings.Reset.All>恢复全部默认设置</MAP_Settings.Reset.All>
+  <MAP_Settings.Reset.All.Confirmation>将全部设置重置为默认？</MAP_Settings.Reset.All.Confirmation>
+  <MAP_Settings.Reset.Section>恢复默认</MAP_Settings.Reset.Section>
+  <MAP_Settings.Reset.Section.Confirmation>将{0}中的设置重置为默认？</MAP_Settings.Reset.Section.Confirmation>
+  <MAP_Settings.Group.Autonomy>自律机械体</MAP_Settings.Group.Autonomy>
+  <MAP_Settings.Autonomy.Sun.Label>启用太阳自律</MAP_Settings.Autonomy.Sun.Label>
+  <MAP_Settings.Autonomy.Sun.Description>开启后，太阳将成为不需要监管者的自律机械体。关闭时则仍使用原版机械族监管逻辑。开关后即刻生效。</MAP_Settings.Autonomy.Sun.Description>
+  <MAP_Settings.Autonomy.Hermit.Label>启用隐者自律</MAP_Settings.Autonomy.Hermit.Label>
+  <MAP_Settings.Autonomy.Hermit.Description>开启后，隐者将成为不需要监管者的自律机械体。关闭时则仍使用原版机械族监管逻辑。此设置不会影响隐者的带宽功能。开关后即刻生效。</MAP_Settings.Autonomy.Hermit.Description>
+  <MAP_Settings.Page.Interface>操作与界面</MAP_Settings.Page.Interface>
+  <MAP_Settings.Page.Mech>机体功能</MAP_Settings.Page.Mech>
+  <MAP_Settings.Page.Start>开局配置</MAP_Settings.Page.Start>
+  <MAP_Settings.Page.Storyteller>叙事者</MAP_Settings.Page.Storyteller>
+  <MAP_Settings.Page.World>世界运行</MAP_Settings.Page.World>
+  <MAP_Settings.Page.Boss>BOSS 配置</MAP_Settings.Page.Boss>
+  <MAP_Settings.Page.Diagnostics>兼容与诊断</MAP_Settings.Page.Diagnostics>
+  <MAP_Settings.Group.Implants>植入与改造</MAP_Settings.Group.Implants>
+  <MAP_Settings.Group.Cores>核心与能力</MAP_Settings.Group.Cores>
+  <MAP_Settings.AnnihilationCannonCrater.Label>湮灭炮留下深坑</MAP_Settings.AnnihilationCannonCrater.Label>
+  <MAP_Settings.AnnihilationCannonCrater.Description>开启后，湮灭炮将在命中地点生成一个深坑。同时影响我方太阳和敌方太阳。</MAP_Settings.AnnihilationCannonCrater.Description>
+  <MAP_Settings.SunSkillsWhileMoving.Label>允许「太阳」在移动时释放技能</MAP_Settings.SunSkillsWhileMoving.Label>
+  <MAP_Settings.SunSkillsWhileMoving.Description>开启后，允许「太阳」在移动时继续释放技能。仅对玩家方「太阳」生效。</MAP_Settings.SunSkillsWhileMoving.Description>
+  <MAP_Settings.Group.SkillsAndOffspring>技能与繁育</MAP_Settings.Group.SkillsAndOffspring>
+  <MAP_Settings.Group.InitialSkills>初始技能等级</MAP_Settings.Group.InitialSkills>
+  <MAP_Settings.InitialSkills.Empty>当前没有可配置的初始技能类型。</MAP_Settings.InitialSkills.Empty>
+  <MAP_Settings.InitialSkills.ResetProfile>恢复此类型的默认等级</MAP_Settings.InitialSkills.ResetProfile>
+  <MAP_Settings.InitialSkills.Level>{0}：{1}（默认：{2}）</MAP_Settings.InitialSkills.Level>
+
+  <!-- 模块：工作标签页 -->
+  <MAP_MechanoidMechanitor.Settings.WorkTab.Label>将机械族机械师显示在工作标签页</MAP_MechanoidMechanitor.Settings.WorkTab.Label>
+  <MAP_MechanoidMechanitor.Settings.WorkTab.Description>开启后，符合条件的机械族机械师会被追加显示到原版“工作”标签页中，方便调整工作优先级。若与修改工作标签页或工作优先级界面的 MOD 冲突，请关闭此项。</MAP_MechanoidMechanitor.Settings.WorkTab.Description>
+
+  <!-- 模块：头像显示 -->
+  <MAP_MechanoidMechanitor.Settings.PortraitDisplayForAllSaves.Label>在所有存档中启用机械族"头像显示"</MAP_MechanoidMechanitor.Settings.PortraitDisplayForAllSaves.Label>
+  <MAP_MechanoidMechanitor.Settings.PortraitDisplayForAllSaves.Description>开启后，在所有存档中显示机械族中的"头像显示"开关。关闭时此功能仅在机械族机械师剧本中启用。</MAP_MechanoidMechanitor.Settings.PortraitDisplayForAllSaves.Description>
+
+  <!-- 模块：数据处理 -->
+  <MAP_MechanoidMechanitor.Settings.DataProcessing.ImmediateDraftRefresh.Label>切换征召状态时立即刷新动态分配</MAP_MechanoidMechanitor.Settings.DataProcessing.ImmediateDraftRefresh.Label>
+  <MAP_MechanoidMechanitor.Settings.DataProcessing.ImmediateDraftRefresh.Description>开启后，启用动态分配的机械族在切换征召状态时立刻执行一次状态检测。</MAP_MechanoidMechanitor.Settings.DataProcessing.ImmediateDraftRefresh.Description>
+  <MAP_MechanoidMechanitor.Settings.PreventLoadDeath.Label>阻止机械族机械师在存档加载时死亡</MAP_MechanoidMechanitor.Settings.PreventLoadDeath.Label>
+  <MAP_MechanoidMechanitor.Settings.PreventLoadDeath.Description>开启后，阻止加载存档期间原本存活的机械族机械师因奇妙の逻辑冲突意外死亡。</MAP_MechanoidMechanitor.Settings.PreventLoadDeath.Description>
+
+  <!-- 模块：兼容层日志 -->
+  <MAP_Settings.StartupDetailedLogging.Label>游戏启动时输出详细日志</MAP_Settings.StartupDetailedLogging.Label>
+  <MAP_MechanoidMechanitor.Settings.Compatibility.DetailedLogging.Label>启用兼容层详细日志输出</MAP_MechanoidMechanitor.Settings.Compatibility.DetailedLogging.Label>
+  <MAP_MechanoidMechanitor.Settings.Compatibility.DetailedLogging.Description>开启后在兼容补丁加载失败时输出详细日志</MAP_MechanoidMechanitor.Settings.Compatibility.DetailedLogging.Description>
+
+  <!-- 模块：植入体功能 -->
+  <MAP_MechanoidMechanitor.Settings.BrainImplants.Label>允许机械族机械师安装脑部植入体</MAP_MechanoidMechanitor.Settings.BrainImplants.Label>
+  <MAP_MechanoidMechanitor.Settings.BrainImplants.Description>开启后，机械族机械师可以被右键下达安装脑部植入体的命令。此功能会略微影响游戏启动时的加载速度。</MAP_MechanoidMechanitor.Settings.BrainImplants.Description>
+  <MAP_MechanoidMechanitor.Settings.BrainImplants.RestartRequired>此设置将在重新启动游戏后生效。</MAP_MechanoidMechanitor.Settings.BrainImplants.RestartRequired>
+  <MAP_MechanoidMechanitor.Settings.MoonImplants.Label>允许「月亮」安装仿生体</MAP_MechanoidMechanitor.Settings.MoonImplants.Label>
+  <MAP_MechanoidMechanitor.Settings.MoonImplants.Description>开启后，「月亮」可以右键植入体物品执行安装。此功能会略微影响游戏启动时的加载速度。修改此设置后需要重新启动游戏。</MAP_MechanoidMechanitor.Settings.MoonImplants.Description>
+  <MAP_MechanoidMechanitor.Settings.MoonImplants.RestartRequired>该设置已更改，需要重新启动游戏后才能生效。</MAP_MechanoidMechanitor.Settings.MoonImplants.RestartRequired>
+
+  <!-- 模块：仿生子嗣 -->
+  <MAP_MechanoidMechanitor.Settings.SyntheticOffspring.InheritXenogenes.Label>通过仿生孕育的子嗣继承异种基因</MAP_MechanoidMechanitor.Settings.SyntheticOffspring.InheritXenogenes.Label>
+  <MAP_MechanoidMechanitor.Settings.SyntheticOffspring.InheritXenogenes.Description>开启后，具备仿生孕育能力的机械体孕育的子嗣将额外继承配偶的异种基因。</MAP_MechanoidMechanitor.Settings.SyntheticOffspring.InheritXenogenes.Description>
+
+  <!-- 模块：肃清指令界面 -->
+  <MAP_MechanoidMechanitor.Settings.PurgeDirective.UiLoadingScreen.Label>启用肃清指令UI加载界面</MAP_MechanoidMechanitor.Settings.PurgeDirective.UiLoadingScreen.Label>
+  <MAP_MechanoidMechanitor.Settings.PurgeDirective.UiLoadingScreen.Description>开启时，显示联络主脑时的进度条界面。</MAP_MechanoidMechanitor.Settings.PurgeDirective.UiLoadingScreen.Description>
+
+  <!-- 模块：技能兴趣下限 -->
+  <MAP_MechanoidMechanitor.Settings.MinimumSkillPassion.Label>机械族机械师技能兴趣度最低为好奇</MAP_MechanoidMechanitor.Settings.MinimumSkillPassion.Label>
+  <MAP_MechanoidMechanitor.Settings.MinimumSkillPassion.Description>开启后，所有机械族机械师的技能兴趣度不会低于好奇。</MAP_MechanoidMechanitor.Settings.MinimumSkillPassion.Description>
+
+  <!-- 模块：技能经验流失 -->
+  <MAP_MechanoidMechanitor.Settings.PreventSkillDecay.Label>阻止机械族机械师技能经验流失</MAP_MechanoidMechanitor.Settings.PreventSkillDecay.Label>
+  <MAP_MechanoidMechanitor.Settings.PreventSkillDecay.Description>开启后，阻止机械族机械师的技能经验流失。</MAP_MechanoidMechanitor.Settings.PreventSkillDecay.Description>
+
+  <!-- 模块：共生盟约 -->
+  <MAP_MechanoidMechanitor.Settings.SymbiosisCovenant.Section>共生盟约</MAP_MechanoidMechanitor.Settings.SymbiosisCovenant.Section>
+  <MAP_MechanoidMechanitor.Settings.SymbiosisCovenant.GrowthMultiplier.Label>共生盟约成长倍率：×{0}</MAP_MechanoidMechanitor.Settings.SymbiosisCovenant.GrowthMultiplier.Label>
+  <MAP_MechanoidMechanitor.Settings.SymbiosisCovenant.GrowthMultiplier.Description>调整共生盟约中信任度与团结度的正负变化倍率。</MAP_MechanoidMechanitor.Settings.SymbiosisCovenant.GrowthMultiplier.Description>
+
+  <!-- 模块：战略节点概率 -->
+  <MAP_MechanoidMechanitor.Settings.StrategicNodes.Section>战略节点</MAP_MechanoidMechanitor.Settings.StrategicNodes.Section>
+  <MAP_MechanoidMechanitor.Settings.StrategicNodes.Description>下方设置的是每座符合条件的完整节点的独立基础概率；多个节点的最终概率使用公式 1-(1-p)^n 计算。</MAP_MechanoidMechanitor.Settings.StrategicNodes.Description>
+  <MAP_MechanoidMechanitor.Settings.StrategicNodes.FactionOutpost>普通派系前哨</MAP_MechanoidMechanitor.Settings.StrategicNodes.FactionOutpost>
+  <MAP_MechanoidMechanitor.Settings.StrategicNodes.FactionOutpost.GenerationLimit.Label>每座殖民地附近前哨站上限：{0}</MAP_MechanoidMechanitor.Settings.StrategicNodes.FactionOutpost.GenerationLimit.Label>
+  <MAP_MechanoidMechanitor.Settings.StrategicNodes.FactionOutpost.GenerationLimit.Description>每座玩家地表殖民地可通行路径距离20格内，未清理前哨站的生成数量上限。</MAP_MechanoidMechanitor.Settings.StrategicNodes.FactionOutpost.GenerationLimit.Description>
+  <MAP_MechanoidMechanitor.Settings.StrategicNodes.FactionOutpost.RaidChance.Label>单个敌对前哨每日袭击概率：{0}%</MAP_MechanoidMechanitor.Settings.StrategicNodes.FactionOutpost.RaidChance.Label>
+  <MAP_MechanoidMechanitor.Settings.StrategicNodes.FactionOutpost.RaidChance.Description>每座符合条件的完整敌对派系前哨，每日进行额外袭击检查时使用的独立基础概率。</MAP_MechanoidMechanitor.Settings.StrategicNodes.FactionOutpost.RaidChance.Description>
+  <MAP_MechanoidMechanitor.Settings.StrategicNodes.FactionOutpost.SupportChance.Label>单个盟友前哨支援概率：{0}%</MAP_MechanoidMechanitor.Settings.StrategicNodes.FactionOutpost.SupportChance.Label>
+  <MAP_MechanoidMechanitor.Settings.StrategicNodes.FactionOutpost.SupportChance.Description>每座符合条件的完整盟友派系前哨，在殖民地遭遇敌对袭击后提供援军的独立基础概率。</MAP_MechanoidMechanitor.Settings.StrategicNodes.FactionOutpost.SupportChance.Description>
+  <MAP_MechanoidMechanitor.Settings.StrategicNodes.FactionOutpost.GarrisonThreatScale.Label>普通派系前哨防卫强度：{0}%</MAP_MechanoidMechanitor.Settings.StrategicNodes.FactionOutpost.GarrisonThreatScale.Label>
+  <MAP_MechanoidMechanitor.Settings.StrategicNodes.FactionOutpost.GarrisonThreatScale.Description>前哨生成时其中守军的威胁点数倍率。\n仅影响新生成的普通派系前哨。</MAP_MechanoidMechanitor.Settings.StrategicNodes.FactionOutpost.GarrisonThreatScale.Description>
+  <MAP_MechanoidMechanitor.Settings.StrategicNodes.MechHiveNode>机械巢节点</MAP_MechanoidMechanitor.Settings.StrategicNodes.MechHiveNode>
+  <MAP_MechanoidMechanitor.Settings.StrategicNodes.MechHiveNode.GenerationLimit.Label>每座殖民地附近机械巢节点上限：{0}</MAP_MechanoidMechanitor.Settings.StrategicNodes.MechHiveNode.GenerationLimit.Label>
+  <MAP_MechanoidMechanitor.Settings.StrategicNodes.MechHiveNode.GenerationLimit.Description>每座玩家地表殖民地可通行路径距离20格内，未清理机械巢节点的生成数量上限。</MAP_MechanoidMechanitor.Settings.StrategicNodes.MechHiveNode.GenerationLimit.Description>
+  <MAP_MechanoidMechanitor.Settings.StrategicNodes.MechHiveNode.RaidChance.Label>单个敌对节点每日袭击概率：{0}%</MAP_MechanoidMechanitor.Settings.StrategicNodes.MechHiveNode.RaidChance.Label>
+  <MAP_MechanoidMechanitor.Settings.StrategicNodes.MechHiveNode.RaidChance.Description>与机械巢敌对时，每个机械巢节点每日进行额外袭击的概率。</MAP_MechanoidMechanitor.Settings.StrategicNodes.MechHiveNode.RaidChance.Description>
+  <MAP_MechanoidMechanitor.Settings.StrategicNodes.MechHiveNode.SupportChance.Label>单个盟友节点支援概率：{0}%</MAP_MechanoidMechanitor.Settings.StrategicNodes.MechHiveNode.SupportChance.Label>
+  <MAP_MechanoidMechanitor.Settings.StrategicNodes.MechHiveNode.SupportChance.Description>与机械巢为盟友时，每个机械巢节点提供援军的概率。</MAP_MechanoidMechanitor.Settings.StrategicNodes.MechHiveNode.SupportChance.Description>
+
+  <!-- 模块：正义能力 -->
+  <MAP_MechanoidMechanitor.Settings.JusticeAbilities.Section>机械族能力</MAP_MechanoidMechanitor.Settings.JusticeAbilities.Section>
+  <MAP_MechanoidMechanitor.Settings.JusticeAbilities.AllowUnlockMechRecode.Label>允许解锁技能：机体再编码</MAP_MechanoidMechanitor.Settings.JusticeAbilities.AllowUnlockMechRecode.Label>
+  <MAP_MechanoidMechanitor.Settings.JusticeAbilities.AllowUnlockMechRecode.Description>开启后，在研究标准机械科技后为正义及机械族机械师剧本中的机械意识载体添加机体再编码技能。</MAP_MechanoidMechanitor.Settings.JusticeAbilities.AllowUnlockMechRecode.Description>
+  <MAP_MechanoidMechanitor.Settings.JusticeAbilities.AllowUnlockMechReconstruction.Label>允许解锁技能：机体重构</MAP_MechanoidMechanitor.Settings.JusticeAbilities.AllowUnlockMechReconstruction.Label>
+  <MAP_MechanoidMechanitor.Settings.JusticeAbilities.AllowUnlockMechReconstruction.Description>开启后，在研究高级机械科技后为正义及机械族机械师剧本中的机械意识载体添加机体重构技能。</MAP_MechanoidMechanitor.Settings.JusticeAbilities.AllowUnlockMechReconstruction.Description>
+  <MAP_MechanoidMechanitor.Settings.JusticeAbilities.AllowUnlockMechHack.Label>允许解锁技能：机体骇入</MAP_MechanoidMechanitor.Settings.JusticeAbilities.AllowUnlockMechHack.Label>
+  <MAP_MechanoidMechanitor.Settings.JusticeAbilities.AllowUnlockMechHack.Description>开启后，在研究极致机械科技后为正义及机械族机械师剧本中的机械意识载体添加机体骇入技能。</MAP_MechanoidMechanitor.Settings.JusticeAbilities.AllowUnlockMechHack.Description>
+  <MAP_MechanoidMechanitor.Settings.JusticeAbilities.EnableExtraWorkModes.Label>启用额外行为模式</MAP_MechanoidMechanitor.Settings.JusticeAbilities.EnableExtraWorkModes.Label>
+  <MAP_MechanoidMechanitor.Settings.JusticeAbilities.EnableExtraWorkModes.Description>开启后，在研究完对应科技后，解锁额外的行为模式。</MAP_MechanoidMechanitor.Settings.JusticeAbilities.EnableExtraWorkModes.Description>
+  <MAP_MechanoidMechanitor.Settings.JusticeAbilities.RestrictBossHackTargets.Label>限制机体骇入 BOSS 目标</MAP_MechanoidMechanitor.Settings.JusticeAbilities.RestrictBossHackTargets.Label>
+  <MAP_MechanoidMechanitor.Settings.JusticeAbilities.RestrictBossHackTargets.Description>开启后，机体骇入无法以除炼狱魔王、战争女皇之外的机械族 BOSS 为目标。</MAP_MechanoidMechanitor.Settings.JusticeAbilities.RestrictBossHackTargets.Description>
+
+  <!-- 模块：正义 BOSS 难度 -->
+  <MAP_MechanoidMechanitor.Settings.JusticeBoss.Section>正义 BOSS 战难度</MAP_MechanoidMechanitor.Settings.JusticeBoss.Section>
+  <MAP_MechanoidMechanitor.Settings.JusticeBoss.Description>调整「正义」- 重装指挥单元的BOSS战的各项数据。仅影响后续波次。</MAP_MechanoidMechanitor.Settings.JusticeBoss.Description>
+  <MAP_MechanoidMechanitor.Settings.JusticeBoss.DiagnosticLogging.Label>启用正义 BOSS 详细诊断日志</MAP_MechanoidMechanitor.Settings.JusticeBoss.DiagnosticLogging.Label>
+  <MAP_MechanoidMechanitor.Settings.JusticeBoss.DiagnosticLogging.Description>生成正义BOSS战的详细日志。开发者选项，可能造成游戏卡顿。</MAP_MechanoidMechanitor.Settings.JusticeBoss.DiagnosticLogging.Description>
+  <MAP_MechanoidMechanitor.Settings.JusticeBoss.MortarShield.Label>召唤高角护盾</MAP_MechanoidMechanitor.Settings.JusticeBoss.MortarShield.Label>
+  <MAP_MechanoidMechanitor.Settings.JusticeBoss.MortarShield.Description>开启后，「正义」部署设施时会召唤一个机械高角护盾。</MAP_MechanoidMechanitor.Settings.JusticeBoss.MortarShield.Description>
+  <MAP_MechanoidMechanitor.Settings.JusticeBoss.BulletShield.Label>召唤低角护盾</MAP_MechanoidMechanitor.Settings.JusticeBoss.BulletShield.Label>
+  <MAP_MechanoidMechanitor.Settings.JusticeBoss.BulletShield.Description>开启后，「正义」部署设施时会召唤一个机械低角护盾。</MAP_MechanoidMechanitor.Settings.JusticeBoss.BulletShield.Description>
+  <MAP_MechanoidMechanitor.Settings.JusticeBoss.AutoMortar.Label>自动迫击炮数量：{0}</MAP_MechanoidMechanitor.Settings.JusticeBoss.AutoMortar.Label>
+  <MAP_MechanoidMechanitor.Settings.JusticeBoss.AutoMortar.Description>「正义」到达后部署的自动迫击炮数量。</MAP_MechanoidMechanitor.Settings.JusticeBoss.AutoMortar.Description>
+  <MAP_MechanoidMechanitor.Settings.JusticeBoss.AutoChargeBlaster.Label>自动电荷冲击炮塔数量：{0}</MAP_MechanoidMechanitor.Settings.JusticeBoss.AutoChargeBlaster.Label>
+  <MAP_MechanoidMechanitor.Settings.JusticeBoss.AutoChargeBlaster.Description>「正义」到达后部署的自动电荷冲击炮塔数量。</MAP_MechanoidMechanitor.Settings.JusticeBoss.AutoChargeBlaster.Description>
+  <MAP_MechanoidMechanitor.Settings.JusticeBoss.AutoInferno.Label>自动地狱火加农数量：{0}</MAP_MechanoidMechanitor.Settings.JusticeBoss.AutoInferno.Label>
+  <MAP_MechanoidMechanitor.Settings.JusticeBoss.AutoInferno.Description>「正义」到达后部署的自动地狱火加农炮塔数量。</MAP_MechanoidMechanitor.Settings.JusticeBoss.AutoInferno.Description>
+  <MAP_MechanoidMechanitor.Settings.JusticeBoss.TotalWaves.Label>召唤波数：{0}</MAP_MechanoidMechanitor.Settings.JusticeBoss.TotalWaves.Label>
+  <MAP_MechanoidMechanitor.Settings.JusticeBoss.TotalWaves.Description>「正义」完成该数量的机械族召唤波次后，将停止继续召唤，并在一段时间后撤离。</MAP_MechanoidMechanitor.Settings.JusticeBoss.TotalWaves.Description>
+  <MAP_MechanoidMechanitor.Settings.JusticeBoss.WaveInterval.Label>波次间隔：{0} 秒</MAP_MechanoidMechanitor.Settings.JusticeBoss.WaveInterval.Label>
+  <MAP_MechanoidMechanitor.Settings.JusticeBoss.WaveInterval.Description>正义召唤两个机械族波次之间的等待时间。</MAP_MechanoidMechanitor.Settings.JusticeBoss.WaveInterval.Description>
+  <MAP_MechanoidMechanitor.Settings.JusticeBoss.MechsPerWave.Label>每波机械族数量：{0}</MAP_MechanoidMechanitor.Settings.JusticeBoss.MechsPerWave.Label>
+  <MAP_MechanoidMechanitor.Settings.JusticeBoss.MechsPerWave.Description>「正义」每波召唤的机械族数量。注意：第一波会召唤该数值两倍的机械族。</MAP_MechanoidMechanitor.Settings.JusticeBoss.MechsPerWave.Description>
+  <MAP_MechanoidMechanitor.Settings.JusticeBoss.AllowBossReplacement.Label>允许生成 BOSS 机械族</MAP_MechanoidMechanitor.Settings.JusticeBoss.AllowBossReplacement.Label>
+  <MAP_MechanoidMechanitor.Settings.JusticeBoss.AllowBossReplacement.Description>开启后，每个正常波次有2%概率生成一个BOSS机械族。</MAP_MechanoidMechanitor.Settings.JusticeBoss.AllowBossReplacement.Description>
+  <MAP_MechanoidMechanitor.Settings.JusticeBoss.ApplyMobileCombat.Label>为召唤单位添加机动作战</MAP_MechanoidMechanitor.Settings.JusticeBoss.ApplyMobileCombat.Label>
+  <MAP_MechanoidMechanitor.Settings.JusticeBoss.ApplyMobileCombat.Description>开启后，「正义」会为其召唤的机械族添加机动作战健康状态。</MAP_MechanoidMechanitor.Settings.JusticeBoss.ApplyMobileCombat.Description>
+
+  <!-- 模块：机械主脑 BOSS 战难度 -->
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.Section>机械主脑 BOSS 战难度</MAP_MechanoidMechanitor.Settings.CerebrexBoss.Section>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.Description>调整机械主脑BOSS战的各项数据。仅影响后续波次。</MAP_MechanoidMechanitor.Settings.CerebrexBoss.Description>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.EnableExtraSkills.Label>启用机械主脑额外 BOSS 技能</MAP_MechanoidMechanitor.Settings.CerebrexBoss.EnableExtraSkills.Label>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.EnableExtraSkills.Description>开启后，允许主脑使用以下额外技能。</MAP_MechanoidMechanitor.Settings.CerebrexBoss.EnableExtraSkills.Description>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.Summoning.Subsection>召唤机械族</MAP_MechanoidMechanitor.Settings.CerebrexBoss.Summoning.Subsection>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.EnableSummoning.Label>启用召唤机械族</MAP_MechanoidMechanitor.Settings.CerebrexBoss.EnableSummoning.Label>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.EnableSummoning.Description>开启后，主脑将每隔一段时间召唤额外的机械族援军。</MAP_MechanoidMechanitor.Settings.CerebrexBoss.EnableSummoning.Description>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.SummonInterval.Label>召唤间隔：{0} 秒</MAP_MechanoidMechanitor.Settings.CerebrexBoss.SummonInterval.Label>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.SummonInterval.Description>两次召唤波次之间的等待时间。</MAP_MechanoidMechanitor.Settings.CerebrexBoss.SummonInterval.Description>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.MechsPerWave.Label>每波机械族数量：{0}</MAP_MechanoidMechanitor.Settings.CerebrexBoss.MechsPerWave.Label>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.MechsPerWave.Description>每次召唤波次尝试召唤的机械族数量。</MAP_MechanoidMechanitor.Settings.CerebrexBoss.MechsPerWave.Description>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.MaxLivingSummonedMechs.Label>最大在场数量：{0}</MAP_MechanoidMechanitor.Settings.CerebrexBoss.MaxLivingSummonedMechs.Label>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.MaxLivingSummonedMechs.Description>主脑召唤的机械族同时在场上限。</MAP_MechanoidMechanitor.Settings.CerebrexBoss.MaxLivingSummonedMechs.Description>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.ApplyMobileCombat.Label>为召唤单位施加机动作战</MAP_MechanoidMechanitor.Settings.CerebrexBoss.ApplyMobileCombat.Label>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.ApplyMobileCombat.Description>开启后，主脑会为其召唤的机械族添加机动作战健康状态。</MAP_MechanoidMechanitor.Settings.CerebrexBoss.ApplyMobileCombat.Description>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.Bandwidth.Subsection>带宽干扰</MAP_MechanoidMechanitor.Settings.CerebrexBoss.Bandwidth.Subsection>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.EnableBandwidth.Label>启用带宽干扰</MAP_MechanoidMechanitor.Settings.CerebrexBoss.EnableBandwidth.Label>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.EnableBandwidth.Description>开启后，主脑会周期性对玩家派系的机械族发动带宽干扰。</MAP_MechanoidMechanitor.Settings.CerebrexBoss.EnableBandwidth.Description>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.BandwidthCooldownMin.Label>带宽干扰冷却下限：{0} 秒</MAP_MechanoidMechanitor.Settings.CerebrexBoss.BandwidthCooldownMin.Label>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.BandwidthCooldownMin.Description>每次带宽干扰结束后到下一次发动之间的冷却时间下限。</MAP_MechanoidMechanitor.Settings.CerebrexBoss.BandwidthCooldownMin.Description>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.BandwidthCooldownMax.Label>带宽干扰冷却上限：{0} 秒</MAP_MechanoidMechanitor.Settings.CerebrexBoss.BandwidthCooldownMax.Label>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.BandwidthCooldownMax.Description>每次带宽干扰结束后到下一次发动之间的冷却时间上限。</MAP_MechanoidMechanitor.Settings.CerebrexBoss.BandwidthCooldownMax.Description>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.BandwidthDuration.Label>带宽干扰持续时间：{0} 秒</MAP_MechanoidMechanitor.Settings.CerebrexBoss.BandwidthDuration.Label>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.BandwidthDuration.Description>单次带宽干扰允许的最长持续时间。</MAP_MechanoidMechanitor.Settings.CerebrexBoss.BandwidthDuration.Description>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.BandwidthMaxTargets.Label>带宽干扰最大目标数：{0}</MAP_MechanoidMechanitor.Settings.CerebrexBoss.BandwidthMaxTargets.Label>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.BandwidthMaxTargets.Description>单次带宽干扰允许选择的最多目标数量。</MAP_MechanoidMechanitor.Settings.CerebrexBoss.BandwidthMaxTargets.Description>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.Emp.Subsection>EMP 冲击波</MAP_MechanoidMechanitor.Settings.CerebrexBoss.Emp.Subsection>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.EnableEmp.Label>启用 EMP 冲击波</MAP_MechanoidMechanitor.Settings.CerebrexBoss.EnableEmp.Label>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.EnableEmp.Description>开启后，主脑会周期性释放 EMP 冲击波。</MAP_MechanoidMechanitor.Settings.CerebrexBoss.EnableEmp.Description>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.EmpCooldownMin.Label>EMP 冷却下限：{0} 秒</MAP_MechanoidMechanitor.Settings.CerebrexBoss.EmpCooldownMin.Label>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.EmpCooldownMin.Description>每次 EMP 释放后到下一次释放之间的冷却时间下限。</MAP_MechanoidMechanitor.Settings.CerebrexBoss.EmpCooldownMin.Description>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.EmpCooldownMax.Label>EMP 冷却上限：{0} 秒</MAP_MechanoidMechanitor.Settings.CerebrexBoss.EmpCooldownMax.Label>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.EmpCooldownMax.Description>每次 EMP 释放后到下一次释放之间的冷却时间上限。</MAP_MechanoidMechanitor.Settings.CerebrexBoss.EmpCooldownMax.Description>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.EmpBaseDuration.Label>EMP 眩晕基础时长：{0} 秒</MAP_MechanoidMechanitor.Settings.CerebrexBoss.EmpBaseDuration.Label>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.EmpBaseDuration.Description>EMP 冲击波对目标造成的眩晕基础时长。</MAP_MechanoidMechanitor.Settings.CerebrexBoss.EmpBaseDuration.Description>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.EmpRadius.Label>EMP 冲击波半径：{0}</MAP_MechanoidMechanitor.Settings.CerebrexBoss.EmpRadius.Label>
+  <MAP_MechanoidMechanitor.Settings.CerebrexBoss.EmpRadius.Description>EMP 冲击波影响的最大半径。</MAP_MechanoidMechanitor.Settings.CerebrexBoss.EmpRadius.Description>
+
+  <!-- 模块：效能核心 -->
+  <MAP_MechanoidMechanitor.Settings.ProductivityCore.WorkSpeedOffset.Label>每级效能核心工作速度偏移</MAP_MechanoidMechanitor.Settings.ProductivityCore.WorkSpeedOffset.Label>
+  <MAP_MechanoidMechanitor.Settings.ProductivityCore.WorkSpeedOffset.Description>设置每级效能核心给予的机械族工作速度偏移；范围0至10000。</MAP_MechanoidMechanitor.Settings.ProductivityCore.WorkSpeedOffset.Description>
+
+  <!-- 模块：虫巢剧情 -->
+  <MAP_MechanoidMechanitor.Settings.Insects.Section>虫巢剧情</MAP_MechanoidMechanitor.Settings.Insects.Section>
+  <MAP_MechanoidMechanitor.Settings.Insects.BlockAlliedInfestations.Label>阻止与虫巢为盟友时发生虫巢袭击事件</MAP_MechanoidMechanitor.Settings.Insects.BlockAlliedInfestations.Label>
+  <MAP_MechanoidMechanitor.Settings.Insects.BlockAlliedInfestations.Description>开启后，当与虫巢为盟友时，阻止原版虫灾事件和原版任务系统生成的虫灾。\n每次阻止虫灾时会在日志中输出警告。</MAP_MechanoidMechanitor.Settings.Insects.BlockAlliedInfestations.Description>
+
+  <!-- 模块：虫巢追杀 -->
+  <MAP_MechanoidMechanitor.Settings.Insects.Pursuit.AllowNoThickRoof.Label>允许追杀模式虫灾无视厚岩顶</MAP_MechanoidMechanitor.Settings.Insects.Pursuit.AllowNoThickRoof.Label>
+  <MAP_MechanoidMechanitor.Settings.Insects.Pursuit.AllowNoThickRoof.Description>开启后，允许追杀模式中的虫灾生成在没有厚岩顶的地方。</MAP_MechanoidMechanitor.Settings.Insects.Pursuit.AllowNoThickRoof.Description>
+  <MAP_MechanoidMechanitor.Settings.Insects.Pursuit.GracePeriod.Label>追杀模式开局保护期：{0}天</MAP_MechanoidMechanitor.Settings.Insects.Pursuit.GracePeriod.Label>
+  <MAP_MechanoidMechanitor.Settings.Insects.Pursuit.GracePeriod.Description>设置开局不会触发追杀事件的游戏日。</MAP_MechanoidMechanitor.Settings.Insects.Pursuit.GracePeriod.Description>
+  <MAP_MechanoidMechanitor.Settings.Insects.Pursuit.HuntChance.Label>虫族追猎每日触发概率：{0}%</MAP_MechanoidMechanitor.Settings.Insects.Pursuit.HuntChance.Label>
+  <MAP_MechanoidMechanitor.Settings.Insects.Pursuit.HuntChance.Description>每日触发虫族追猎的概率。</MAP_MechanoidMechanitor.Settings.Insects.Pursuit.HuntChance.Description>
+  <MAP_MechanoidMechanitor.Settings.Insects.Pursuit.ExtraInfestationChance.Label>额外虫灾每日触发概率：{0}%</MAP_MechanoidMechanitor.Settings.Insects.Pursuit.ExtraInfestationChance.Label>
+  <MAP_MechanoidMechanitor.Settings.Insects.Pursuit.ExtraInfestationChance.Description>每日触发额外虫灾事件的概率。</MAP_MechanoidMechanitor.Settings.Insects.Pursuit.ExtraInfestationChance.Description>
+  <MAP_MechanoidMechanitor.Settings.Insects.Pursuit.Cooldown.Label>追杀事件重复触发间隔：{0}天</MAP_MechanoidMechanitor.Settings.Insects.Pursuit.Cooldown.Label>
+  <MAP_MechanoidMechanitor.Settings.Insects.Pursuit.Cooldown.Description>每次触发额外虫族事件的冷却时间。</MAP_MechanoidMechanitor.Settings.Insects.Pursuit.Cooldown.Description>
+  <MAP_MechanoidMechanitor.Settings.Insects.Pursuit.SurfacePoints.Label>虫族追猎地面虫群点数倍率：{0}%</MAP_MechanoidMechanitor.Settings.Insects.Pursuit.SurfacePoints.Label>
+  <MAP_MechanoidMechanitor.Settings.Insects.Pursuit.SurfacePoints.Description>发生虫族追猎时，从地图边缘步行到达的虫族的威胁点数倍率。</MAP_MechanoidMechanitor.Settings.Insects.Pursuit.SurfacePoints.Description>
+  <MAP_MechanoidMechanitor.Settings.Insects.Pursuit.InfestationPoints.Label>虫族追猎地下虫灾点数倍率：{0}%</MAP_MechanoidMechanitor.Settings.Insects.Pursuit.InfestationPoints.Label>
+  <MAP_MechanoidMechanitor.Settings.Insects.Pursuit.InfestationPoints.Description>发生虫族追猎时，从地下掘洞的虫灾的威胁点数倍率。</MAP_MechanoidMechanitor.Settings.Insects.Pursuit.InfestationPoints.Description>
+
+  <!-- 模块：机械族优先工作指令 -->
+  <MAP_MechanoidPrioritizedWorkOrders_Label>允许机械族被下达优先工作指令</MAP_MechanoidPrioritizedWorkOrders_Label>
+  <MAP_MechanoidPrioritizedWorkOrders_Description>开启后，可以给普通机械族下达右键优先工作指令。</MAP_MechanoidPrioritizedWorkOrders_Description>
+
+</LanguageData>

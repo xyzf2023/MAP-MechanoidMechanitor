@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <PawnRenderTreeDef>
+    <defName>MAP_Lover</defName>
+
+    <root Class="PawnRenderNodeProperties_Parent">
+      <debugLabel>Lover root</debugLabel>
+      <tagDef>Root</tagDef>
+
+      <children>
+
+        <!-- 完整机械体：正常状态显示；真正躺床 Lovin 时隐藏。
+             图像由 PawnRenderNode_AnimalPart_Body 从 PawnKind.bodyGraphicData（Mech/Lover/Lover）获取，
+             不再依赖 story.bodyType.bodyNakedGraphicPath。 -->
+        <li>
+          <debugLabel>Full Body</debugLabel>
+          <nodeClass>PawnRenderNode_AnimalPart_Body</nodeClass>
+          <workerClass>MAP_MechanoidMechanitor.PawnRenderNodeWorker_LoverFullBody</workerClass>
+          <tagDef>Body</tagDef>
+          <skipFlag>Body</skipFlag>
+          <pawnType>Any</pawnType>
+
+          <children>
+
+            <li>
+              <debugLabel>Wounds</debugLabel>
+              <nodeClass>PawnRenderNode_AnimalPart</nodeClass>
+              <workerClass>PawnRenderNodeWorker_OverlayWounds</workerClass>
+              <overlayLayer>Body</overlayLayer>
+              <useGraphic>false</useGraphic>
+              <baseLayer>3</baseLayer>
+            </li>
+
+            <li>
+              <debugLabel>Firefoam</debugLabel>
+              <nodeClass>PawnRenderNode_AnimalPart</nodeClass>
+              <workerClass>PawnRenderNodeWorker_OverlayFirefoam</workerClass>
+              <overlayLayer>Body</overlayLayer>
+              <useGraphic>false</useGraphic>
+              <baseLayer>5</baseLayer>
+            </li>
+
+          </children>
+        </li>
+
+        <!-- Lovin 专用头部贴图：仅在真正躺床 Lovin 时显示。
+             图像直接由 RenderTree 的 Mech/Lover/Loverhead Graphic_Multi 提供，不依赖 Humanlike HeadType。 -->
+        <li>
+          <debugLabel>Lovin Head</debugLabel>
+          <nodeClass>PawnRenderNode</nodeClass>
+          <workerClass>MAP_MechanoidMechanitor.PawnRenderNodeWorker_LoverLovinHead</workerClass>
+          <texPath>Mech/Lover/Loverhead</texPath>
+          <tagDef>Head</tagDef>
+          <skipFlag>Head</skipFlag>
+          <pawnType>Any</pawnType>
+          <baseLayer>50</baseLayer>
+          <overrideMeshSize>(1,1)</overrideMeshSize>
+
+          <children>
+
+            <li Class="PawnRenderNodeProperties_Overlay">
+              <debugLabel>Head wounds</debugLabel>
+              <workerClass>PawnRenderNodeWorker_OverlayWounds</workerClass>
+              <overlayLayer>Head</overlayLayer>
+              <baseLayer>65</baseLayer>
+            </li>
+
+            <li Class="PawnRenderNodeProperties_Overlay">
+              <debugLabel>Firefoam</debugLabel>
+              <workerClass>PawnRenderNodeWorker_OverlayFirefoam</workerClass>
+              <overlayLayer>Head</overlayLayer>
+              <baseLayer>85</baseLayer>
+            </li>
+
+            <li Class="PawnRenderNodeProperties_Overlay">
+              <debugLabel>Status overlay</debugLabel>
+              <workerClass>PawnRenderNodeWorker_OverlayStatus</workerClass>
+              <baseLayer>100</baseLayer>
+            </li>
+
+          </children>
+        </li>
+
+        <li Class="PawnRenderNodeProperties_Carried">
+          <debugLabel>Weapon/carried thing</debugLabel>
+          <workerClass>PawnRenderNodeWorker_Carried</workerClass>
+        </li>
+
+      </children>
+    </root>
+  </PawnRenderTreeDef>
+
+</Defs>
