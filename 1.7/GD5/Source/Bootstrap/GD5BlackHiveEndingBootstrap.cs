@@ -1,7 +1,5 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Reflection.Emit;
 using GD3;
 using HarmonyLib;
 using RimWorld.Planet;
@@ -41,10 +39,18 @@ namespace MAP_MechanoidMechanitor.GD5
                     || AccessTools.Field(typeof(TradeWindow_BlackMech), "pawn")?.FieldType != typeof(Pawn)
                     || AccessTools.Field(typeof(TradeWindow_BlackMech), "options")?.FieldType != typeof(string[]))
                     throw new MissingMemberException("闪毁5黑衣通讯窗口结构已变化。");
-                harmony.Patch(target,
-                    prefix: new HarmonyMethod(typeof(GD5BlackHiveEndingBootstrap), nameof(DrawPrefix)),
-                    postfix: new HarmonyMethod(typeof(GD5BlackHiveEndingBootstrap), nameof(DrawPostfix)),
-                    transpiler: new HarmonyMethod(typeof(GD5BlackHiveEndingBootstrap), nameof(TradeScrollTranspiler)));
+                var scrollMethod = AccessTools.Method(typeof(Widgets), nameof(Widgets.BeginScrollView),
+                    new[] { typeof(Rect), typeof(Vector2).MakeByRefType(), typeof(Rect), typeof(bool) });
+                if (scrollMethod == null)
+                    throw new MissingMemberException("无法解析 Widgets.BeginScrollView。");
+                var processor = harmony.CreateProcessor(target);
+                processor.AddPrefix(new HarmonyMethod(typeof(GD5BlackHiveEndingBootstrap), nameof(DrawPrefix)));
+                processor.AddPostfix(new HarmonyMethod(typeof(GD5BlackHiveEndingBootstrap), nameof(DrawPostfix)));
+                processor.AddInnerPrefix(new HarmonyMethod(typeof(GD5BlackHiveEndingBootstrap), nameof(BeginTradeScrollViewPrefix))
+                {
+                    innerTarget = new InnerTarget(scrollMethod)
+                });
+                processor.Patch();
                 // TakeDamage 会在 PreApplyDamage 前忽略零数值事件；EMP/眩晕也必须触发撤离。
                 harmony.Patch(AccessTools.Method(typeof(Thing), nameof(Thing.TakeDamage), new[] { typeof(DamageInfo) }),
                     prefix: new HarmonyMethod(typeof(GD5BlackHiveEndingBootstrap), nameof(DamagePrefix))
@@ -104,27 +110,11 @@ namespace MAP_MechanoidMechanitor.GD5
             }
         }
 
-        private static void BeginTradeScrollView(Rect outRect, ref Vector2 scrollPosition,
-            Rect viewRect, bool showScrollbars)
+        private static void BeginTradeScrollViewPrefix([HarmonyArgument(0)] ref Rect outRect)
         {
             // 只缩短交易列表，给上方插入的新选项让出空间，不挪动原选项或改变其点击行为。
             if (GD5BlackHiveEndingService.IsUnlocked)
                 outRect.height = Mathf.Max(0f, outRect.height - Text.LineHeight);
-            Widgets.BeginScrollView(outRect, ref scrollPosition, viewRect, showScrollbars);
-        }
-
-        private static IEnumerable<CodeInstruction> TradeScrollTranspiler(IEnumerable<CodeInstruction> instructions)
-        {
-            var codes = instructions.ToList();
-            var original = AccessTools.Method(typeof(Widgets), nameof(Widgets.BeginScrollView),
-                new[] { typeof(Rect), typeof(Vector2).MakeByRefType(), typeof(Rect), typeof(bool) });
-            var replacement = AccessTools.DeclaredMethod(typeof(GD5BlackHiveEndingBootstrap), nameof(BeginTradeScrollView));
-            if (original == null || replacement == null || codes.Count(c => c.Calls(original)) != 1)
-                throw new InvalidOperationException("闪毁5黑衣通讯交易滚动区结构已变化。");
-            foreach (CodeInstruction code in codes)
-                yield return code.Calls(original)
-                    ? new CodeInstruction(code) { opcode = OpCodes.Call, operand = replacement }
-                    : code;
         }
     }
 }
