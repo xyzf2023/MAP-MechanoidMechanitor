@@ -56,23 +56,29 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.VanillaGravshipExpand
                     return Changed("VGE 宇航机械体 DefOf 未绑定到目标 MOD 的预期 Def。", target);
 
                 VanillaGravshipMaintenancePatch.Configure(workDef, astronautField);
-                // 仅在游戏安装模块时检查原始 IL；实际安装时再次检查，结构变化不放宽身份。
+                // 仅在游戏安装模块时检查原始 IL，结构变化不放宽身份。
                 try
                 {
-                    VanillaGravshipMaintenancePatch.Transpiler(PatchProcessor.GetOriginalInstructions(target));
+                    VanillaGravshipMaintenancePatch.ValidateStructure(PatchProcessor.GetOriginalInstructions(target));
                 }
                 catch (InvalidOperationException ex)
                 {
                     return Changed(ex.Message, target);
                 }
 
+                PropertyInfo? isColonyMechProp = AccessTools.Property(typeof(Pawn), nameof(Pawn.IsColonyMech));
                 patch = AccessTools.DeclaredMethod(typeof(VanillaGravshipMaintenancePatch),
-                    nameof(VanillaGravshipMaintenancePatch.Transpiler), new[] { typeof(IEnumerable<CodeInstruction>) });
-                if (patch == null || !patch.IsStatic || patch.ReturnType != typeof(IEnumerable<CodeInstruction>))
-                    throw new MissingMethodException(nameof(VanillaGravshipMaintenancePatch.Transpiler));
+                    nameof(VanillaGravshipMaintenancePatch.Postfix));
+                if (isColonyMechProp == null || patch == null || !patch.IsStatic)
+                    throw new MissingMethodException(nameof(VanillaGravshipMaintenancePatch.Postfix));
 
                 attempted = true;
-                harmony.Patch(target, transpiler: new HarmonyMethod(patch));
+                PatchProcessor processor = harmony.CreateProcessor(target);
+                processor.AddInnerPostfix(new HarmonyMethod(patch)
+                {
+                    innerTarget = new InnerTarget(isColonyMechProp, InnerTargetKind.Getter)
+                });
+                processor.Patch();
                 VanillaGravshipMaintenancePatch.Enabled = true;
                 return ThirdPartyCompatibilityResult.CreateApplied(ModuleId, DisplayName, PackageId,
                     "仅允许具备当前维护工作能力的正式玩家机械师绕过非宇航机械体门槛；保留 VGE 后续全部检查。");

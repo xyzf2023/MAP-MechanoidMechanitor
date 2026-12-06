@@ -40,16 +40,13 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.VanillaGravshipExpand
                 && giver.MissingRequiredCapacity(pawn) == null);
         }
 
-        internal static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        internal static void ValidateStructure(IEnumerable<CodeInstruction> instructions)
         {
             List<CodeInstruction> codes = new List<CodeInstruction>(instructions);
             MethodInfo? getter = AccessTools.PropertyGetter(typeof(Pawn), nameof(Pawn.IsColonyMech));
             FieldInfo? pawnDef = AccessTools.Field(typeof(Thing), nameof(Thing.def));
-            MethodInfo? helper = AccessTools.DeclaredMethod(typeof(VanillaGravshipMaintenancePatch),
-                nameof(IsColonyMechWithoutMaintenanceAuthorization), new[] { typeof(Pawn), typeof(WorkGiver) });
-            if (getter == null || pawnDef == null || astronautField == null || helper == null
-                || !helper.IsStatic || helper.ReturnType != typeof(bool))
-                throw new InvalidOperationException("VGE 维护：无法解析机械体身份门槛及其兼容 helper。");
+            if (getter == null || pawnDef == null || astronautField == null)
+                throw new InvalidOperationException("VGE 维护：无法解析机械体身份门槛。");
 
             // 已核对 1.6 上游：pawn.IsColonyMech && pawn.def != VGE_Astronaut 时返回 false。
             // 只接受唯一、直接读取 pawn 的短路分支，两个成功分支必须汇合到同一位置。
@@ -82,7 +79,6 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.VanillaGravshipExpand
 
                 int destinationIndex = codes.FindIndex(c => c.labels.Contains(destination));
                 if (destinationIndex <= significant[n + 7]) continue;
-                // 不允许跳转直接进入条件内部或跨越异常块；链首元数据完整保留。
                 for (int i = significant[n - 1]; i <= significant[n + 7]; i++)
                 {
                     if (codes[i].blocks.Count != 0 || (i > significant[n - 1] && codes[i].labels.Count != 0))
@@ -93,12 +89,15 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.VanillaGravshipExpand
             if (getterCount != 1 || astronautCount != 1 || match < 0)
                 throw new InvalidOperationException(
                     $"VGE 维护：非宇航机械体门槛不再唯一或短路结构已变化（机械体判断 {getterCount}，宇航机械体引用 {astronautCount}）。");
+        }
 
-            // 原有 Pawn 留在栈上，补入当前 WorkGiver；其余分支、目标检查和派工指令不变。
-            codes[match].opcode = OpCodes.Call;
-            codes[match].operand = helper;
-            codes.Insert(match, new CodeInstruction(OpCodes.Ldarg_0));
-            return codes;
+        internal static void Postfix(
+            [HarmonyOuter] WorkGiver? __instance,
+            [HarmonyOuter, HarmonyArgument(0)] Pawn? pawn,
+            ref bool __result)
+        {
+            if (!__result || pawn == null || __instance == null) return;
+            __result = IsColonyMechWithoutMaintenanceAuthorization(pawn, __instance);
         }
     }
 }
