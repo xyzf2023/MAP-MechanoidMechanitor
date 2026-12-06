@@ -24,13 +24,16 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.MilianModification
             internal readonly MethodInfo Target;
             internal readonly MethodInfo Patch;
             internal readonly Action<IEnumerable<CodeInstruction>> Validate;
+            internal readonly InnerTarget? InfixTarget;
 
             internal PatchBinding(MethodInfo target, MethodInfo patch,
-                Action<IEnumerable<CodeInstruction>> validate)
+                Action<IEnumerable<CodeInstruction>> validate,
+                InnerTarget? infixTarget = null)
             {
                 Target = target;
                 Patch = patch;
                 Validate = validate;
+                InfixTarget = infixTarget;
             }
         }
 
@@ -78,7 +81,19 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.MilianModification
                 foreach (PatchBinding binding in bindings)
                 {
                     attempted.Add(binding);
-                    harmony.Patch(binding.Target, transpiler: new HarmonyMethod(binding.Patch));
+                    if (binding.InfixTarget != null)
+                    {
+                        PatchProcessor processor = harmony.CreateProcessor(binding.Target);
+                        processor.AddInnerPostfix(new HarmonyMethod(binding.Patch)
+                        {
+                            innerTarget = binding.InfixTarget
+                        });
+                        processor.Patch();
+                    }
+                    else
+                    {
+                        harmony.Patch(binding.Target, transpiler: new HarmonyMethod(binding.Patch));
+                    }
                 }
                 MilianModificationCompatibilityPatches.SetEnabled(feature, true);
             }
@@ -209,11 +224,16 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.MilianModification
                 throw new InvalidOperationException("未找到模块依赖 Ancot.MiliraRace，无法确认技能定义归属。");
 
             MilianModificationCompatibilityPatches.ConfigureAbilityOwners(milira, mod);
-            MethodInfo patch = ResolveTranspiler(
-                nameof(MilianModificationCompatibilityPatches.TranspilerAbilityCooldown));
+            PropertyInfo? abilitiesProp = AccessTools.Property(typeof(Pawn_AbilityTracker),
+                nameof(Pawn_AbilityTracker.AllAbilitiesForReading));
+            MethodInfo? patch = AccessTools.DeclaredMethod(typeof(MilianModificationCompatibilityPatches),
+                nameof(MilianModificationCompatibilityPatches.PostfixAbilityCooldown));
+            if (abilitiesProp == null || patch == null || !patch.IsStatic)
+                throw new MissingMethodException(typeof(MilianModificationCompatibilityPatches).FullName,
+                    nameof(MilianModificationCompatibilityPatches.PostfixAbilityCooldown));
             bindings.Add(new PatchBinding(target, patch,
-                instructions => MilianModificationCompatibilityPatches
-                    .TranspilerAbilityCooldown(instructions).ToList()));
+                instructions => MilianModificationCompatibilityPatches.ValidateAbilityCooldown(instructions),
+                new InnerTarget(abilitiesProp, InnerTargetKind.Getter)));
         }
 
         private static MethodInfo ResolveInstanceMethod(ModContentPack mod, string typeName, string name,

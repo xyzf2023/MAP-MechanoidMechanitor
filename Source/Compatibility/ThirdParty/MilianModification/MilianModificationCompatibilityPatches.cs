@@ -132,48 +132,37 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.MilianModification
                 maintainSleep, face, pathEndMode);
         }
 
-        internal static IEnumerable<CodeInstruction> TranspilerAbilityCooldown(
-            IEnumerable<CodeInstruction> instructions)
+        internal static void ValidateAbilityCooldown(IEnumerable<CodeInstruction> instructions)
         {
             List<CodeInstruction> codes = new List<CodeInstruction>(instructions);
             MethodInfo? getter = AccessTools.PropertyGetter(typeof(Pawn_AbilityTracker),
                 nameof(Pawn_AbilityTracker.AllAbilitiesForReading));
-            MethodInfo helper = ResolveHelper(nameof(GetAbilitiesToReset), typeof(List<Ability>),
-                typeof(Pawn_AbilityTracker), typeof(ThingComp));
-            int index = RequireUniqueCall(codes, getter, "安装完成后的技能枚举");
+            RequireUniqueCall(codes, getter, "安装完成后的技能枚举");
             // 确认上游仍通过这一枚举处理次数与冷却，不跳过整个安装完成通知。
             RequireUniqueCall(codes, AccessTools.PropertySetter(typeof(Ability), nameof(Ability.RemainingCharges)),
                 "安装完成后的技能次数重置");
             RequireUniqueCall(codes, AccessTools.DeclaredMethod(typeof(Ability), nameof(Ability.StartCooldown),
                 new[] { typeof(int) }), "安装完成后的技能冷却重置");
-
-            CodeInstruction call = codes[index];
-            CodeInstruction loadComp = new CodeInstruction(OpCodes.Ldarg_0);
-            loadComp.labels.AddRange(call.labels);
-            call.labels.Clear();
-            codes.Insert(index, loadComp);
-            call.opcode = OpCodes.Call;
-            call.operand = helper;
-            return codes;
         }
 
-        internal static List<Ability> GetAbilitiesToReset(Pawn_AbilityTracker tracker, ThingComp modification)
+        internal static void PostfixAbilityCooldown(
+            [HarmonyOuter] ThingComp? __instance,
+            ref List<Ability> __result)
         {
-            List<Ability> abilities = tracker.AllAbilitiesForReading;
             if (!CanApply(abilityCooldownEnabled) || miliraAbilityOwner == null || modificationAbilityOwner == null
-                || !(modification.parent is Pawn pawn)
+                || __instance?.parent is not Pawn pawn
                 || !MechanoidMechanitorRoleUtility.IsMechanoidMechanitor(pawn))
-                return abilities;
+                return;
 
             // 只过滤此次上游循环的输入，不修改 Tracker 的缓存、技能列表或任何存档数据。
             List<Ability> result = new List<Ability>();
-            foreach (Ability ability in abilities)
+            foreach (Ability ability in __result)
             {
                 ModContentPack? owner = ability?.def?.modContentPack;
                 if (owner == miliraAbilityOwner || owner == modificationAbilityOwner)
                     result.Add(ability!);
             }
-            return result;
+            __result = result;
         }
 
         private static MethodInfo ResolveHelper(string name, Type returnType, params Type[] parameters)
