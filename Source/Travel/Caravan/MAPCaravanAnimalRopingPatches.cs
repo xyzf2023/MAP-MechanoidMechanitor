@@ -152,14 +152,16 @@ namespace MAP_MechanoidMechanitor
             }
         }
 
-        [HarmonyTranspiler]
-        public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        [HarmonyInfix(typeof(Pawn), nameof(Pawn.IsColonist), InnerTargetKind.Getter)]
+        [HarmonyPostfix]
+        public static void Postfix(Pawn? __instance, ref bool __result)
         {
-            return MAPCaravanGatheringTranspilerUtility.ReplaceSingleIsColonistCall(
-                instructions,
-                "Dialog_FormCaravan.TryFormAndSendCaravan 动物牵引可达性 Lambda",
-                879361005,
-                nameof(MAPTravelUtility.CanActAsCaravanAnimalRoper));
+            if (__result || __instance == null)
+            {
+                return;
+            }
+
+            __result = MAPTravelUtility.CanActAsCaravanAnimalRoper(__instance);
         }
     }
 }
