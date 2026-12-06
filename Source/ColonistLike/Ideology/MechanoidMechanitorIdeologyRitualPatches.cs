@@ -101,11 +101,17 @@ namespace MAP_MechanoidMechanitor
         [HarmonyPatch(typeof(RitualRoleColonist), nameof(RitualRoleColonist.AppliesToPawn))]
         public static class Patch_RitualRoleColonist_AppliesToPawn
         {
-            [HarmonyTranspiler]
-            public static IEnumerable<CodeInstruction> Transpiler(
-                IEnumerable<CodeInstruction> instructions)
+            [HarmonyInfix(typeof(RaceProperties), nameof(RaceProperties.Humanlike),
+                InnerTargetKind.Getter, Positions = new[] { 1 })]
+            [HarmonyPostfix]
+            public static void Postfix([HarmonyOuter, HarmonyArgument(0)] Pawn? p, ref bool __result)
             {
-                return RelaxFirstHumanlikeCheck(instructions);
+                if (__result || p == null)
+                {
+                    return;
+                }
+
+                __result = IsHumanlikeOrFullMechanitor(p);
             }
         }
 
