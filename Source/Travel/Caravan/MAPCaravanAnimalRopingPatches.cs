@@ -41,17 +41,16 @@ namespace MAP_MechanoidMechanitor
             }
         }
 
-        [HarmonyTranspiler]
-        public static IEnumerable<CodeInstruction> Transpiler(
-            IEnumerable<CodeInstruction> instructions, MethodBase __originalMethod)
+        [HarmonyInfix(typeof(Pawn), nameof(Pawn.IsColonist), InnerTargetKind.Getter)]
+        [HarmonyPostfix]
+        public static void Postfix(Pawn? __instance, ref bool __result)
         {
-            return MAPCaravanGatheringTranspilerUtility.ReplaceSingleIsColonistCall(
-                instructions,
-                $"{__originalMethod.DeclaringType?.Name}.{__originalMethod.Name}",
-                __originalMethod.DeclaringType == typeof(CaravanFormingUtility) ? 879361021
-                    : __originalMethod.DeclaringType == typeof(LordToil_ReturnedCaravan_PenAnimals) ? 879361022
-                    : 879361020,
-                nameof(MAPTravelUtility.CanActAsCaravanAnimalRoper));
+            if (__result || __instance == null)
+            {
+                return;
+            }
+
+            __result = MAPTravelUtility.CanActAsCaravanAnimalRoper(__instance);
         }
     }
 
