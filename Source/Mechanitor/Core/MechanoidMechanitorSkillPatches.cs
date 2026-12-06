@@ -80,35 +80,18 @@ namespace MAP_MechanoidMechanitor
         new Type[] { typeof(Pawn), typeof(SkillDef), typeof(bool) })]
     public static class MechanoidMechanitorQualitySkillRecordPatch
     {
-        [HarmonyTranspiler]
-        public static IEnumerable<CodeInstruction> Transpiler(
-            IEnumerable<CodeInstruction> instructions)
+        [HarmonyInfix(typeof(RaceProperties), nameof(RaceProperties.mechFixedSkillLevel),
+            InnerTargetKind.FieldRead)]
+        [HarmonyPostfix]
+        public static void Postfix(
+            [HarmonyOuter, HarmonyArgument(0)] Pawn pawn,
+            [HarmonyOuter, HarmonyArgument(1)] SkillDef relevantSkill,
+            ref int __result)
         {
-            List<CodeInstruction> codes = new List<CodeInstruction>(instructions);
-            FieldInfo? mechSkillField = MechanoidMechanitorSkillPatchIL.MechFixedSkillLevelField;
-            MethodInfo? resolver = MechanoidMechanitorSkillPatchIL.ResolveMechSkillLevelMethod;
-            if (mechSkillField == null || resolver == null)
-            {
-                Log.Error($"{MechanoidMechanitorSkillPatchIL.LogPrefix}品质补丁缺少目标字段或解析方法，保持原版逻辑。");
-                return codes;
-            }
-
-            List<int> matches =
-                MechanoidMechanitorSkillPatchIL.FindMechFixedSkillLoads(codes, mechSkillField);
-            if (matches.Count != 1)
-            {
-                Log.Error(
-                    $"{MechanoidMechanitorSkillPatchIL.LogPrefix}QualityUtility.GenerateQualityCreatedByPawn 中 mechFixedSkillLevel 预期 1 处，实际 {matches.Count} 处，保持原版逻辑。");
-                return codes;
-            }
-
-            MechanoidMechanitorSkillPatchIL.InsertResolver(
-                codes,
-                matches[0],
-                new CodeInstruction(OpCodes.Ldarg_0),
-                new CodeInstruction(OpCodes.Ldarg_1),
-                resolver);
-            return codes;
+            __result = MechanoidMechanitorSkillUtility.ResolveMechSkillLevel(
+                __result,
+                pawn,
+                relevantSkill);
         }
     }
 
