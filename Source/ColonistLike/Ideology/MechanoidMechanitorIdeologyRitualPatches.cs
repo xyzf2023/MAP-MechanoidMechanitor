@@ -1,6 +1,4 @@
-using System.Collections.Generic;
 using System.Reflection;
-using System.Reflection.Emit;
 using HarmonyLib;
 using MAP_MechanoidMechanitor.Scenarios;
 using RimWorld;
@@ -45,57 +43,6 @@ namespace MAP_MechanoidMechanitor
         {
             return IsHumanlikeOrFullMechanitor(pawn)
                 || MechanoidMechanitorRoyaltyUtility.IsRequiredBestowingTarget(pawn, assignments);
-        }
-
-        private static bool IsCallTo(CodeInstruction instruction, string methodName)
-        {
-            return (instruction.opcode == OpCodes.Call || instruction.opcode == OpCodes.Callvirt)
-                && instruction.operand is MethodInfo method
-                && method.Name == methodName;
-        }
-
-        /// <summary>
-        /// 将方法中第一处 <c>pawn.RaceProps.Humanlike</c> 替换为
-        /// <see cref="IsHumanlikeOrFullMechanitor"/>，保持其余原版指令与控制流不变。
-        /// 仅观众资格的两处调用传入分配上下文，以便同时识别当前授勋的必需受爵者。
-        /// </summary>
-        private static IEnumerable<CodeInstruction> RelaxFirstHumanlikeCheck(
-            IEnumerable<CodeInstruction> instructions,
-            OpCode? loadAssignments = null)
-        {
-            MethodInfo replacement = AccessTools.Method(
-                typeof(MechanoidMechanitorIdeologyRitualPatches),
-                loadAssignments.HasValue
-                    ? nameof(IsHumanlikeOrSupportedRitualParticipant)
-                    : nameof(IsHumanlikeOrFullMechanitor));
-
-            List<CodeInstruction> code = new List<CodeInstruction>(instructions);
-            bool replaced = false;
-            for (int i = 0; i < code.Count; i++)
-            {
-                if (!replaced
-                    && i + 1 < code.Count
-                    && IsCallTo(code[i], "get_RaceProps")
-                    && IsCallTo(code[i + 1], "get_Humanlike"))
-                {
-                    CodeInstruction call = new CodeInstruction(OpCodes.Call, replacement);
-                    CodeInstruction first = loadAssignments.HasValue
-                        ? new CodeInstruction(loadAssignments.Value)
-                        : call;
-                    first.labels = code[i].labels;
-                    first.blocks = code[i].blocks;
-                    yield return first;
-                    if (loadAssignments.HasValue)
-                    {
-                        yield return call;
-                    }
-                    i++;
-                    replaced = true;
-                    continue;
-                }
-
-                yield return code[i];
-            }
         }
 
         [HarmonyPatch(typeof(RitualRoleColonist), nameof(RitualRoleColonist.AppliesToPawn))]
@@ -195,11 +142,17 @@ namespace MAP_MechanoidMechanitor
                     "Counts");
             }
 
-            [HarmonyTranspiler]
-            public static IEnumerable<CodeInstruction> Transpiler(
-                IEnumerable<CodeInstruction> instructions)
+            [HarmonyInfix(typeof(RaceProperties), nameof(RaceProperties.Humanlike),
+                InnerTargetKind.Getter, Positions = new[] { 1 })]
+            [HarmonyPostfix]
+            public static void Postfix([HarmonyOuter, HarmonyArgument(1)] Pawn? p, ref bool __result)
             {
-                return RelaxFirstHumanlikeCheck(instructions);
+                if (__result || p == null)
+                {
+                    return;
+                }
+
+                __result = IsHumanlikeOrFullMechanitor(p);
             }
         }
 
