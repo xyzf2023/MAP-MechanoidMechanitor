@@ -152,29 +152,13 @@ namespace MAP_MechanoidMechanitor
     [HarmonyPatch(typeof(Pawn_DraftController), nameof(Pawn_DraftController.Drafted), MethodType.Setter)]
     internal static class HighEnergyLaserBeamPreserveFireAtWillPatch
     {
-        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        // 原版随后会结束当前 Job 并立即重选任务，必须在原赋值处保留状态，
+        // 不能等到 Setter 的 Postfix 才恢复，否则期间可能按开启状态自动攻击。
+        [HarmonyInfix(typeof(Pawn_DraftController), "fireAtWillInt", InnerTargetKind.FieldWrite)]
+        [HarmonyPrefix]
+        private static bool Prefix(Pawn_DraftController __instance)
         {
-            List<CodeInstruction> codes = new List<CodeInstruction>(instructions);
-            var field = AccessTools.Field(typeof(Pawn_DraftController), "fireAtWillInt");
-            List<CodeInstruction> stores = codes.FindAll(code => code.opcode == OpCodes.Stfld
-                && Equals(code.operand, field));
-            if (field == null || stores.Count != 1)
-            {
-                Log.Error("[MAP-机械族机械师] 未找到唯一的征召自由开火重置入口，太阳开关保留补丁未应用。");
-                return codes;
-            }
-            // 原版随后会结束当前 Job 并立即重选任务，必须在原赋值处保留状态，
-            // 不能等到 Setter 的 Postfix 才恢复，否则期间可能按开启状态自动攻击。
-            stores[0].opcode = OpCodes.Call;
-            stores[0].operand = AccessTools.Method(typeof(HighEnergyLaserBeamPreserveFireAtWillPatch),
-                nameof(ResetUnlessLaserUser));
-            return codes;
-        }
-
-        private static void ResetUnlessLaserUser(Pawn_DraftController controller, bool value)
-        {
-            if (controller.pawn.GetComp<CompHighEnergyLaserBeam>()?.SupportsFireAtWill != true)
-                controller.FireAtWill = value;
+            return __instance.pawn?.GetComp<CompHighEnergyLaserBeam>()?.SupportsFireAtWill != true;
         }
     }
 }
