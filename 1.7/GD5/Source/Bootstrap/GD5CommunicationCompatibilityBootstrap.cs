@@ -27,8 +27,18 @@ namespace MAP_MechanoidMechanitor.GD5
                     throw new MissingMemberException("闪毁5通讯／税款接口结构已变化。");
 
                 // 文案替换验证失败时不安装免税逻辑，防止显示与产出不一致。
-                harmony.Patch(drawMethod, transpiler: new HarmonyMethod(typeof(GD5CommunicationCompatibilityPatch),
-                    nameof(GD5CommunicationCompatibilityPatch.TaxTextTranspiler)));
+                var drawProcessor = harmony.CreateProcessor(drawMethod);
+                drawProcessor.AddInnerPostfix(new HarmonyMethod(typeof(GD5CommunicationCompatibilityPatch),
+                    nameof(GD5CommunicationCompatibilityPatch.TaxTextPostfix))
+                {
+                    innerTarget = InnerTarget.Constant("GD.EmpireTaxTip")
+                });
+                drawProcessor.AddInnerPostfix(new HarmonyMethod(typeof(GD5CommunicationCompatibilityPatch),
+                    nameof(GD5CommunicationCompatibilityPatch.TaxTextPostfix))
+                {
+                    innerTarget = InnerTarget.Constant("GD.EmpireTaxHostile")
+                });
+                drawProcessor.Patch();
                 harmony.Patch(tradeConstructor, prefix: new HarmonyMethod(typeof(GD5CommunicationCompatibilityPatch),
                     nameof(GD5CommunicationCompatibilityPatch.TradeWindowPrefix)));
                 harmony.Patch(taxGetter, postfix: new HarmonyMethod(typeof(GD5CommunicationCompatibilityPatch),

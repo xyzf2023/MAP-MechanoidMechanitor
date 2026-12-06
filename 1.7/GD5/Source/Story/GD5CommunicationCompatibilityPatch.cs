@@ -1,8 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection.Emit;
-using HarmonyLib;
 using Verse;
 
 namespace MAP_MechanoidMechanitor.GD5
@@ -25,25 +20,10 @@ namespace MAP_MechanoidMechanitor.GD5
             if (IsHiveAlly) __result = false;
         }
 
-        private static string ResolveTaxTextKey(string originalKey)
-        {
-            return IsHiveAlly ? "MAP_GD5.Communication.HiveAllyTaxExempt" : originalKey;
-        }
-
         // 仅替换当前通讯窗口的税款文案键，不全局覆盖翻译或重写窗口布局。
-        internal static IEnumerable<CodeInstruction> TaxTextTranspiler(IEnumerable<CodeInstruction> instructions)
+        internal static void TaxTextPostfix(ref string __result)
         {
-            List<CodeInstruction> codes = instructions.ToList();
-            string[] keys = { "GD.EmpireTaxTip", "GD.EmpireTaxHostile" };
-            if (keys.Any(key => codes.Count(c => c.opcode == OpCodes.Ldstr && Equals(c.operand, key)) != 1))
-                throw new InvalidOperationException("闪毁5通讯窗口的税款文案结构已变化。");
-            var resolver = AccessTools.DeclaredMethod(typeof(GD5CommunicationCompatibilityPatch), nameof(ResolveTaxTextKey));
-            foreach (CodeInstruction code in codes)
-            {
-                yield return code;
-                if (code.opcode == OpCodes.Ldstr && keys.Contains(code.operand as string))
-                    yield return new CodeInstruction(OpCodes.Call, resolver);
-            }
+            if (IsHiveAlly) __result = "MAP_GD5.Communication.HiveAllyTaxExempt";
         }
     }
 }
