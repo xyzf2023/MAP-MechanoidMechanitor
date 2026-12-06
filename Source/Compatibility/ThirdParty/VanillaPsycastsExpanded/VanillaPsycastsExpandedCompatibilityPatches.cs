@@ -116,55 +116,14 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.VanillaPsycastsExpand
         /// 找不到唯一 getter 调用时不静默返回原始 IL，而是抛出明确异常，
         /// 由 InstallPatches 统一定向回滚，避免留下半兼容状态。
         /// </summary>
-        public static IEnumerable<CodeInstruction> Transpiler_AbilityShowGizmoOnPawn(
-            IEnumerable<CodeInstruction> instructions)
+        public static void Postfix_IsColonistPlayerControlled(Pawn? __instance, ref bool __result)
         {
-            MethodInfo? colonistGetter = AccessTools.PropertyGetter(
-                typeof(Pawn),
-                nameof(Pawn.IsColonistPlayerControlled));
-            if (colonistGetter == null)
+            if (__result || __instance == null)
             {
-                throw new InvalidOperationException(
-                    "原版灵能拓展兼容：无法解析 Pawn.get_IsColonistPlayerControlled，" +
-                    "无法安全安装 VEF Ability.ShowGizmoOnPawn Transpiler。");
+                return;
             }
 
-            MethodInfo? helper = AccessTools.Method(
-                typeof(VanillaPsycastsExpandedCompatibilityPatches),
-                nameof(IsColonistPlayerControlledOrPlayerMechanoidMechanitor),
-                new[] { typeof(Pawn) });
-            if (helper == null)
-            {
-                throw new InvalidOperationException(
-                    "原版灵能拓展兼容：无法解析辅助方法" +
-                    " IsColonistPlayerControlledOrPlayerMechanoidMechanitor(Pawn)，" +
-                    "无法安全安装 VEF Ability.ShowGizmoOnPawn Transpiler。");
-            }
-
-            List<CodeInstruction> codes = new List<CodeInstruction>(instructions);
-            int matchCount = 0;
-            for (int i = 0; i < codes.Count; i++)
-            {
-                CodeInstruction instruction = codes[i];
-                if (instruction.operand is MethodInfo candidate
-                    && candidate == colonistGetter)
-                {
-                    // 原地修改以保留该 CodeInstruction 上已有的 labels 与 exception blocks。
-                    instruction.opcode = OpCodes.Call;
-                    instruction.operand = helper;
-                    matchCount++;
-                }
-            }
-
-            if (matchCount != 1)
-            {
-                throw new InvalidOperationException(
-                    "目标方法 VEF.Abilities.Ability.ShowGizmoOnPawn 中预期唯一匹配" +
-                    " Pawn.get_IsColonistPlayerControlled 调用 1 次，实际匹配 "
-                    + matchCount + " 次，兼容不能安全应用。");
-            }
-
-            return codes;
+            __result = IsColonistPlayerControlledOrPlayerMechanoidMechanitor(__instance);
         }
 
         /// <summary>

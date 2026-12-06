@@ -157,19 +157,19 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.VanillaPsycastsExpand
             // 返回 IEnumerable<CodeInstruction>、恰好一个 IEnumerable<CodeInstruction> 参数）。
             MethodInfo? transpilerAbilityShowGizmoOnPawn = GetPatchMethod(
                 nameof(VanillaPsycastsExpandedCompatibilityPatches
-                    .Transpiler_AbilityShowGizmoOnPawn));
+                    .Postfix_IsColonistPlayerControlled));
             if (transpilerAbilityShowGizmoOnPawn == null
-                || !IsValidTranspiler(transpilerAbilityShowGizmoOnPawn))
+                || !transpilerAbilityShowGizmoOnPawn.IsStatic)
             {
                 return ThirdPartyCompatibilityResult.CreateFailed(
                     ModuleId,
                     DisplayName,
                     PackageId,
-                    "无法解析本项目的原版灵能拓展兼容 Transpiler 方法或其签名不符。",
+                    "无法解析本项目的原版灵能拓展兼容 Infix 补丁方法。",
                     new MissingMethodException(
                         typeof(VanillaPsycastsExpandedCompatibilityPatches).FullName,
                         nameof(VanillaPsycastsExpandedCompatibilityPatches
-                            .Transpiler_AbilityShowGizmoOnPawn)));
+                            .Postfix_IsColonistPlayerControlled)));
             }
 
             // 第六个入口 Transpiler（VEF.Abilities.Ability.get_AutoCast）精确解析与签名校验。
@@ -1058,9 +1058,22 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.VanillaPsycastsExpand
                     tryGainPsylinkLevelMethod,
                     prefix: new HarmonyMethod(prefixTryGainPsylinkLevel),
                     postfix: new HarmonyMethod(postfixTryGainPsylinkLevel));
-                harmony.Patch(
-                    abilityShowGizmoOnPawnMethod,
-                    transpiler: new HarmonyMethod(transpilerAbilityShowGizmoOnPawn));
+                PropertyInfo? isColonistProp = AccessTools.Property(
+                    typeof(Pawn),
+                    nameof(Pawn.IsColonistPlayerControlled));
+                if (isColonistProp == null)
+                {
+                    throw new MissingMemberException(
+                        typeof(Pawn).FullName,
+                        nameof(Pawn.IsColonistPlayerControlled));
+                }
+
+                PatchProcessor gizmoProcessor = harmony.CreateProcessor(abilityShowGizmoOnPawnMethod);
+                gizmoProcessor.AddInnerPostfix(new HarmonyMethod(transpilerAbilityShowGizmoOnPawn)
+                {
+                    innerTarget = new InnerTarget(isColonistProp, InnerTargetKind.Getter)
+                });
+                gizmoProcessor.Patch();
                 harmony.Patch(
                     abilityAutoCastGetter,
                     transpiler: new HarmonyMethod(transpilerAbilityAutoCast));
