@@ -66,14 +66,12 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.WorkTab
 
     internal static class WorkTabHourlyRefreshPatch
     {
-        public static IEnumerable<CodeInstruction> Transpiler(
-            IEnumerable<CodeInstruction> instructions, MethodBase __originalMethod)
+        internal static void ValidateStructure(
+            IEnumerable<CodeInstruction> instructions, MethodBase originalMethod)
         {
             List<CodeInstruction> codes = new List<CodeInstruction>(instructions);
             MethodInfo? getter = AccessTools.PropertyGetter(typeof(MapPawns), nameof(MapPawns.FreeColonistsSpawned));
-            MethodInfo? helper = AccessTools.DeclaredMethod(typeof(WorkTabCompatibilityUtility),
-                nameof(WorkTabCompatibilityUtility.GetHourlyRefreshPawns), new[] { typeof(MapPawns) });
-            if (getter == null || getter.ReturnType != typeof(List<Pawn>) || helper == null)
+            if (getter == null || getter.ReturnType != typeof(List<Pawn>))
                 throw new InvalidOperationException("WorkTab：无法解析小时刷新名单。");
 
             int match = -1;
@@ -88,7 +86,7 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.WorkTab
             if (match < 0)
                 throw new InvalidOperationException("WorkTab：小时刷新名单读取已变化。");
 
-            FieldInfo? hourField = AccessTools.DeclaredField(__originalMethod.DeclaringType, "currentHour");
+            FieldInfo? hourField = AccessTools.DeclaredField(originalMethod.DeclaringType, "currentHour");
             MethodInfo? hourGetter = AccessTools.DeclaredMethod(typeof(GenLocalDate),
                 nameof(GenLocalDate.HourOfDay), new[] { typeof(Map) });
             if (hourField == null || hourField.IsStatic || hourField.FieldType != typeof(int) || hourGetter == null)
@@ -108,10 +106,12 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.WorkTab
             }
             if (hourWrites != 1 || hourWriteIndex >= match || hourReads != 2)
                 throw new InvalidOperationException("WorkTab：名单刷新不再位于预期的小时更新路径。");
+        }
 
-            codes[match].opcode = OpCodes.Call;
-            codes[match].operand = helper;
-            return codes;
+        public static void Postfix(MapPawns? __instance, ref List<Pawn> __result)
+        {
+            if (__instance == null) return;
+            __result = WorkTabCompatibilityUtility.GetHourlyRefreshPawns(__instance);
         }
     }
 

@@ -17,15 +17,20 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.WorkTab
             internal readonly MethodInfo? Finalizer;
             internal readonly MethodInfo? Caller;
             internal readonly bool IsScope;
+            internal readonly InnerTarget? InfixTarget;
+            internal readonly Action<IEnumerable<CodeInstruction>, MethodBase>? Validator;
 
             internal PatchBinding(MethodInfo target, MethodInfo patch, MethodInfo? finalizer = null,
-                MethodInfo? caller = null)
+                MethodInfo? caller = null, InnerTarget? infixTarget = null,
+                Action<IEnumerable<CodeInstruction>, MethodBase>? validator = null)
             {
                 Target = target;
                 Patch = patch;
                 Finalizer = finalizer;
                 Caller = caller;
                 IsScope = finalizer != null;
+                InfixTarget = infixTarget;
+                Validator = validator;
             }
         }
 
@@ -50,10 +55,10 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.WorkTab
                     foreach (PatchBinding binding in bindings.Where(b => !b.IsScope))
                     {
                         IEnumerable<CodeInstruction> original = PatchProcessor.GetOriginalInstructions(binding.Target);
-                        if (binding.Patch.DeclaringType == typeof(WorkTabWorkSettingsPatch))
+                        if (binding.Validator != null)
+                            binding.Validator(original, binding.Target);
+                        else if (binding.Patch.DeclaringType == typeof(WorkTabWorkSettingsPatch))
                             WorkTabWorkSettingsPatch.Transpiler(original, binding.Target).ToList();
-                        else
-                            WorkTabHourlyRefreshPatch.Transpiler(original, binding.Target).ToList();
                     }
                 }
                 catch (InvalidOperationException ex)
@@ -72,6 +77,15 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.WorkTab
                         harmony.Patch(binding.Target,
                             prefix: new HarmonyMethod(binding.Patch) { priority = Priority.First },
                             finalizer: new HarmonyMethod(binding.Finalizer!));
+                    }
+                    else if (binding.InfixTarget != null)
+                    {
+                        PatchProcessor processor = harmony.CreateProcessor(binding.Target);
+                        processor.AddInnerPostfix(new HarmonyMethod(binding.Patch)
+                        {
+                            innerTarget = binding.InfixTarget
+                        });
+                        processor.Patch();
                     }
                     else
                         harmony.Patch(binding.Target, transpiler: new HarmonyMethod(binding.Patch));
@@ -162,9 +176,14 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.WorkTab
                 || !typeof(MapComponent).IsAssignableFrom(tick!.DeclaringType))
                 throw new InvalidOperationException(string.IsNullOrEmpty(failure)
                     ? "WorkTab：小时刷新入口不再属于 MapComponent。" : failure);
-            bindings.Add(new PatchBinding(tick!, ResolveMethod(typeof(WorkTabHourlyRefreshPatch), "Transpiler",
-                typeof(IEnumerable<CodeInstruction>),
-                new[] { typeof(IEnumerable<CodeInstruction>), typeof(MethodBase) }, true)));
+            PropertyInfo? freeColonistsProp = AccessTools.Property(typeof(MapPawns), nameof(MapPawns.FreeColonistsSpawned));
+            MethodInfo? hourlyPostfix = AccessTools.DeclaredMethod(typeof(WorkTabHourlyRefreshPatch),
+                nameof(WorkTabHourlyRefreshPatch.Postfix));
+            if (freeColonistsProp == null || hourlyPostfix == null || !hourlyPostfix.IsStatic)
+                throw new InvalidOperationException("WorkTab：无法解析小时刷新 Infix 补丁。");
+            bindings.Add(new PatchBinding(tick!, hourlyPostfix,
+                infixTarget: new InnerTarget(freeColonistsProp, InnerTargetKind.Getter),
+                validator: WorkTabHourlyRefreshPatch.ValidateStructure));
 
             // 默认设置均来自已存在的生命周期/首次授权入口，不改变其调用时机和首次接入记录。
             MethodInfo scopePrefix = ResolveMethod(typeof(WorkTabDefaultPriorityWritePatch), "Prefix",
