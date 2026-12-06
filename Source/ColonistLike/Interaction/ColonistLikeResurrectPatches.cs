@@ -1,6 +1,4 @@
-using System.Collections.Generic;
 using System.Reflection;
-using System.Reflection.Emit;
 using HarmonyLib;
 using RimWorld;
 using Verse;
@@ -27,49 +25,15 @@ namespace MAP_MechanoidMechanitor
             return false;
         }
 
-        private static bool IsColonistOrAuthorizedResurrectUser(Pawn pawn)
+        [HarmonyInfix(typeof(Pawn), nameof(Pawn.IsColonistPlayerControlled), InnerTargetKind.Getter)]
+        [HarmonyPostfix]
+        private static void Postfix(Pawn? __instance, [HarmonyOuter, HarmonyArgument(0)] Pawn? user, ref bool __result)
         {
-            // null 禁止走仅限机械师植入体的特例；复活剂要求完整道具使用资格。
-            return pawn.IsColonistPlayerControlled
-                || ColonistLikeCompUsableUtility.IsAuthorizedMechanicalCompUsableUser(pawn, null);
-        }
+            // 仅对参数 user 放宽，避免误扩展其他 Pawn；null 禁止走仅限机械师植入体的特例。
+            if (__result || __instance == null || __instance != user)
+                return;
 
-        [HarmonyTranspiler]
-        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
-        {
-            List<CodeInstruction> codes = new List<CodeInstruction>(instructions);
-            MethodInfo? getter = AccessTools.PropertyGetter(typeof(Pawn), nameof(Pawn.IsColonistPlayerControlled));
-            MethodInfo? helper = AccessTools.Method(
-                typeof(ColonistLikeResurrectPatches), nameof(IsColonistOrAuthorizedResurrectUser));
-            if (getter == null || helper == null)
-            {
-                Log.ErrorOnce($"{LogPrefix}无法解析使用者资格方法，补丁未应用。", 879345432);
-                return codes;
-            }
-
-            int getterIndex = -1;
-            int matches = 0;
-            for (int i = 0; i < codes.Count; i++)
-            {
-                if (!codes[i].Calls(getter))
-                    continue;
-                getterIndex = i;
-                matches++;
-            }
-
-            // 确认唯一判断读取的是参数 user，结构变化时保留输入，避免误扩展其他 Pawn。
-            if (matches != 1 || getterIndex < 1 || codes[getterIndex - 1].opcode != OpCodes.Ldarg_1)
-            {
-                Log.ErrorOnce(
-                    $"{LogPrefix}DoEffectOn 中 user.IsColonistPlayerControlled 结构不符（属性调用 {matches} 处），补丁未应用。",
-                    879345433);
-                return codes;
-            }
-
-            // 同栈签名 Pawn -> bool，原位保留分支标签、异常块以及其余全部指令。
-            codes[getterIndex].opcode = OpCodes.Call;
-            codes[getterIndex].operand = helper;
-            return codes;
+            __result = ColonistLikeCompUsableUtility.IsAuthorizedMechanicalCompUsableUser(__instance, null);
         }
     }
 }
