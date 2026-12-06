@@ -12,17 +12,16 @@ namespace MAP_MechanoidMechanitor
         nameof(Pawn_RoyaltyTracker.ApplyRewardsForTitle))]
     public static class Patch_PawnRoyaltyTracker_ApplyRewardsForTitle_Mechanitor
     {
-        private const int ErrorKeyMatchCount = 927451001;
-
-        [HarmonyTranspiler]
-        public static IEnumerable<CodeInstruction> Transpiler(
-            IEnumerable<CodeInstruction> instructions)
+        [HarmonyInfix(typeof(Pawn), nameof(Pawn.IsColonist), InnerTargetKind.Getter)]
+        [HarmonyPostfix]
+        public static void Postfix(Pawn? __instance, ref bool __result)
         {
-            return MechanoidMechanitorRoyaltyColonistGateTranspiler
-                .ReplaceSingleIsColonistCall(
-                    instructions,
-                    nameof(Pawn_RoyaltyTracker.ApplyRewardsForTitle),
-                    ErrorKeyMatchCount);
+            if (__result || __instance == null)
+            {
+                return;
+            }
+
+            __result = MechanoidMechanitorRoyaltyUtility.IsColonistOrSupportedMechanicalRoyal(__instance);
         }
     }
 
