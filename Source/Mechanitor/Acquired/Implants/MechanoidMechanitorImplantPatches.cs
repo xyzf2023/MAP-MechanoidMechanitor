@@ -10,39 +10,18 @@ namespace MAP_MechanoidMechanitor
     [HarmonyPatch(typeof(CompUsable), nameof(CompUsable.CanBeUsedBy))]
     public static class Patch_CompUsable_CanBeUsedBy_MechanoidMechanitorImplant
     {
-        private const string LogPrefix =
-            "[MAP-机械族机械师] MechanoidMechanitorImplantPatches.CompUsable.CanBeUsedBy：";
-
-        [HarmonyTranspiler]
-        public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        [HarmonyInfix(typeof(CompProperties_Usable), nameof(CompProperties_Usable.userMustHaveHediff),
+            InnerTargetKind.FieldRead)]
+        [HarmonyPostfix]
+        public static void Postfix(
+            [HarmonyOuter] CompUsable __instance,
+            [HarmonyOuter, HarmonyArgument(0)] Pawn p,
+            ref HediffDef __result)
         {
-            List<CodeInstruction> codes = new List<CodeInstruction>(instructions);
-
-            FieldInfo? field = AccessTools.Field(
-                typeof(CompProperties_Usable),
-                nameof(CompProperties_Usable.userMustHaveHediff));
-            MethodInfo? resolver = AccessTools.Method(
-                typeof(MechanoidMechanitorImplantUtility),
-                nameof(MechanoidMechanitorImplantUtility.ResolveRequiredHediff));
-
-            if (field == null || resolver == null)
-            {
-                Log.ErrorOnce(
-                    $"{LogPrefix}缺少 userMustHaveHediff 或 ResolveRequiredHediff 反射目标，补丁未应用。",
-                    879345501);
-                return codes;
-            }
-
-            MechanoidMechanitorImplantTranspilerSupport.InsertResolverAfterFieldLoads(
-                codes,
-                field,
-                resolver,
-                "CompProperties_Usable.userMustHaveHediff",
-                LogPrefix,
-                3,
-                879345502,
-                879345503);
-            return codes;
+            __result = MechanoidMechanitorImplantUtility.ResolveRequiredHediff(
+                __result,
+                __instance,
+                p);
         }
     }
 
