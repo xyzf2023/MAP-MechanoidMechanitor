@@ -16,11 +16,10 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.RimSkyBlock
             __result = RimSkyBlockCompatibilityUtility.AppendMapMechanitors(__result, __instance, false);
         }
 
-        public static IEnumerable<CodeInstruction> EligibilityTranspiler(IEnumerable<CodeInstruction> instructions)
+        public static void EligibilityPostfix(Pawn? __instance, ref bool __result)
         {
-            return ReplaceGetter(instructions,
-                AccessTools.PropertyGetter(typeof(Pawn), nameof(Pawn.IsColonist)),
-                nameof(IsColonistOrMechanicalRoyal), false);
+            if (__result || __instance == null) return;
+            __result = RimSkyBlockCompatibilityUtility.CanReceiveTitle(__instance);
         }
 
         public static IEnumerable<CodeInstruction> RitualCandidatesTranspiler(IEnumerable<CodeInstruction> instructions)

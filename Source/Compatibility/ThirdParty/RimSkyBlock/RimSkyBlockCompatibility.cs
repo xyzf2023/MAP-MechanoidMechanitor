@@ -172,8 +172,17 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.RimSkyBlock
             }
             bindings.Add(new PatchBinding(candidates!, patchType, nameof(RimSkyBlockCoronationPatch.CandidatePostfix),
                 infixTarget: new InnerTarget(freeColonistsProp, InnerTargetKind.Getter)));
-            bindings.Add(new PatchBinding(request!, patchType, nameof(RimSkyBlockCoronationPatch.EligibilityTranspiler)));
-            bindings.Add(new PatchBinding(valid!, patchType, nameof(RimSkyBlockCoronationPatch.EligibilityTranspiler)));
+            PropertyInfo? isColonistProp = AccessTools.Property(typeof(Pawn), nameof(Pawn.IsColonist));
+            if (isColonistProp == null)
+            {
+                failure = "无法解析 Pawn.IsColonist 属性。";
+                return false;
+            }
+            InnerTarget isColonistTarget = new InnerTarget(isColonistProp, InnerTargetKind.Getter);
+            bindings.Add(new PatchBinding(request!, patchType, nameof(RimSkyBlockCoronationPatch.EligibilityPostfix),
+                infixTarget: isColonistTarget));
+            bindings.Add(new PatchBinding(valid!, patchType, nameof(RimSkyBlockCoronationPatch.EligibilityPostfix),
+                infixTarget: isColonistTarget));
             bindings.Add(new PatchBinding(filters[0], patchType, nameof(RimSkyBlockCoronationPatch.FilterTranspiler)));
             bindings.Add(new PatchBinding(ritualCandidates, patchType, nameof(RimSkyBlockCoronationPatch.RitualCandidatesTranspiler)));
             return true;
