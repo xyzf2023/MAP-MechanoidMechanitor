@@ -80,6 +80,43 @@ namespace MAP_MechanoidMechanitor
                     && part.lendColonistsToFaction != null);
         }
 
+        internal static bool ValidateIdentityCheck(MethodBase? original, bool freeColonist)
+        {
+            if (original == null)
+            {
+                return false;
+            }
+
+            MethodInfo? getter = AccessTools.PropertyGetter(typeof(Pawn),
+                freeColonist ? nameof(Pawn.IsFreeColonist) : nameof(Pawn.IsColonist));
+            int matches = 0;
+            if (getter != null)
+            {
+                foreach (CodeInstruction code in PatchProcessor.GetOriginalInstructions(original))
+                {
+                    if (code.Calls(getter))
+                    {
+                        matches++;
+                    }
+                }
+            }
+
+            bool success = matches == 1;
+            SetPatched(original, success);
+            if (!success)
+            {
+                Log.Error($"[MAP-机械族机械师] 借出任务穿梭机兼容：{original.DeclaringType?.Name}.{original.Name} 身份判断预期 1 处，实际 {matches} 处；相关兼容功能已禁用。");
+            }
+            return success;
+        }
+
+        internal static bool IsLentMechanitor(Pawn? pawn, QuestPart_LendColonistsToFaction? part)
+        {
+            return Ready && IsEligibleMechanitor(pawn)
+                && part?.quest?.State == QuestState.Ongoing
+                && part.lendColonistsToFaction != null;
+        }
+
         internal static IEnumerable<CodeInstruction> ReplaceIdentityCheck(
             IEnumerable<CodeInstruction> instructions, MethodBase original, bool freeColonist, bool lendPart)
         {
@@ -133,9 +170,22 @@ namespace MAP_MechanoidMechanitor
     [HarmonyPatch(typeof(CompShuttle), nameof(CompShuttle.IsAllowed))]
     internal static class MAPLendShuttleAllowedPatch
     {
-        [HarmonyTranspiler]
-        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase __originalMethod)
-            => MAPLendShuttleUtility.ReplaceIdentityCheck(instructions, __originalMethod, false, false);
+        private static bool Prepare()
+            => MAPLendShuttleUtility.ValidateIdentityCheck(
+                AccessTools.Method(typeof(CompShuttle), nameof(CompShuttle.IsAllowed)), false);
+
+        [HarmonyInfix(typeof(Pawn), nameof(Pawn.IsColonist), InnerTargetKind.Getter)]
+        [HarmonyPostfix]
+        private static void Postfix(
+            Pawn? __instance,
+            [HarmonyOuter, HarmonyArgument("__instance")] CompShuttle? shuttle,
+            ref bool __result)
+        {
+            if (!__result && MAPLendShuttleUtility.IsSupportedLendPassenger(__instance, shuttle))
+            {
+                __result = true;
+            }
+        }
     }
 
     [HarmonyPatch(typeof(CompShuttle), nameof(CompShuttle.IsAllowedNow))]
