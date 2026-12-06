@@ -161,12 +161,20 @@ namespace MAP_MechanoidMechanitor
                     });
             }
 
-            [HarmonyTranspiler]
-            public static IEnumerable<CodeInstruction> Transpiler(
-                IEnumerable<CodeInstruction> instructions)
+            [HarmonyInfix(typeof(RaceProperties), nameof(RaceProperties.Humanlike),
+                InnerTargetKind.Getter, Positions = new[] { 1 })]
+            [HarmonyPostfix]
+            public static void Postfix(
+                [HarmonyOuter, HarmonyArgument(0)] Pawn? p,
+                [HarmonyOuter, HarmonyArgument(3)] RitualRoleAssignments? assignments,
+                ref bool __result)
             {
-                // 静态重载的第四个参数为当前分配对象。
-                return RelaxFirstHumanlikeCheck(instructions, OpCodes.Ldarg_3);
+                if (__result || p == null)
+                {
+                    return;
+                }
+
+                __result = IsHumanlikeOrSupportedRitualParticipant(p, assignments);
             }
         }
 
