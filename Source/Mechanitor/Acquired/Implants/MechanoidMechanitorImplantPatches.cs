@@ -1,6 +1,3 @@
-using System.Collections.Generic;
-using System.Reflection;
-using System.Reflection.Emit;
 using HarmonyLib;
 using RimWorld;
 using Verse;
@@ -28,67 +25,34 @@ namespace MAP_MechanoidMechanitor
     [HarmonyPatch(typeof(CompUseEffect_InstallImplant), nameof(CompUseEffect_InstallImplant.CanBeUsedBy))]
     public static class Patch_CompUseEffect_InstallImplant_CanBeUsedBy_MechanoidMechanitorImplant
     {
-        private const string LogPrefix =
-            "[MAP-机械族机械师] MechanoidMechanitorImplantPatches.CompUseEffect_InstallImplant.CanBeUsedBy：";
-
-        [HarmonyTranspiler]
-        public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        [HarmonyInfix(typeof(CompProperties_UseEffectInstallImplant),
+            nameof(CompProperties_UseEffectInstallImplant.allowNonColonists),
+            InnerTargetKind.FieldRead)]
+        [HarmonyPostfix]
+        public static void PostfixAllowNonColonists(
+            [HarmonyOuter] CompUseEffect_InstallImplant __instance,
+            [HarmonyOuter, HarmonyArgument(0)] Pawn p,
+            ref bool __result)
         {
-            List<CodeInstruction> codes = new List<CodeInstruction>(instructions);
+            __result = MechanoidMechanitorImplantUtility.ResolveAllowNonColonists(
+                __result,
+                __instance,
+                p);
+        }
 
-            FieldInfo? allowNonColonistsField = AccessTools.Field(
-                typeof(CompProperties_UseEffectInstallImplant),
-                nameof(CompProperties_UseEffectInstallImplant.allowNonColonists));
-            MethodInfo? allowNonColonistsResolver = AccessTools.Method(
-                typeof(MechanoidMechanitorImplantUtility),
-                nameof(MechanoidMechanitorImplantUtility.ResolveAllowNonColonists));
-
-            if (allowNonColonistsField == null || allowNonColonistsResolver == null)
-            {
-                Log.ErrorOnce(
-                    $"{LogPrefix}无法解析 allowNonColonists 字段或 ResolveAllowNonColonists，该子修改未应用；bodyPart 子修改仍可继续。",
-                    879345511);
-            }
-            else
-            {
-                MechanoidMechanitorImplantTranspilerSupport.InsertResolverAfterFieldLoads(
-                    codes,
-                    allowNonColonistsField,
-                    allowNonColonistsResolver,
-                    "CompProperties_UseEffectInstallImplant.allowNonColonists",
-                    LogPrefix,
-                    1,
-                    879345512,
-                    879345514);
-            }
-
-            FieldInfo? bodyPartField = AccessTools.Field(
-                typeof(CompProperties_UseEffectInstallImplant),
-                nameof(CompProperties_UseEffectInstallImplant.bodyPart));
-            MethodInfo? bodyPartResolver = AccessTools.Method(
-                typeof(MechanoidMechanitorImplantUtility),
-                nameof(MechanoidMechanitorImplantUtility.ResolveImplantBodyPart));
-
-            if (bodyPartField == null || bodyPartResolver == null)
-            {
-                Log.ErrorOnce(
-                    $"{LogPrefix}无法解析 bodyPart 字段或 ResolveImplantBodyPart，该子修改未应用；allowNonColonists 子修改仍可继续。",
-                    879345516);
-            }
-            else
-            {
-                MechanoidMechanitorImplantTranspilerSupport.InsertResolverAfterFieldLoads(
-                    codes,
-                    bodyPartField,
-                    bodyPartResolver,
-                    "CompProperties_UseEffectInstallImplant.bodyPart",
-                    LogPrefix,
-                    2,
-                    879345513,
-                    879345515);
-            }
-
-            return codes;
+        [HarmonyInfix(typeof(CompProperties_UseEffectInstallImplant),
+            nameof(CompProperties_UseEffectInstallImplant.bodyPart),
+            InnerTargetKind.FieldRead)]
+        [HarmonyPostfix]
+        public static void PostfixBodyPart(
+            [HarmonyOuter] CompUseEffect_InstallImplant __instance,
+            [HarmonyOuter, HarmonyArgument(0)] Pawn p,
+            ref BodyPartDef? __result)
+        {
+            __result = MechanoidMechanitorImplantUtility.ResolveImplantBodyPart(
+                __result,
+                __instance,
+                p);
         }
     }
 
@@ -127,52 +91,6 @@ namespace MAP_MechanoidMechanitor
                 __result,
                 __instance,
                 p);
-        }
-    }
-
-    internal static class MechanoidMechanitorImplantTranspilerSupport
-    {
-        internal static void InsertResolverAfterFieldLoads(
-            List<CodeInstruction> codes,
-            FieldInfo field,
-            MethodInfo resolver,
-            string fieldName,
-            string logPrefix,
-            int vanillaBaselineCount,
-            int fieldNotFoundKey,
-            int countWarningKey)
-        {
-            List<int> indices = new List<int>();
-            for (int i = 0; i < codes.Count; i++)
-            {
-                if (codes[i].LoadsField(field))
-                {
-                    indices.Add(i);
-                }
-            }
-
-            if (indices.Count == 0)
-            {
-                Log.ErrorOnce(
-                    $"{logPrefix}未找到 {fieldName} 字段读取，实际 0 处，该子修改未应用。",
-                    fieldNotFoundKey);
-                return;
-            }
-
-            if (Prefs.DevMode && indices.Count != vanillaBaselineCount)
-            {
-                Log.WarningOnce(
-                    $"{logPrefix}{fieldName} 字段读取实际 {indices.Count} 处，当前原版基线 {vanillaBaselineCount} 处；仍将对全部匹配点应用 resolver。",
-                    countWarningKey);
-            }
-
-            for (int i = indices.Count - 1; i >= 0; i--)
-            {
-                int insertAt = indices[i] + 1;
-                codes.Insert(insertAt, new CodeInstruction(OpCodes.Ldarg_0));
-                codes.Insert(insertAt + 1, new CodeInstruction(OpCodes.Ldarg_1));
-                codes.Insert(insertAt + 2, new CodeInstruction(OpCodes.Call, resolver));
-            }
         }
     }
 }
