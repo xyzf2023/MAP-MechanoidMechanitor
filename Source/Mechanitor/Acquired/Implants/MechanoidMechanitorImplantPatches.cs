@@ -109,59 +109,24 @@ namespace MAP_MechanoidMechanitor
                 __instance,
                 user);
         }
-
-        internal static IEnumerable<CodeInstruction> PatchBodyPartLoads(
-            IEnumerable<CodeInstruction> instructions,
-            string logPrefix,
-            int resolveErrorKey,
-            int fieldNotFoundKey,
-            int countWarningKey)
-        {
-            List<CodeInstruction> codes = new List<CodeInstruction>(instructions);
-
-            FieldInfo? field = AccessTools.Field(
-                typeof(CompProperties_UseEffectInstallImplant),
-                nameof(CompProperties_UseEffectInstallImplant.bodyPart));
-            MethodInfo? resolver = AccessTools.Method(
-                typeof(MechanoidMechanitorImplantUtility),
-                nameof(MechanoidMechanitorImplantUtility.ResolveImplantBodyPart));
-
-            if (field == null || resolver == null)
-            {
-                Log.ErrorOnce(
-                    $"{logPrefix}缺少 bodyPart 或 ResolveImplantBodyPart 反射目标，补丁未应用。",
-                    resolveErrorKey);
-                return codes;
-            }
-
-            MechanoidMechanitorImplantTranspilerSupport.InsertResolverAfterFieldLoads(
-                codes,
-                field,
-                resolver,
-                "CompProperties_UseEffectInstallImplant.bodyPart",
-                logPrefix,
-                1,
-                fieldNotFoundKey,
-                countWarningKey);
-            return codes;
-        }
     }
 
     [HarmonyPatch(typeof(CompUseEffect_InstallImplant), nameof(CompUseEffect_InstallImplant.GetExistingImplant))]
     public static class Patch_CompUseEffect_InstallImplant_GetExistingImplant_MechanoidMechanitorImplant
     {
-        private const string LogPrefix =
-            "[MAP-机械族机械师] MechanoidMechanitorImplantPatches.CompUseEffect_InstallImplant.GetExistingImplant：";
-
-        [HarmonyTranspiler]
-        public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        [HarmonyInfix(typeof(CompProperties_UseEffectInstallImplant),
+            nameof(CompProperties_UseEffectInstallImplant.bodyPart),
+            InnerTargetKind.FieldRead)]
+        [HarmonyPostfix]
+        public static void Postfix(
+            [HarmonyOuter] CompUseEffect_InstallImplant __instance,
+            [HarmonyOuter, HarmonyArgument(0)] Pawn p,
+            ref BodyPartDef __result)
         {
-            return Patch_CompUseEffect_InstallImplant_DoEffect_MechanoidMechanitorImplant.PatchBodyPartLoads(
-                instructions,
-                LogPrefix,
-                879345531,
-                879345532,
-                879345533);
+            __result = MechanoidMechanitorImplantUtility.ResolveImplantBodyPart(
+                __result,
+                __instance,
+                p);
         }
     }
 
