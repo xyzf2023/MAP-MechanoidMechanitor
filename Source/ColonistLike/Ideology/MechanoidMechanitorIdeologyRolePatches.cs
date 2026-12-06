@@ -121,11 +121,17 @@ namespace MAP_MechanoidMechanitor
             nameof(SocialCardUtility.DrawPawnRoleSelection))]
         public static class Patch_DrawPawnRoleSelection_AllowMechanitor
         {
-            [HarmonyTranspiler]
-            public static IEnumerable<CodeInstruction> Transpiler(
-                IEnumerable<CodeInstruction> instructions)
+            [HarmonyInfix(typeof(Pawn), nameof(Pawn.IsFreeNonSlaveColonist),
+                InnerTargetKind.Getter, Positions = new[] { 1 })]
+            [HarmonyPostfix]
+            public static void InfixPostfix(Pawn? __instance, ref bool __result)
             {
-                return RelaxFirstIsFreeNonSlaveColonist(instructions);
+                if (__result || __instance == null)
+                {
+                    return;
+                }
+
+                __result = IsFreeColonistOrFullMechanitor(__instance);
             }
 
             [HarmonyPostfix]
