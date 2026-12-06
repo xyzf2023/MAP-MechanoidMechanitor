@@ -53,9 +53,17 @@ namespace MAP_MechanoidMechanitor.GD5
                     || AccessTools.Field(typeof(TradeWindow_BlackMech), "map")?.FieldType != typeof(Map)
                     || AccessTools.Field(typeof(TradeWindow_BlackMech), "pawn")?.FieldType != typeof(Pawn))
                     throw new MissingMemberException("闪毁5剧情入口结构已变化。");
-                harmony.Patch(drawCommunication,
-                    transpiler: new HarmonyMethod(typeof(GD5CommunicationLayoutPatch),
-                        nameof(GD5CommunicationLayoutPatch.Transpiler)));
+                var calcHeight = AccessTools.Method(typeof(Text), nameof(Text.CalcHeight),
+                    new[] { typeof(string), typeof(float) });
+                if (calcHeight == null)
+                    throw new MissingMemberException("无法解析 Text.CalcHeight(string, float)。");
+                var drawProcessor = harmony.CreateProcessor(drawCommunication);
+                drawProcessor.AddInnerPrefix(new HarmonyMethod(typeof(GD5CommunicationLayoutPatch),
+                    nameof(GD5CommunicationLayoutPatch.CalcHeightPrefix))
+                {
+                    innerTarget = new InnerTarget(calcHeight)
+                });
+                drawProcessor.Patch();
                 harmony.Patch(communicationConstructor,
                     prefix: new HarmonyMethod(typeof(GD5StoryCompatibilityPatch),
                         nameof(GD5StoryCompatibilityPatch.CommunicationConstructorPrefix)));
