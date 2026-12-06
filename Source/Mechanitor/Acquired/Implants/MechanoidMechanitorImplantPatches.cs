@@ -95,18 +95,19 @@ namespace MAP_MechanoidMechanitor
     [HarmonyPatch(typeof(CompUseEffect_InstallImplant), nameof(CompUseEffect_InstallImplant.DoEffect))]
     public static class Patch_CompUseEffect_InstallImplant_DoEffect_MechanoidMechanitorImplant
     {
-        private const string LogPrefix =
-            "[MAP-机械族机械师] MechanoidMechanitorImplantPatches.CompUseEffect_InstallImplant.DoEffect：";
-
-        [HarmonyTranspiler]
-        public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        [HarmonyInfix(typeof(CompProperties_UseEffectInstallImplant),
+            nameof(CompProperties_UseEffectInstallImplant.bodyPart),
+            InnerTargetKind.FieldRead)]
+        [HarmonyPostfix]
+        public static void Postfix(
+            [HarmonyOuter] CompUseEffect_InstallImplant __instance,
+            [HarmonyOuter, HarmonyArgument(0)] Pawn user,
+            ref BodyPartDef __result)
         {
-            return PatchBodyPartLoads(
-                instructions,
-                LogPrefix,
-                879345521,
-                879345522,
-                879345523);
+            __result = MechanoidMechanitorImplantUtility.ResolveImplantBodyPart(
+                __result,
+                __instance,
+                user);
         }
 
         internal static IEnumerable<CodeInstruction> PatchBodyPartLoads(
