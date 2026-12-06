@@ -10,15 +10,12 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.WorkTab
 {
     internal static class WorkTabWorkSettingsPatch
     {
-        public static IEnumerable<CodeInstruction> Transpiler(
-            IEnumerable<CodeInstruction> instructions, MethodBase __originalMethod)
+        internal static void ValidateStructure(
+            IEnumerable<CodeInstruction> instructions, MethodBase originalMethod)
         {
             List<CodeInstruction> codes = new List<CodeInstruction>(instructions);
             MethodInfo humanlike = WorkTabCompatibilityUtility.HumanlikeMethod
                 ?? throw new InvalidOperationException("WorkTab：Humanlike 目标尚未配置。");
-            MethodInfo helper = AccessTools.DeclaredMethod(typeof(WorkTabCompatibilityUtility),
-                nameof(WorkTabCompatibilityUtility.HumanlikeOrMechanitor), new[] { typeof(Pawn) })
-                ?? throw new InvalidOperationException("WorkTab：无法解析工作资格 helper。");
 
             int match = -1;
             for (int i = 0; i < codes.Count; i++)
@@ -32,17 +29,10 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.WorkTab
             if (match < 0)
                 throw new InvalidOperationException("WorkTab：Prefix 的 Humanlike 判断已变化。");
 
-            // 保留原调用的参数栈、标签和异常块，只替换这五个入口中的资格判断。
-            codes[match].operand = helper;
-
-            if (__originalMethod.DeclaringType?.FullName == "WorkTab.Pawn_WorkSettings_SetPriority")
+            if (originalMethod.DeclaringType?.FullName == "WorkTab.Pawn_WorkSettings_SetPriority")
             {
                 MethodInfo selectedHours = WorkTabCompatibilityUtility.SelectedHoursGetter
                     ?? throw new InvalidOperationException("WorkTab：SelectedHours 目标尚未配置。");
-                MethodInfo hoursHelper = AccessTools.DeclaredMethod(typeof(WorkTabDefaultPriorityWritePatch),
-                    nameof(WorkTabDefaultPriorityWritePatch.HoursForWrite),
-                    new[] { typeof(List<int>), typeof(Pawn_WorkSettings) })
-                    ?? throw new InvalidOperationException("WorkTab：无法解析默认优先级时段 helper。");
                 int hoursMatch = -1;
                 for (int i = 0; i < codes.Count; i++)
                 {
@@ -54,13 +44,21 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.WorkTab
                 }
                 if (hoursMatch < 0)
                     throw new InvalidOperationException("WorkTab：SetPriority 缺少 SelectedHours 读取。");
-
-                // 此 Prefix 的第一个参数已按签名确认是 Pawn_WorkSettings。
-                // 玩家编辑仍使用上游 SelectedHours；系统默认写入使用上游的 null=全天约定。
-                codes.Insert(hoursMatch + 1, new CodeInstruction(OpCodes.Ldarg_0));
-                codes.Insert(hoursMatch + 2, new CodeInstruction(OpCodes.Call, hoursHelper));
             }
-            return codes;
+        }
+
+        public static void PostfixHumanlike([HarmonyArgument(0)] Pawn? pawn, ref bool __result)
+        {
+            if (__result || pawn == null) return;
+            __result = WorkTabCompatibilityUtility.HumanlikeOrMechanitor(pawn);
+        }
+
+        public static void PostfixSelectedHours(
+            [HarmonyOuter, HarmonyArgument(0)] Pawn_WorkSettings? settings,
+            ref List<int>? __result)
+        {
+            if (settings == null || __result == null) return;
+            __result = WorkTabDefaultPriorityWritePatch.HoursForWrite(__result, settings);
         }
     }
 

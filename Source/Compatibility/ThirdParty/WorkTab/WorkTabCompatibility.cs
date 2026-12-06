@@ -55,10 +55,7 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.WorkTab
                     foreach (PatchBinding binding in bindings.Where(b => !b.IsScope))
                     {
                         IEnumerable<CodeInstruction> original = PatchProcessor.GetOriginalInstructions(binding.Target);
-                        if (binding.Validator != null)
-                            binding.Validator(original, binding.Target);
-                        else if (binding.Patch.DeclaringType == typeof(WorkTabWorkSettingsPatch))
-                            WorkTabWorkSettingsPatch.Transpiler(original, binding.Target).ToList();
+                        binding.Validator?.Invoke(original, binding.Target);
                     }
                 }
                 catch (InvalidOperationException ex)
@@ -145,28 +142,34 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.WorkTab
             WorkTabCompatibilityUtility.Configure(priorityManager, favouriteManager,
                 managerInstance!, pawnField!, humanlike, selectedHours);
 
-            MethodInfo workSettingsTranspiler = ResolveMethod(typeof(WorkTabWorkSettingsPatch), "Transpiler",
-                typeof(IEnumerable<CodeInstruction>),
-                new[] { typeof(IEnumerable<CodeInstruction>), typeof(MethodBase) }, true);
+            MethodInfo humanlikePostfix = AccessTools.DeclaredMethod(typeof(WorkTabWorkSettingsPatch),
+                nameof(WorkTabWorkSettingsPatch.PostfixHumanlike))
+                ?? throw new InvalidOperationException("WorkTab：无法解析 Humanlike Infix 补丁。");
+            MethodInfo selectedHoursPostfix = AccessTools.DeclaredMethod(typeof(WorkTabWorkSettingsPatch),
+                nameof(WorkTabWorkSettingsPatch.PostfixSelectedHours))
+                ?? throw new InvalidOperationException("WorkTab：无法解析 SelectedHours Infix 补丁。");
+            InnerTarget humanlikeTarget = new InnerTarget(humanlike);
+            InnerTarget selectedHoursTarget = new InnerTarget(selectedHours);
             Type settings = typeof(Pawn_WorkSettings);
-            AddWorkSettingsBinding(mod, bindings, workSettingsTranspiler,
+            AddWorkSettingsBinding(mod, bindings, humanlikePostfix, humanlikeTarget,
                 "WorkTab.Pawn_WorkSettings_GetPriority", typeof(bool),
                 new[] { typeof(WorkTypeDef), settings, typeof(int).MakeByRefType() },
                 "GetPriority", typeof(int), new[] { typeof(WorkTypeDef) });
-            AddWorkSettingsBinding(mod, bindings, workSettingsTranspiler,
+            AddWorkSettingsBinding(mod, bindings, humanlikePostfix, humanlikeTarget,
                 "WorkTab.Pawn_WorkSettings_SetPriority", typeof(void),
                 new[] { settings, typeof(WorkTypeDef), typeof(int).MakeByRefType() },
-                "SetPriority", typeof(void), new[] { typeof(WorkTypeDef), typeof(int) });
-            AddWorkSettingsBinding(mod, bindings, workSettingsTranspiler,
+                "SetPriority", typeof(void), new[] { typeof(WorkTypeDef), typeof(int) },
+                selectedHoursPostfix, selectedHoursTarget);
+            AddWorkSettingsBinding(mod, bindings, humanlikePostfix, humanlikeTarget,
                 "WorkTab.Pawn_WorkSettings_CacheWorkGiversInOrder", typeof(bool),
                 new[] { settings, typeof(bool).MakeByRefType(),
                     typeof(List<WorkGiver>).MakeByRefType(), typeof(List<WorkGiver>).MakeByRefType() },
                 "CacheWorkGiversInOrder", typeof(void), Type.EmptyTypes);
-            AddWorkSettingsBinding(mod, bindings, workSettingsTranspiler,
+            AddWorkSettingsBinding(mod, bindings, humanlikePostfix, humanlikeTarget,
                 "WorkTab.Pawn_WorkSettings_Disable", typeof(void),
                 new[] { settings, typeof(WorkTypeDef) },
                 "Disable", typeof(void), new[] { typeof(WorkTypeDef) });
-            AddWorkSettingsBinding(mod, bindings, workSettingsTranspiler,
+            AddWorkSettingsBinding(mod, bindings, humanlikePostfix, humanlikeTarget,
                 "WorkTab.Pawn_WorkSettings_DisableAll", typeof(void),
                 new[] { settings }, "DisableAll", typeof(void), Type.EmptyTypes);
 
@@ -207,8 +210,10 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.WorkTab
         }
 
         private static void AddWorkSettingsBinding(ModContentPack mod, List<PatchBinding> bindings,
-            MethodInfo transpiler, string typeName, Type prefixReturnType, Type[] prefixParameters,
-            string originalName, Type originalReturnType, Type[] originalParameters)
+            MethodInfo humanlikePostfix, InnerTarget humanlikeTarget,
+            string typeName, Type prefixReturnType, Type[] prefixParameters,
+            string originalName, Type originalReturnType, Type[] originalParameters,
+            MethodInfo? selectedHoursPostfix = null, InnerTarget? selectedHoursTarget = null)
         {
             MethodInfo prefix = ResolveMethod(ResolveType(mod, typeName), "Prefix",
                 prefixReturnType, prefixParameters, true);
@@ -217,7 +222,13 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.WorkTab
             if (Harmony.GetPatchInfo(original)?.Prefixes.Any(p => p.PatchMethod == prefix) != true)
                 throw new InvalidOperationException(
                     $"WorkTab：{typeName}.Prefix 未绑定到 Pawn_WorkSettings.{originalName}，拒绝安装部分兼容。");
-            bindings.Add(new PatchBinding(prefix, transpiler, caller: original));
+            bindings.Add(new PatchBinding(prefix, humanlikePostfix, caller: original,
+                infixTarget: humanlikeTarget, validator: WorkTabWorkSettingsPatch.ValidateStructure));
+            if (selectedHoursPostfix != null && selectedHoursTarget != null)
+            {
+                bindings.Add(new PatchBinding(prefix, selectedHoursPostfix, caller: original,
+                    infixTarget: selectedHoursTarget));
+            }
         }
 
         private static void RefreshCallers(Harmony harmony, IEnumerable<PatchBinding> bindings)
