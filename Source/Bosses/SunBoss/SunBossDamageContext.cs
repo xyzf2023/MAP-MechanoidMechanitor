@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using System.Reflection.Emit;
 using HarmonyLib;
 using RimWorld;
 using UnityEngine;
@@ -260,19 +259,15 @@ namespace MAP_MechanoidMechanitor
     [HarmonyPatch(typeof(DamageWorker_AddInjury), "ApplyDamageToPart")]
     internal static class SunBossDamagePartPatch
     {
-        public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        [HarmonyInfix(typeof(DamageWorker_AddInjury), "ApplySpecialEffectsToPart")]
+        [HarmonyPrefix]
+        public static bool Prefix(DamageWorker_AddInjury __instance, [HarmonyArgument(0)] Pawn pawn,
+            [HarmonyArgument(1)] float totalDamage, [HarmonyArgument(2)] DamageInfo dinfo,
+            [HarmonyArgument(3)] DamageWorker.DamageResult result)
         {
-            MethodInfo replacement = AccessTools.Method(typeof(SunBossDamageContext), nameof(SunBossDamageContext.ApplyPostArmorSpecial));
-            int replaced = 0;
-            foreach (CodeInstruction instruction in instructions)
-            {
-                if (!instruction.Calls(SunBossDamageContext.SpecialEffectsMethod)) { yield return instruction; continue; }
-                CodeInstruction call = new CodeInstruction(instruction) { opcode = OpCodes.Call, operand = replacement };
-                replaced++;
-                yield return call;
-            }
-            if (replaced != 1)
-                throw new InvalidOperationException("[MAP-机械族机械师] 太阳伤害结算未找到唯一的护甲后传播入口，拒绝加载不完整保护。");
+            if (pawn.GetComp<CompSunBossState>() == null) return true;
+            SunBossDamageContext.ApplyPostArmorSpecial(__instance, pawn, totalDamage, dinfo, result);
+            return false;
         }
     }
 
