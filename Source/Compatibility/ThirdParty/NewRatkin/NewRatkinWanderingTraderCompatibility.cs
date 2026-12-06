@@ -16,6 +16,7 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.NewRatkin
         public abstract string DisplayName { get; }
         public string PackageId => NewRatkinCompatibilityUtility.PackageId;
         protected abstract Type PatchType { get; }
+        protected virtual InnerTarget? InfixTarget => null;
         protected abstract string AppliedDetail { get; }
         protected abstract bool TryResolve(ModContentPack mod, out MethodInfo? target, out string failure);
         protected virtual void ResetConfiguration() { }
@@ -37,25 +38,56 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.NewRatkin
                     return ThirdPartyCompatibilityResult.CreateTargetChanged(ModuleId, DisplayName, PackageId, failure);
                 }
 
-                patch = AccessTools.DeclaredMethod(PatchType, "Transpiler", new[] { typeof(IEnumerable<CodeInstruction>) });
-                if (patch == null || !patch.IsStatic || patch.ReturnType != typeof(IEnumerable<CodeInstruction>))
-                    throw new MissingMethodException(PatchType.FullName, "Transpiler");
-
-                // 安装前使用原始 IL 核对锚点。Transpiler 安装时再次校验其他补丁处理后的指令。
-                try
+                InnerTarget? infixTarget = InfixTarget;
+                if (infixTarget != null)
                 {
-                    object? rewritten = patch.Invoke(null, new object[] { PatchProcessor.GetOriginalInstructions(target) });
-                    ((IEnumerable<CodeInstruction>)rewritten!).ToList();
-                }
-                catch (TargetInvocationException ex) when (ex.InnerException is InvalidOperationException)
-                {
-                    ResetConfiguration();
-                    return ThirdPartyCompatibilityResult.CreateTargetChanged(ModuleId, DisplayName, PackageId,
-                        ex.InnerException!.Message, target);
-                }
+                    MethodInfo? validator = AccessTools.DeclaredMethod(PatchType, "ValidateStructure",
+                        new[] { typeof(IEnumerable<CodeInstruction>) });
+                    patch = AccessTools.DeclaredMethod(PatchType, "Postfix");
+                    if (validator == null || !validator.IsStatic || patch == null || !patch.IsStatic)
+                        throw new MissingMethodException(PatchType.FullName, "ValidateStructure / Postfix");
 
-                attempted = true;
-                harmony.Patch(target, transpiler: new HarmonyMethod(patch));
+                    try
+                    {
+                        validator.Invoke(null, new object[] { PatchProcessor.GetOriginalInstructions(target) });
+                    }
+                    catch (TargetInvocationException ex) when (ex.InnerException is InvalidOperationException)
+                    {
+                        ResetConfiguration();
+                        return ThirdPartyCompatibilityResult.CreateTargetChanged(ModuleId, DisplayName, PackageId,
+                            ex.InnerException!.Message, target);
+                    }
+
+                    attempted = true;
+                    PatchProcessor processor = harmony.CreateProcessor(target);
+                    processor.AddInnerPostfix(new HarmonyMethod(patch)
+                    {
+                        innerTarget = infixTarget
+                    });
+                    processor.Patch();
+                }
+                else
+                {
+                    patch = AccessTools.DeclaredMethod(PatchType, "Transpiler", new[] { typeof(IEnumerable<CodeInstruction>) });
+                    if (patch == null || !patch.IsStatic || patch.ReturnType != typeof(IEnumerable<CodeInstruction>))
+                        throw new MissingMethodException(PatchType.FullName, "Transpiler");
+
+                    // 安装前使用原始 IL 核对锚点。Transpiler 安装时再次校验其他补丁处理后的指令。
+                    try
+                    {
+                        object? rewritten = patch.Invoke(null, new object[] { PatchProcessor.GetOriginalInstructions(target) });
+                        ((IEnumerable<CodeInstruction>)rewritten!).ToList();
+                    }
+                    catch (TargetInvocationException ex) when (ex.InnerException is InvalidOperationException)
+                    {
+                        ResetConfiguration();
+                        return ThirdPartyCompatibilityResult.CreateTargetChanged(ModuleId, DisplayName, PackageId,
+                            ex.InnerException!.Message, target);
+                    }
+
+                    attempted = true;
+                    harmony.Patch(target, transpiler: new HarmonyMethod(patch));
+                }
             }
             catch (Exception ex)
             {
@@ -123,6 +155,9 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.NewRatkin
         public override string ModuleId => "NewRatkin.WanderingTrader.Incident";
         public override string DisplayName => "鼠族游商：纯机械殖民地事件";
         protected override Type PatchType => typeof(NewRatkinWanderingTraderIncidentPatch);
+        protected override InnerTarget? InfixTarget =>
+            new InnerTarget(AccessTools.Property(typeof(MapPawns), nameof(MapPawns.FreeColonistsSpawnedCount)),
+                InnerTargetKind.Getter);
         protected override string AppliedDetail => "仅为鼠族游商事件扩展执行时的殖民者存在判断，地图上的正式玩家机械族机械师可充当殖民地成员。";
         protected override void ResetConfiguration() => NewRatkinWanderingTraderIncidentPatch.Reset();
 
