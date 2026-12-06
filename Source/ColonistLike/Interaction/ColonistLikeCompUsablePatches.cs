@@ -313,12 +313,8 @@ namespace MAP_MechanoidMechanitor
             "[MAP-机械族机械师] ColonistLikeCompUsablePatches：";
 
         private const int ErrorKeyTargetMethodNotFound = 879345405;
-        private const int ErrorKeyResolveFailed = 879345406;
-        private const int ErrorKeyMatchCount = 879345407;
-        private const int ErrorKeyExpandFailed = 879345408;
 
         private static MethodInfo? cachedValidateTargetMethod;
-        private static MethodInfo? cachedCanBeUsedByMethod;
 
         private static MethodBase? TargetMethod()
         {
@@ -353,168 +349,21 @@ namespace MAP_MechanoidMechanitor
             return cachedValidateTargetMethod;
         }
 
-        private static MethodInfo? GetCanBeUsedByMethod()
+        [HarmonyInfix(typeof(Pawn), nameof(Pawn.IsPlayerControlled), InnerTargetKind.Getter)]
+        [HarmonyPostfix]
+        public static void Postfix(
+            [HarmonyOuter] CompUsable? __instance,
+            [HarmonyOuter, HarmonyArgument(0)] LocalTargetInfo target,
+            ref bool __result)
         {
-            if (cachedCanBeUsedByMethod != null)
-            {
-                return cachedCanBeUsedByMethod;
-            }
-
-            cachedCanBeUsedByMethod = AccessTools.Method(
-                typeof(CompUsable),
-                nameof(CompUsable.CanBeUsedBy),
-                new[] { typeof(Pawn), typeof(bool), typeof(bool) });
-
-            return cachedCanBeUsedByMethod;
-        }
-
-        private static bool IsPlayerControlledOrAuthorizedCompUsableUser(
-            Pawn pawn,
-            CompUsable usable)
-        {
-            return pawn.IsPlayerControlled
-                || ColonistLikeCompUsableUtility.IsAuthorizedMechanicalCompUsableUser(
-                    pawn,
-                    usable);
-        }
-
-        [HarmonyTranspiler]
-        public static IEnumerable<CodeInstruction> Transpiler(
-            IEnumerable<CodeInstruction> instructions)
-        {
-            List<CodeInstruction> codes = new List<CodeInstruction>(instructions);
-
-            MethodInfo? isPlayerControlledGetter = AccessTools.PropertyGetter(
-                typeof(Pawn),
-                nameof(Pawn.IsPlayerControlled));
-            MethodInfo? canBeUsedByMethod = GetCanBeUsedByMethod();
-            MethodInfo? helperMethod = AccessTools.Method(
-                typeof(Patch_CompUsable_ValidateTarget_ColonistLikeMechanoid),
-                nameof(IsPlayerControlledOrAuthorizedCompUsableUser));
-
-            if (isPlayerControlledGetter == null
-                || canBeUsedByMethod == null
-                || helperMethod == null)
-            {
-                Log.ErrorOnce(
-                    $"{LogPrefix}无法解析使用者目标门控相关方法，补丁未应用。",
-                    ErrorKeyResolveFailed);
-                return codes;
-            }
-
-            if (!TryFindUniquePlayerControlledGateAnchor(
-                    codes,
-                    isPlayerControlledGetter,
-                    canBeUsedByMethod,
-                    out int getterIndex,
-                    out int matchCount))
-            {
-                Log.ErrorOnce(
-                    $"{LogPrefix}CompUsable.ValidateTarget 中 Pawn.IsPlayerControlled 语义锚点预期仅 1 处，实际找到 {matchCount} 处，补丁未应用。",
-                    ErrorKeyMatchCount);
-                return codes;
-            }
-
-            if (!TryExpandPlayerControlledGetter(codes, getterIndex, helperMethod))
-            {
-                Log.ErrorOnce(
-                    $"{LogPrefix}无法安全扩展 IsPlayerControlled 值生产点（目标 属性读取方法 上存在 异常处理块），补丁未应用。",
-                    ErrorKeyExpandFailed);
-                return codes;
-            }
-
-            return codes;
-        }
-
-        private static bool TryFindUniquePlayerControlledGateAnchor(
-            List<CodeInstruction> codes,
-            MethodInfo isPlayerControlledGetter,
-            MethodInfo canBeUsedByMethod,
-            out int getterIndex,
-            out int matchCount)
-        {
-            getterIndex = -1;
-            matchCount = 0;
-
-            for (int i = 0; i < codes.Count; i++)
-            {
-                if (!codes[i].Calls(isPlayerControlledGetter)
-                    || !HasCallAfter(codes, i + 1, canBeUsedByMethod))
-                {
-                    continue;
-                }
-
-                matchCount++;
-                getterIndex = i;
-            }
-
-            return matchCount == 1;
-        }
-
-        private static bool HasCallAfter(
-            List<CodeInstruction> codes,
-            int startIndex,
-            MethodInfo method)
-        {
-            for (int i = startIndex; i < codes.Count; i++)
-            {
-                if (codes[i].Calls(method))
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        private static bool TryExpandPlayerControlledGetter(
-            List<CodeInstruction> codes,
-            int getterIndex,
-            MethodInfo helperMethod)
-        {
-            if (!CanSafelyInsertBefore(codes, getterIndex))
-            {
-                return false;
-            }
-
-            CodeInstruction getterInstruction = codes[getterIndex];
-            CodeInstruction loadUsable = new CodeInstruction(OpCodes.Ldarg_0);
-
-            // Stack before expansion: Pawn.
-            // Loading this adds CompUsable -> Pawn, CompUsable.
-            TransferEntryLabels(getterInstruction, loadUsable);
-            codes.Insert(getterIndex, loadUsable);
-
-            CodeInstruction helperCall = codes[getterIndex + 1];
-            helperCall.opcode = OpCodes.Call;
-            helperCall.operand = helperMethod;
-
-            return true;
-        }
-
-        private static void TransferEntryLabels(
-            CodeInstruction source,
-            CodeInstruction target)
-        {
-            if (source.labels.Count == 0)
+            if (__result || __instance == null || target.Pawn == null)
             {
                 return;
             }
 
-            target.labels.AddRange(source.labels);
-            source.labels.Clear();
-        }
-
-        private static bool CanSafelyInsertBefore(
-            List<CodeInstruction> codes,
-            int insertIndex)
-        {
-            if (insertIndex < 0 || insertIndex >= codes.Count)
-            {
-                return false;
-            }
-
-            return codes[insertIndex].blocks.Count == 0;
+            __result = ColonistLikeCompUsableUtility.IsAuthorizedMechanicalCompUsableUser(
+                target.Pawn,
+                __instance);
         }
     }
 }
