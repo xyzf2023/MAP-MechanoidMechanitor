@@ -14,31 +14,15 @@ namespace MAP_MechanoidMechanitor
     [HarmonyPatch(typeof(IncidentWorker), nameof(IncidentWorker.CanFireNow))]
     internal static class WheelOfFateHerdMigrationBiomes
     {
-        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        [HarmonyInfix(typeof(IncidentDef), nameof(IncidentDef.allowedBiomes), InnerTargetKind.FieldRead)]
+        [HarmonyPostfix]
+        private static void Postfix(IncidentDef? __instance, ref List<BiomeDef>? __result)
         {
-            var codes = instructions.ToList();
-            var field = AccessTools.Field(typeof(IncidentDef), nameof(IncidentDef.allowedBiomes));
-            var getter = AccessTools.Method(typeof(WheelOfFateHerdMigrationBiomes), nameof(AllowedBiomes));
-            if (field == null || getter == null || codes.Count(code => code.LoadsField(field)) != 2)
+            if (__instance?.defName == "HerdMigration"
+                && GameComponent_WheelOfFateThemes.Current?.ActiveTheme?.ignoreHerdMigrationAllowedBiomes == true)
             {
-                Log.Warning("[MAP-机械族机械师] 旅行热：动物迁徙白名单读取结构不符，已跳过补丁。");
-                return codes;
+                __result = null;
             }
-            foreach (CodeInstruction code in codes)
-            {
-                if (!code.LoadsField(field)) continue;
-                // 原位替换，保留分支标签和异常块边界。
-                code.opcode = OpCodes.Call;
-                code.operand = getter;
-            }
-            return codes;
-        }
-
-        private static List<BiomeDef>? AllowedBiomes(IncidentDef incident)
-        {
-            return incident.defName == "HerdMigration"
-                && GameComponent_WheelOfFateThemes.Current?.ActiveTheme?.ignoreHerdMigrationAllowedBiomes == true
-                ? null : incident.allowedBiomes;
         }
     }
 
