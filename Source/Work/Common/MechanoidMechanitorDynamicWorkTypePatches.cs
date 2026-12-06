@@ -16,20 +16,16 @@ namespace MAP_MechanoidMechanitor
     {
         private const string LogPrefix = "[MAP-机械族机械师] 动态工作类别：";
         private const int ResolveErrorKey = 0x574B_0101;
-        private const int StructureErrorKey = 0x574B_0102;
         private static MethodInfo? targetMethod;
         private static readonly FieldInfo? RaceWorkTypesField = AccessTools.Field(
             typeof(RaceProperties), nameof(RaceProperties.mechEnabledWorkTypes));
         private static readonly MethodInfo? ContainsMethod = AccessTools.Method(
             typeof(List<WorkTypeDef>), nameof(List<WorkTypeDef>.Contains),
             new[] { typeof(WorkTypeDef) });
-        private static readonly MethodInfo? HelperMethod = AccessTools.Method(
-            typeof(MechWorkTypeAuthorizationUtility),
-            nameof(MechWorkTypeAuthorizationUtility.RaceProfileAllowsWorkType));
 
         private static bool Prepare()
         {
-            if (RaceWorkTypesField == null || ContainsMethod == null || HelperMethod == null)
+            if (RaceWorkTypesField == null || ContainsMethod == null)
             {
                 Log.ErrorOnce($"{LogPrefix}无法解析种族列表或工作资格方法，补丁未应用。", ResolveErrorKey);
                 return false;
@@ -107,24 +103,27 @@ namespace MAP_MechanoidMechanitor
             return fieldCount == 1 ? callIndex : -1;
         }
 
-        [HarmonyTranspiler]
-        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        [HarmonyInfix(typeof(List<WorkTypeDef>), nameof(List<WorkTypeDef>.Contains),
+            typeof(WorkTypeDef))]
+        [HarmonyPostfix]
+        private static void Postfix(
+            List<WorkTypeDef>? __instance,
+            [HarmonyArgument(0)] WorkTypeDef workType,
+            [HarmonyOuter, HarmonyArgument("__instance")] Pawn? pawn,
+            ref bool __result)
         {
-            List<CodeInstruction> codes = new List<CodeInstruction>(instructions);
-            int callIndex = FindRaceProfileContains(codes);
-            if (callIndex < 0 || HelperMethod == null)
+            if (__result
+                || pawn == null
+                || __instance == null
+                || !ReferenceEquals(__instance, pawn.RaceProps?.mechEnabledWorkTypes))
             {
-                Log.ErrorOnce($"{LogPrefix}种族列表判断结构已变化，补丁未应用。", StructureErrorKey);
-                return codes;
+                return;
             }
 
-            CodeInstruction loadPawn = new CodeInstruction(OpCodes.Ldarg_0);
-            loadPawn.labels.AddRange(codes[callIndex].labels);
-            codes[callIndex].labels.Clear();
-            codes[callIndex].opcode = OpCodes.Call;
-            codes[callIndex].operand = HelperMethod;
-            codes.Insert(callIndex, loadPawn);
-            return codes;
+            __result = MechWorkTypeAuthorizationUtility.RaceProfileAllowsWorkType(
+                __instance,
+                workType,
+                pawn);
         }
     }
 }
