@@ -54,16 +54,16 @@ namespace MAP_MechanoidMechanitor
         nameof(CaravanExitMapUtility.CanExitMapAndJoinOrCreateCaravanNow))]
     public static class MAPCaravanExitMap_CanExitMapAndJoinOrCreateCaravanNow_Patch
     {
-        private const int ErrorKeyMatchCount = 879347001;
-
-        [HarmonyTranspiler]
-        public static IEnumerable<CodeInstruction> Transpiler(
-            IEnumerable<CodeInstruction> instructions)
+        [HarmonyInfix(typeof(Pawn), nameof(Pawn.IsColonist), InnerTargetKind.Getter)]
+        [HarmonyPostfix]
+        public static void Postfix(Pawn? __instance, ref bool __result)
         {
-            return MAPCaravanExitMapTranspilerUtility.ReplaceSingleIsColonistCall(
-                instructions,
-                nameof(CaravanExitMapUtility.CanExitMapAndJoinOrCreateCaravanNow),
-                ErrorKeyMatchCount);
+            if (__result || __instance == null)
+            {
+                return;
+            }
+
+            __result = MAPTravelUtility.IsColonistOrEligibleMechanoidMechanitor(__instance);
         }
     }
 
