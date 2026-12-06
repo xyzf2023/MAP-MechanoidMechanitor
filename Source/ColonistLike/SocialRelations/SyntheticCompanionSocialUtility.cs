@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Reflection;
-using System.Reflection.Emit;
 using HarmonyLib;
 using RimWorld;
 using UnityEngine;
@@ -58,47 +57,62 @@ namespace MAP_MechanoidMechanitor
         private static float Weight(Pawn first, Pawn second, InteractionDef interaction) =>
             CanTalk(first, second, interaction) ? Mathf.Max(0f, interaction.Worker.RandomSelectionWeight(first, second)) : 0f;
 
-        // 仅缺少技能的模块伴侣交谈跳过经验；有技能时完全沿用原版 Learn。
-        public static void LearnInteractionSkill(Pawn_SkillTracker? skills, SkillDef skill, float xp,
-            bool direct, bool ignoreLearnRate, Pawn initiator, Pawn recipient, InteractionDef interaction)
-        {
-            if (skills == null && IsCompanionInteraction(interaction)
-                && SyntheticCompanionRelationshipUtility.IsProtectedPair(initiator, recipient)) return;
-            skills!.Learn(skill, xp, direct, ignoreLearnRate);
-        }
-
         [HarmonyPatch(typeof(Pawn_InteractionsTracker), nameof(Pawn_InteractionsTracker.TryInteractWith))]
         public static class InteractionSkillSafety
         {
-            public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+            private static bool Prepare()
             {
-                var codes = new List<CodeInstruction>(instructions);
-                MethodInfo learn = AccessTools.Method(typeof(Pawn_SkillTracker), nameof(Pawn_SkillTracker.Learn),
+                MethodInfo? target = AccessTools.Method(
+                    typeof(Pawn_InteractionsTracker),
+                    nameof(Pawn_InteractionsTracker.TryInteractWith));
+                MethodInfo? learn = AccessTools.Method(
+                    typeof(Pawn_SkillTracker),
+                    nameof(Pawn_SkillTracker.Learn),
                     new[] { typeof(SkillDef), typeof(float), typeof(bool), typeof(bool) });
-                MethodInfo safeLearn = AccessTools.Method(typeof(SyntheticCompanionSocialUtility), nameof(LearnInteractionSkill));
-                FieldInfo pawnField = AccessTools.Field(typeof(Pawn_InteractionsTracker), "pawn");
-                int calls = codes.FindAll(code => code.Calls(learn)).Count;
+                if (target == null || learn == null)
+                {
+                    skillSafetyReady = false;
+                    Log.Error("[MAP-机械族机械师] 伴侣交谈的技能经验补丁缺少目标成员；无技能机械体暂停发起交谈。");
+                    return false;
+                }
+
+                int calls = 0;
+                foreach (CodeInstruction code in PatchProcessor.GetOriginalInstructions(target))
+                {
+                    if (code.Calls(learn))
+                    {
+                        calls++;
+                    }
+                }
+
                 skillSafetyReady = calls == 2;
                 if (!skillSafetyReady)
                 {
                     Log.Error("[MAP-机械族机械师] 伴侣交谈的技能经验补丁结构变化；无技能机械体暂停发起交谈。");
-                    foreach (CodeInstruction code in codes) yield return code;
-                    yield break;
+                    return false;
                 }
-                // 保持原版方法整体，包括记忆、互动 Worker、气泡、记录及时间更新。
-                for (int i = 0; i < codes.Count; i++)
+
+                return true;
+            }
+
+            // 仅缺少技能的模块伴侣交谈跳过经验；有技能时完全沿用原版 Learn。
+            [HarmonyInfix(typeof(Pawn_SkillTracker), nameof(Pawn_SkillTracker.Learn),
+                typeof(SkillDef), typeof(float), typeof(bool), typeof(bool))]
+            [HarmonyPrefix]
+            public static bool Prefix(
+                Pawn_SkillTracker? __instance,
+                [HarmonyOuter] Pawn ___pawn,
+                [HarmonyOuter, HarmonyArgument(0)] Pawn recipient,
+                [HarmonyOuter, HarmonyArgument(1)] InteractionDef intDef)
+            {
+                if (__instance == null
+                    && IsCompanionInteraction(intDef)
+                    && SyntheticCompanionRelationshipUtility.IsProtectedPair(___pawn, recipient))
                 {
-                    CodeInstruction code = codes[i];
-                    if (!code.Calls(learn)) { yield return code; continue; }
-                    // 沿用原指令的标签/异常块，分支仍从附加参数的第一条指令进入。
-                    code.opcode = OpCodes.Ldarg_0;
-                    code.operand = null;
-                    yield return code;
-                    yield return new CodeInstruction(OpCodes.Ldfld, pawnField);
-                    yield return new CodeInstruction(OpCodes.Ldarg_1);
-                    yield return new CodeInstruction(OpCodes.Ldarg_2);
-                    yield return new CodeInstruction(OpCodes.Call, safeLearn);
+                    return false;
                 }
+
+                return true;
             }
         }
     }
