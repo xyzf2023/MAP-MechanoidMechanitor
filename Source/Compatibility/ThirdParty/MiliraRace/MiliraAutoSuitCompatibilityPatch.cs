@@ -27,12 +27,10 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.MiliraRace
                 && MechanoidMechanitorRoleUtility.IsMechanoidMechanitor(pawn);
         }
 
-        public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        internal static void ValidateStructure(IEnumerable<CodeInstruction> instructions)
         {
             MethodInfo? getter = AccessTools.PropertyGetter(typeof(Pawn), nameof(Pawn.IsColonist));
-            MethodInfo? helper = AccessTools.DeclaredMethod(typeof(MiliraAutoSuitCompatibilityPatch),
-                nameof(IsColonistOrAuthorizedMechanitor), new[] { typeof(Pawn) });
-            if (getter == null || helper == null || !helper.IsStatic || helper.ReturnType != typeof(bool))
+            if (getter == null)
                 throw new InvalidOperationException("米莉安自动换装：无法解析操作者身份判断。");
 
             List<CodeInstruction> codes = new List<CodeInstruction>(instructions);
@@ -51,13 +49,17 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.MiliraRace
             while (pawnLoad >= 0 && codes[pawnLoad].opcode == OpCodes.Nop) pawnLoad--;
             if (pawnLoad < 0 || codes[pawnLoad].opcode != OpCodes.Ldarg_1)
                 throw new InvalidOperationException("米莉安自动换装：身份判断不再直接读取工作者参数。");
-            if (codes[match].blocks.Count > 0)
-                throw new InvalidOperationException("米莉安自动换装：身份判断位于异常块边界。");
+        }
 
-            // 输入输出与原 getter 完全一致，保留全部目标、禁止及预留判断。
-            codes[match].opcode = OpCodes.Call;
-            codes[match].operand = helper;
-            return codes;
+        public static void Postfix(
+            Pawn? __instance,
+            [HarmonyOuter, HarmonyArgument(0)] Pawn? pawn,
+            ref bool __result)
+        {
+            if (__result || __instance == null || __instance != pawn)
+                return;
+
+            __result = IsColonistOrAuthorizedMechanitor(__instance);
         }
     }
 }

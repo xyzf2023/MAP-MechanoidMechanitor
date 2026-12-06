@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
 using HarmonyLib;
 using RimWorld;
@@ -22,7 +20,8 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.MiliraRace
                 return ThirdPartyCompatibilityResult.CreateInactive(ModuleId, DisplayName, PackageId);
 
             MethodInfo? target = null;
-            MethodInfo? transpiler = null;
+            MethodInfo? postfix = null;
+            PropertyInfo? isColonistProp = null;
             bool attempted = false;
             try
             {
@@ -36,16 +35,14 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.MiliraRace
                         || target.ContainsGenericParameters || !typeof(WorkGiver_Scanner).IsAssignableFrom(target.DeclaringType))
                         throw new InvalidOperationException("米莉安自动换装 HasJob 不再是预期的公开工作检查方法。");
 
-                    transpiler = AccessTools.DeclaredMethod(typeof(MiliraAutoSuitCompatibilityPatch),
-                        nameof(MiliraAutoSuitCompatibilityPatch.Transpiler),
-                        new[] { typeof(IEnumerable<CodeInstruction>) });
-                    if (transpiler == null || !transpiler.IsStatic
-                        || transpiler.ReturnType != typeof(IEnumerable<CodeInstruction>))
-                        throw new InvalidOperationException("无法解析米莉安自动换装兼容 Transpiler。");
+                    isColonistProp = AccessTools.Property(typeof(Pawn), nameof(Pawn.IsColonist));
+                    postfix = AccessTools.DeclaredMethod(typeof(MiliraAutoSuitCompatibilityPatch),
+                        nameof(MiliraAutoSuitCompatibilityPatch.Postfix));
+                    if (isColonistProp == null || postfix == null || !postfix.IsStatic)
+                        throw new InvalidOperationException("无法解析米莉安自动换装兼容 Infix 补丁。");
 
-                    // 安装前核对原始指令；Harmony 后续重建时仍由 Transpiler 再次校验。
-                    MiliraAutoSuitCompatibilityPatch.Transpiler(
-                        PatchProcessor.GetOriginalInstructions(target)).ToList();
+                    MiliraAutoSuitCompatibilityPatch.ValidateStructure(
+                        PatchProcessor.GetOriginalInstructions(target));
                 }
                 catch (InvalidOperationException ex)
                 {
@@ -55,15 +52,20 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.MiliraRace
                 }
 
                 attempted = true;
-                harmony.Patch(target!, transpiler: new HarmonyMethod(transpiler));
+                PatchProcessor processor = harmony.CreateProcessor(target!);
+                processor.AddInnerPostfix(new HarmonyMethod(postfix)
+                {
+                    innerTarget = new InnerTarget(isColonistProp, InnerTargetKind.Getter)
+                });
+                processor.Patch();
                 MiliraAutoSuitCompatibilityPatch.Enabled = true;
             }
             catch (Exception ex)
             {
                 MiliraAutoSuitCompatibilityPatch.Enabled = false;
-                if (attempted && target != null && transpiler != null)
+                if (attempted && target != null && postfix != null)
                 {
-                    try { harmony.Unpatch(target, transpiler); }
+                    try { harmony.Unpatch(target, postfix); }
                     catch { /* 保留原始异常，只回滚本模块。 */ }
                 }
                 return ThirdPartyCompatibilityResult.CreateFailed(
