@@ -191,9 +191,22 @@ namespace MAP_MechanoidMechanitor
     [HarmonyPatch(typeof(CompShuttle), nameof(CompShuttle.IsAllowedNow))]
     internal static class MAPLendShuttleAllowedNowPatch
     {
-        [HarmonyTranspiler]
-        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase __originalMethod)
-            => MAPLendShuttleUtility.ReplaceIdentityCheck(instructions, __originalMethod, false, false);
+        private static bool Prepare()
+            => MAPLendShuttleUtility.ValidateIdentityCheck(
+                AccessTools.Method(typeof(CompShuttle), nameof(CompShuttle.IsAllowedNow)), false);
+
+        [HarmonyInfix(typeof(Pawn), nameof(Pawn.IsColonist), InnerTargetKind.Getter)]
+        [HarmonyPostfix]
+        private static void Postfix(
+            Pawn? __instance,
+            [HarmonyOuter, HarmonyArgument("__instance")] CompShuttle? shuttle,
+            ref bool __result)
+        {
+            if (!__result && MAPLendShuttleUtility.IsSupportedLendPassenger(__instance, shuttle))
+            {
+                __result = true;
+            }
+        }
     }
 
     [HarmonyPatch(typeof(CompShuttle), "get_ContainedColonistCount")]
