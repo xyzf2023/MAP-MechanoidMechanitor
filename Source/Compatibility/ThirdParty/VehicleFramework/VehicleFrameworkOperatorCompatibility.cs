@@ -60,23 +60,29 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.VehicleFramework
                     || target.IsGenericMethod || target.GetMethodBody() == null)
                     return Changed("VF 公开静态 Boolean CanOperateRole(Pawn, HandlingType) 签名不再唯一或没有方法体。", target);
 
-                // 游戏安装模块时预检原始 IL，安装时再次校验；不执行目标方法。
+                // 游戏安装模块时预检原始 IL；不执行目标方法。
                 try
                 {
-                    VehicleFrameworkOperatorPatch.Transpiler(PatchProcessor.GetOriginalInstructions(target));
+                    VehicleFrameworkOperatorPatch.ValidateStructure(PatchProcessor.GetOriginalInstructions(target));
                 }
                 catch (InvalidOperationException ex)
                 {
                     return Changed(ex.Message, target);
                 }
 
+                PropertyInfo? isColonyMechProp = AccessTools.Property(typeof(Pawn), nameof(Pawn.IsColonyMech));
                 patch = AccessTools.DeclaredMethod(typeof(VehicleFrameworkOperatorPatch),
-                    nameof(VehicleFrameworkOperatorPatch.Transpiler), new[] { typeof(IEnumerable<CodeInstruction>) });
-                if (patch == null || !patch.IsStatic || patch.ReturnType != typeof(IEnumerable<CodeInstruction>))
-                    throw new MissingMethodException(nameof(VehicleFrameworkOperatorPatch.Transpiler));
+                    nameof(VehicleFrameworkOperatorPatch.Postfix));
+                if (isColonyMechProp == null || patch == null || !patch.IsStatic)
+                    throw new MissingMethodException(nameof(VehicleFrameworkOperatorPatch.Postfix));
 
                 attempted = true;
-                harmony.Patch(target, transpiler: new HarmonyMethod(patch));
+                PatchProcessor processor = harmony.CreateProcessor(target);
+                processor.AddInnerPostfix(new HarmonyMethod(patch)
+                {
+                    innerTarget = new InnerTarget(isColonyMechProp, InnerTargetKind.Getter)
+                });
+                processor.Patch();
                 VehicleFrameworkOperatorPatch.Enabled = true;
                 return ThirdPartyCompatibilityResult.CreateApplied(ModuleId, DisplayName, PackageId,
                     "仅扩展驾驶／炮手资格中的殖民地机械体排除；正式登记且当前可操纵的玩家机械师继续接受 VF 全部其他检查。");

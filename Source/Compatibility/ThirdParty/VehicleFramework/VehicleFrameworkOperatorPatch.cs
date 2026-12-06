@@ -35,16 +35,13 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.VehicleFramework
                 && MechanitorUtility.CanDraftMech(pawn).Accepted);
         }
 
-        internal static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        internal static void ValidateStructure(IEnumerable<CodeInstruction> instructions)
         {
             List<CodeInstruction> codes = new List<CodeInstruction>(instructions);
             MethodInfo? mechGetter = AccessTools.PropertyGetter(typeof(Pawn), nameof(Pawn.IsColonyMech));
             MethodInfo? prisonerGetter = AccessTools.PropertyGetter(typeof(Pawn), nameof(Pawn.IsPrisoner));
-            MethodInfo? helper = AccessTools.DeclaredMethod(typeof(VehicleFrameworkOperatorPatch),
-                nameof(IsColonyMechWithoutOperatorAuthorization), new[] { typeof(Pawn), typeof(int) });
-            if (mechGetter == null || prisonerGetter == null || helper == null
-                || !helper.IsStatic || helper.ReturnType != typeof(bool))
-                throw new InvalidOperationException("VF 操作资格：无法解析机械体、囚犯判断或兼容 helper。");
+            if (mechGetter == null || prisonerGetter == null)
+                throw new InvalidOperationException("VF 操作资格：无法解析机械体或囚犯判断。");
 
             List<int> significant = new List<int>();
             int mechCount = 0, prisonerCount = 0, match = -1;
@@ -96,12 +93,15 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.VehicleFramework
             if (mechCount != 1 || prisonerCount != 1 || match < 0)
                 throw new InvalidOperationException(
                     $"VF 操作资格：身份拒绝块不再唯一或结构变化（机械体 {mechCount}，囚犯 {prisonerCount}）。");
+        }
 
-            // 仅向原 getter 的 Pawn 参数补入角色枚举；其余指令、分支和元数据保持原样。
-            codes[match].opcode = OpCodes.Call;
-            codes[match].operand = helper;
-            codes.Insert(match, new CodeInstruction(OpCodes.Ldarg_1));
-            return codes;
+        internal static void Postfix(
+            Pawn? __instance,
+            [HarmonyOuter, HarmonyArgument(1)] object? handlingType,
+            ref bool __result)
+        {
+            if (!__result || __instance == null || handlingType == null) return;
+            __result = IsColonyMechWithoutOperatorAuthorization(__instance, Convert.ToInt32(handlingType));
         }
 
         private static bool IsBranchTrue(CodeInstruction code) =>
