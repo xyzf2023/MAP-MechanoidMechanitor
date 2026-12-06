@@ -183,8 +183,17 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.RimSkyBlock
                 infixTarget: isColonistTarget));
             bindings.Add(new PatchBinding(valid!, patchType, nameof(RimSkyBlockCoronationPatch.EligibilityPostfix),
                 infixTarget: isColonistTarget));
+            PropertyInfo? ritualCandidatesProp = AccessTools.Property(typeof(MapPawns),
+                nameof(MapPawns.FreeColonistsAndPrisonersSpawned));
+            if (ritualCandidatesProp == null)
+            {
+                failure = "无法解析 MapPawns.FreeColonistsAndPrisonersSpawned 属性。";
+                return false;
+            }
             bindings.Add(new PatchBinding(filters[0], patchType, nameof(RimSkyBlockCoronationPatch.FilterTranspiler)));
-            bindings.Add(new PatchBinding(ritualCandidates, patchType, nameof(RimSkyBlockCoronationPatch.RitualCandidatesTranspiler)));
+            bindings.Add(new PatchBinding(ritualCandidates, patchType,
+                nameof(RimSkyBlockCoronationPatch.RitualCandidatesPostfix),
+                infixTarget: new InnerTarget(ritualCandidatesProp, InnerTargetKind.Getter)));
             return true;
         }
     }

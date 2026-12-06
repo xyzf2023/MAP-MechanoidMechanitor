@@ -22,13 +22,17 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.RimSkyBlock
             __result = RimSkyBlockCompatibilityUtility.CanReceiveTitle(__instance);
         }
 
-        public static IEnumerable<CodeInstruction> RitualCandidatesTranspiler(IEnumerable<CodeInstruction> instructions)
+        public static void RitualCandidatesPostfix(
+            MapPawns? __instance,
+            [HarmonyOuter, HarmonyArgument(0)] Precept_Ritual? ritual,
+            ref List<Pawn> __result)
         {
-            // static CreateRitualRoleAssignments 的第 0 参数是仪式；在筛选之前补充来源，
-            // 后续原版 PawnNotAssignableReason、角色权限和空岛 filter 仍全部执行。
-            return ReplaceGetter(instructions,
-                AccessTools.PropertyGetter(typeof(MapPawns), nameof(MapPawns.FreeColonistsAndPrisonersSpawned)),
-                nameof(RitualCandidates), true);
+            if (__instance == null) return;
+            // 原版方法共用，但新增候选严格限制在空岛加冕，不改变其他仪式的候选来源。
+            if (ritual?.def?.defName == RimSkyBlockCompatibilityUtility.CoronationDefName)
+            {
+                __result = RimSkyBlockCompatibilityUtility.AppendMapMechanitors(__result, __instance, true);
+            }
         }
 
         public static IEnumerable<CodeInstruction> FilterTranspiler(IEnumerable<CodeInstruction> instructions)
@@ -57,60 +61,9 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.RimSkyBlock
             return codes;
         }
 
-        private static IEnumerable<CodeInstruction> ReplaceGetter(
-            IEnumerable<CodeInstruction> instructions, MethodInfo getter, string helperName, bool loadRitual)
-        {
-            List<CodeInstruction> codes = new List<CodeInstruction>(instructions);
-            MethodInfo helper = AccessTools.Method(typeof(RimSkyBlockCoronationPatch), helperName);
-            if (getter == null || helper == null)
-                throw new InvalidOperationException("空岛加冕：无法解析 属性读取方法 或兼容方法。");
-
-            int match = -1;
-            for (int i = 0; i < codes.Count; i++)
-            {
-                if (!codes[i].Calls(getter)) continue;
-                if (match >= 0 || codes[i].blocks.Count != 0)
-                    throw new InvalidOperationException($"空岛加冕：{getter.Name} 不唯一或位于异常块边界。");
-                match = i;
-            }
-            if (match < 0) throw new InvalidOperationException($"空岛加冕：未找到 {getter.Name}。");
-
-            CodeInstruction call = codes[match];
-            if (loadRitual)
-            {
-                CodeInstruction load = new CodeInstruction(OpCodes.Ldarg_0);
-                load.labels.AddRange(call.labels);
-                call.labels.Clear();
-                codes.Insert(match, load);
-            }
-            call.opcode = OpCodes.Call;
-            call.operand = helper;
-            return codes;
-        }
-
-        private static List<Pawn> Candidates(MapPawns mapPawns)
-        {
-            return RimSkyBlockCompatibilityUtility.AppendMapMechanitors(
-                mapPawns.FreeColonists, mapPawns, false);
-        }
-
-        private static bool IsColonistOrMechanicalRoyal(Pawn pawn)
-        {
-            return pawn.IsColonist || RimSkyBlockCompatibilityUtility.CanReceiveTitle(pawn);
-        }
-
         private static bool IsHumanlikeOrRitualMechanitor(Pawn pawn)
         {
             return pawn.RaceProps.Humanlike || RimSkyBlockCompatibilityUtility.CanParticipateInRitual(pawn);
-        }
-
-        private static List<Pawn> RitualCandidates(MapPawns mapPawns, Precept_Ritual? ritual)
-        {
-            List<Pawn> source = mapPawns.FreeColonistsAndPrisonersSpawned;
-            // 原版方法共用，但新增候选严格限制在空岛加冕，不改变其他仪式的候选来源。
-            return ritual?.def?.defName == RimSkyBlockCompatibilityUtility.CoronationDefName
-                ? RimSkyBlockCompatibilityUtility.AppendMapMechanitors(source, mapPawns, true)
-                : source;
         }
     }
 }
