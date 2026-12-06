@@ -1,6 +1,4 @@
-using System.Collections.Generic;
 using System.Reflection;
-using System.Reflection.Emit;
 using HarmonyLib;
 using RimWorld;
 using UnityEngine;
@@ -32,34 +30,6 @@ namespace MAP_MechanoidMechanitor
             return ModsConfig.IdeologyActive
                 && MechanoidMechanitorIdeologyAdaptationUtility
                     .CanServeAsIdeologyRoleOrRitualParticipant(pawn);
-        }
-
-        private static IEnumerable<CodeInstruction> RelaxFirstIsFreeNonSlaveColonist(
-            IEnumerable<CodeInstruction> instructions)
-        {
-            MethodInfo original = AccessTools.PropertyGetter(
-                typeof(Pawn),
-                nameof(Pawn.IsFreeNonSlaveColonist));
-            MethodInfo replacement = AccessTools.Method(
-                typeof(MechanoidMechanitorIdeologyRolePatches),
-                nameof(IsFreeColonistOrFullMechanitor));
-
-            bool replaced = false;
-            foreach (CodeInstruction instruction in instructions)
-            {
-                if (!replaced && instruction.Calls(original))
-                {
-                    yield return new CodeInstruction(OpCodes.Call, replacement)
-                    {
-                        labels = instruction.labels,
-                        blocks = instruction.blocks
-                    };
-                    replaced = true;
-                    continue;
-                }
-
-                yield return instruction;
-            }
         }
 
         [HarmonyPatch]
@@ -150,11 +120,17 @@ namespace MAP_MechanoidMechanitor
             nameof(RitualRoleIdeoRoleChanger.AppliesToPawn))]
         public static class Patch_RitualRoleIdeoRoleChanger_AppliesToPawn
         {
-            [HarmonyTranspiler]
-            public static IEnumerable<CodeInstruction> Transpiler(
-                IEnumerable<CodeInstruction> instructions)
+            [HarmonyInfix(typeof(Pawn), nameof(Pawn.IsFreeNonSlaveColonist),
+                InnerTargetKind.Getter, Positions = new[] { 1 })]
+            [HarmonyPostfix]
+            public static void Postfix(Pawn? __instance, ref bool __result)
             {
-                return RelaxFirstIsFreeNonSlaveColonist(instructions);
+                if (__result || __instance == null)
+                {
+                    return;
+                }
+
+                __result = IsFreeColonistOrFullMechanitor(__instance);
             }
         }
 
