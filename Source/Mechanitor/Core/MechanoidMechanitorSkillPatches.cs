@@ -172,37 +172,17 @@ namespace MAP_MechanoidMechanitor
         new Type[] { typeof(Pawn), typeof(IntVec3), typeof(bool) })]
     public static class MechanoidMechanitorSowingSkillRecordPatch
     {
-        [HarmonyTranspiler]
-        public static IEnumerable<CodeInstruction> Transpiler(
-            IEnumerable<CodeInstruction> instructions)
+        [HarmonyInfix(typeof(RaceProperties), nameof(RaceProperties.mechFixedSkillLevel),
+            InnerTargetKind.FieldRead)]
+        [HarmonyPostfix]
+        public static void Postfix(
+            [HarmonyOuter, HarmonyArgument(0)] Pawn pawn,
+            ref int __result)
         {
-            List<CodeInstruction> codes = new List<CodeInstruction>(instructions);
-            FieldInfo? mechSkillField = MechanoidMechanitorSkillPatchIL.MechFixedSkillLevelField;
-            FieldInfo? plantsSkillField =
-                AccessTools.Field(typeof(SkillDefOf), nameof(SkillDefOf.Plants));
-            MethodInfo? resolver = MechanoidMechanitorSkillPatchIL.ResolveMechSkillLevelMethod;
-            if (mechSkillField == null || plantsSkillField == null || resolver == null)
-            {
-                Log.Error($"{MechanoidMechanitorSkillPatchIL.LogPrefix}播种补丁缺少目标成员，保持原版逻辑。");
-                return codes;
-            }
-
-            List<int> matches =
-                MechanoidMechanitorSkillPatchIL.FindMechFixedSkillLoads(codes, mechSkillField);
-            if (matches.Count != 1)
-            {
-                Log.Error(
-                    $"{MechanoidMechanitorSkillPatchIL.LogPrefix}WorkGiver_GrowerSow.JobOnCell 中 mechFixedSkillLevel 预期 1 处，实际 {matches.Count} 处，保持原版逻辑。");
-                return codes;
-            }
-
-            MechanoidMechanitorSkillPatchIL.InsertResolver(
-                codes,
-                matches[0],
-                new CodeInstruction(OpCodes.Ldarg_1),
-                new CodeInstruction(OpCodes.Ldsfld, plantsSkillField),
-                resolver);
-            return codes;
+            __result = MechanoidMechanitorSkillUtility.ResolveMechSkillLevel(
+                __result,
+                pawn,
+                SkillDefOf.Plants);
         }
     }
 
