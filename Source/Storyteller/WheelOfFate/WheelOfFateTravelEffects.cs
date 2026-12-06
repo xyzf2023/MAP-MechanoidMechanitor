@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection.Emit;
 using System.Text;
 using HarmonyLib;
 using RimWorld;
@@ -53,27 +52,16 @@ namespace MAP_MechanoidMechanitor
     {
         private static bool Prepare() => ModsConfig.OdysseyActive;
 
-        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
-        {
-            var codes = instructions.ToList();
-            var cooldown = AccessTools.Method(typeof(GravshipUtility), nameof(GravshipUtility.LaunchCooldownFromQuality));
-            var apply = AccessTools.Method(typeof(WheelOfFateGravEngineCooldown), nameof(ApplyFactor));
-            if (cooldown == null || apply == null || codes.Count(code => code.Calls(cooldown)) != 1)
-            {
-                Log.Warning("[MAP-机械族机械师] 旅行热：逆重引擎发射冷却结构不符，已跳过补丁。");
-                return codes;
-            }
-            int index = codes.FindIndex(code => code.Calls(cooldown));
-            codes.Insert(index + 1, new CodeInstruction(OpCodes.Call, apply));
-            return codes;
-        }
-
-        private static float ApplyFactor(float cooldown)
+        [HarmonyInfix(typeof(GravshipUtility), nameof(GravshipUtility.LaunchCooldownFromQuality))]
+        [HarmonyPostfix]
+        private static void Postfix(ref float __result)
         {
             float factor = GameComponent_WheelOfFateThemes.Current?.ActiveTheme?.gravEngineCooldownFactor ?? 1f;
-            return ModsConfig.OdysseyActive
-                && StorytellerCompProperties_WheelOfFateRandomMain.IsFinitePositive(factor)
-                ? cooldown * factor : cooldown;
+            if (ModsConfig.OdysseyActive
+                && StorytellerCompProperties_WheelOfFateRandomMain.IsFinitePositive(factor))
+            {
+                __result *= factor;
+            }
         }
     }
 }
