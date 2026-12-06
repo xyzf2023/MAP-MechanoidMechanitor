@@ -1,7 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Reflection;
-using System.Reflection.Emit;
 using HarmonyLib;
 using RimWorld;
 using Verse;
@@ -27,42 +24,11 @@ namespace MAP_MechanoidMechanitor
     [HarmonyPatch(typeof(CompMechGestatorTank), "Trigger", new[] { typeof(Map) })]
     internal static class SunBossGestatorFactionPatch
     {
-        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        [HarmonyInfix(typeof(Faction), nameof(Faction.OfMechanoids), InnerTargetKind.Getter)]
+        [HarmonyPostfix]
+        private static void Postfix([HarmonyOuter, HarmonyArgument(0)] Map map, ref Faction __result)
         {
-            List<CodeInstruction> codes = new List<CodeInstruction>(instructions);
-            MethodInfo original = AccessTools.PropertyGetter(typeof(Faction), nameof(Faction.OfMechanoids));
-            MethodInfo replacement = AccessTools.Method(typeof(SunBossFactionUtility),
-                nameof(SunBossFactionUtility.GetMechFactionForMap));
-            // 当前原版包含 Pawn 生成、Lord 查询、Lord 创建及 LordJob 构造四处查询。
-            if (codes.FindAll(code => code.Calls(original)).Count != 4)
-            {
-                Log.Error("[MAP-机械族机械师] 太阳设施培养舱派系补丁：原版出仓结构不符，保留原方法。");
-                return codes;
-            }
-
-            List<CodeInstruction> patched = new List<CodeInstruction>();
-            foreach (CodeInstruction code in codes)
-            {
-                if (code.Calls(original))
-                {
-                    // 分支目标先加载 Trigger 的地图参数，再按本地图读取派系。
-                    CodeInstruction loadMap = new CodeInstruction(OpCodes.Ldarg_1);
-                    loadMap.labels.AddRange(code.labels);
-                    code.labels.Clear();
-                    // 起始异常块随参数移动；结束异常块仍留在实际调用上。
-                    for (int i = code.blocks.Count - 1; i >= 0; i--)
-                        if (code.blocks[i].blockType != ExceptionBlockType.EndExceptionBlock)
-                        {
-                            loadMap.blocks.Insert(0, code.blocks[i]);
-                            code.blocks.RemoveAt(i);
-                        }
-                    patched.Add(loadMap);
-                    code.opcode = OpCodes.Call;
-                    code.operand = replacement;
-                }
-                patched.Add(code);
-            }
-            return patched;
+            __result = SunBossFactionUtility.GetMechFactionForMap(map);
         }
     }
 }
