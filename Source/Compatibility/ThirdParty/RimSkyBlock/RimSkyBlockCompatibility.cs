@@ -18,13 +18,16 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.RimSkyBlock
             internal readonly MethodInfo Target;
             internal readonly MethodInfo Patch;
             internal readonly bool Postfix;
+            internal readonly InnerTarget? InfixTarget;
 
-            internal PatchBinding(MethodInfo target, Type patchType, string patchName, bool postfix = false)
+            internal PatchBinding(MethodInfo target, Type patchType, string patchName,
+                bool postfix = false, InnerTarget? infixTarget = null)
             {
                 Target = target;
                 Patch = AccessTools.Method(patchType, patchName)
                     ?? throw new InvalidOperationException($"无法解析空岛兼容方法 {patchName}。");
                 Postfix = postfix;
+                InfixTarget = infixTarget;
             }
         }
 
@@ -52,9 +55,21 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.RimSkyBlock
                 foreach (PatchBinding binding in bindings)
                 {
                     attempted.Add(binding);
-                    harmony.Patch(binding.Target,
-                        postfix: binding.Postfix ? new HarmonyMethod(binding.Patch) : null,
-                        transpiler: binding.Postfix ? null : new HarmonyMethod(binding.Patch));
+                    if (binding.InfixTarget != null)
+                    {
+                        PatchProcessor processor = harmony.CreateProcessor(binding.Target);
+                        processor.AddInnerPostfix(new HarmonyMethod(binding.Patch)
+                        {
+                            innerTarget = binding.InfixTarget
+                        });
+                        processor.Patch();
+                    }
+                    else
+                    {
+                        harmony.Patch(binding.Target,
+                            postfix: binding.Postfix ? new HarmonyMethod(binding.Patch) : null,
+                            transpiler: binding.Postfix ? null : new HarmonyMethod(binding.Patch));
+                    }
                 }
             }
             catch (Exception ex)
@@ -149,7 +164,14 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.RimSkyBlock
             }
 
             Type patchType = typeof(RimSkyBlockCoronationPatch);
-            bindings.Add(new PatchBinding(candidates!, patchType, nameof(RimSkyBlockCoronationPatch.CandidateTranspiler)));
+            PropertyInfo? freeColonistsProp = AccessTools.Property(typeof(MapPawns), nameof(MapPawns.FreeColonists));
+            if (freeColonistsProp == null)
+            {
+                failure = "无法解析 MapPawns.FreeColonists 属性。";
+                return false;
+            }
+            bindings.Add(new PatchBinding(candidates!, patchType, nameof(RimSkyBlockCoronationPatch.CandidatePostfix),
+                infixTarget: new InnerTarget(freeColonistsProp, InnerTargetKind.Getter)));
             bindings.Add(new PatchBinding(request!, patchType, nameof(RimSkyBlockCoronationPatch.EligibilityTranspiler)));
             bindings.Add(new PatchBinding(valid!, patchType, nameof(RimSkyBlockCoronationPatch.EligibilityTranspiler)));
             bindings.Add(new PatchBinding(filters[0], patchType, nameof(RimSkyBlockCoronationPatch.FilterTranspiler)));

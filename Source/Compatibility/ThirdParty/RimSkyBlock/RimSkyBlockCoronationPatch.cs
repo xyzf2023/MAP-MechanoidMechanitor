@@ -10,11 +10,10 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.RimSkyBlock
 {
     internal static class RimSkyBlockCoronationPatch
     {
-        public static IEnumerable<CodeInstruction> CandidateTranspiler(IEnumerable<CodeInstruction> instructions)
+        public static void CandidatePostfix(MapPawns? __instance, ref List<Pawn> __result)
         {
-            return ReplaceGetter(instructions,
-                AccessTools.PropertyGetter(typeof(MapPawns), nameof(MapPawns.FreeColonists)),
-                nameof(Candidates), false);
+            if (__instance == null) return;
+            __result = RimSkyBlockCompatibilityUtility.AppendMapMechanitors(__result, __instance, false);
         }
 
         public static IEnumerable<CodeInstruction> EligibilityTranspiler(IEnumerable<CodeInstruction> instructions)
