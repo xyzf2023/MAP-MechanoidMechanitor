@@ -16,7 +16,7 @@ namespace MAP_MechanoidMechanitor
         public static void Postfix(
             [HarmonyOuter] CompUsable __instance,
             [HarmonyOuter, HarmonyArgument(0)] Pawn p,
-            ref HediffDef __result)
+            ref HediffDef? __result)
         {
             __result = MechanoidMechanitorImplantUtility.ResolveRequiredHediff(
                 __result,
@@ -102,7 +102,7 @@ namespace MAP_MechanoidMechanitor
         public static void Postfix(
             [HarmonyOuter] CompUseEffect_InstallImplant __instance,
             [HarmonyOuter, HarmonyArgument(0)] Pawn user,
-            ref BodyPartDef __result)
+            ref BodyPartDef? __result)
         {
             __result = MechanoidMechanitorImplantUtility.ResolveImplantBodyPart(
                 __result,
@@ -121,7 +121,7 @@ namespace MAP_MechanoidMechanitor
         public static void Postfix(
             [HarmonyOuter] CompUseEffect_InstallImplant __instance,
             [HarmonyOuter, HarmonyArgument(0)] Pawn p,
-            ref BodyPartDef __result)
+            ref BodyPartDef? __result)
         {
             __result = MechanoidMechanitorImplantUtility.ResolveImplantBodyPart(
                 __result,

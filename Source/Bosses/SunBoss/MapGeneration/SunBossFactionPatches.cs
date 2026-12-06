@@ -26,7 +26,7 @@ namespace MAP_MechanoidMechanitor
     {
         [HarmonyInfix(typeof(Faction), nameof(Faction.OfMechanoids), InnerTargetKind.Getter)]
         [HarmonyPostfix]
-        private static void Postfix([HarmonyOuter, HarmonyArgument(0)] Map map, ref Faction __result)
+        private static void Postfix([HarmonyOuter, HarmonyArgument(0)] Map map, ref Faction? __result)
         {
             __result = SunBossFactionUtility.GetMechFactionForMap(map);
         }
