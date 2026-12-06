@@ -25,14 +25,12 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.MiliraRace
             waitWithMethod = waitWith;
         }
 
-        internal static IEnumerable<CodeInstruction> TranspilerDoEffectOn(IEnumerable<CodeInstruction> instructions)
+        internal static void ValidateDoEffectOn(IEnumerable<CodeInstruction> instructions)
         {
             List<CodeInstruction> codes = new List<CodeInstruction>(instructions);
             MethodInfo? getter = AccessTools.PropertyGetter(typeof(Pawn), nameof(Pawn.IsColonistPlayerControlled));
-            MethodInfo? helper = AccessTools.DeclaredMethod(typeof(MiliraEquipmentCompatibilityPatches),
-                nameof(IsColonistOrAuthorizedMechanitor), new[] { typeof(Pawn) });
-            if (getter == null || helper == null || !helper.IsStatic || helper.ReturnType != typeof(bool))
-                throw new InvalidOperationException("Milira 换装：无法解析操作者身份 getter 或兼容 helper。");
+            if (getter == null)
+                throw new InvalidOperationException("Milira 换装：无法解析操作者身份 getter。");
 
             int index = RequireUniqueCall(codes, getter, "DoEffectOn 的操作者身份判断");
             int pawnLoad = index - 1;
@@ -40,11 +38,17 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.MiliraRace
             // DoEffectOn 实例方法的 arg1 必须仍是 user，避免上游改为检查其他 Pawn 后误扩展。
             if (pawnLoad < 0 || codes[pawnLoad].opcode != OpCodes.Ldarg_1)
                 throw new InvalidOperationException("Milira 换装：身份 getter 不再直接读取 DoEffectOn 的 user 参数。");
+        }
 
-            // 同栈输入 Pawn、输出 bool，保留原指令标签及全部后续目标、寻路和预留判断。
-            codes[index].opcode = OpCodes.Call;
-            codes[index].operand = helper;
-            return codes;
+        internal static void PostfixDoEffectOn(
+            Pawn? __instance,
+            [HarmonyOuter, HarmonyArgument(0)] Pawn? user,
+            ref bool __result)
+        {
+            if (__result || __instance == null || __instance != user)
+                return;
+
+            __result = IsColonistOrAuthorizedMechanitor(__instance);
         }
 
         internal static IEnumerable<CodeInstruction> TranspilerDressWait(IEnumerable<CodeInstruction> instructions)

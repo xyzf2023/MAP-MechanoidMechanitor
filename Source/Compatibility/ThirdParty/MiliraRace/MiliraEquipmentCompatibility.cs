@@ -17,11 +17,13 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.MiliraRace
         {
             internal readonly MethodInfo Target;
             internal readonly MethodInfo Patch;
+            internal readonly InnerTarget? InfixTarget;
 
-            internal PatchBinding(MethodInfo target, MethodInfo patch)
+            internal PatchBinding(MethodInfo target, MethodInfo patch, InnerTarget? infixTarget = null)
             {
                 Target = target;
                 Patch = patch;
+                InfixTarget = infixTarget;
             }
         }
 
@@ -47,8 +49,8 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.MiliraRace
                     foreach (PatchBinding binding in bindings)
                     {
                         IEnumerable<CodeInstruction> original = PatchProcessor.GetOriginalInstructions(binding.Target);
-                        if (binding.Patch.Name == nameof(MiliraEquipmentCompatibilityPatches.TranspilerDoEffectOn))
-                            MiliraEquipmentCompatibilityPatches.TranspilerDoEffectOn(original).ToList();
+                        if (binding.InfixTarget != null)
+                            MiliraEquipmentCompatibilityPatches.ValidateDoEffectOn(original);
                         else
                             MiliraEquipmentCompatibilityPatches.TranspilerDressWait(original).ToList();
                     }
@@ -64,7 +66,19 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.MiliraRace
                 {
                     // 将安装尝试也纳入回滚，覆盖 Harmony 在生成 wrapper 时抛出的异常。
                     attempted.Add(binding);
-                    harmony.Patch(binding.Target, transpiler: new HarmonyMethod(binding.Patch));
+                    if (binding.InfixTarget != null)
+                    {
+                        PatchProcessor processor = harmony.CreateProcessor(binding.Target);
+                        processor.AddInnerPostfix(new HarmonyMethod(binding.Patch)
+                        {
+                            innerTarget = binding.InfixTarget
+                        });
+                        processor.Patch();
+                    }
+                    else
+                    {
+                        harmony.Patch(binding.Target, transpiler: new HarmonyMethod(binding.Patch));
+                    }
                 }
                 MiliraEquipmentCompatibilityPatches.Enabled = true;
             }
@@ -90,7 +104,13 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.MiliraRace
 
         private static void ResolveBindings(ModContentPack mod, List<PatchBinding> bindings)
         {
-            MethodInfo effectPatch = ResolveTranspiler(nameof(MiliraEquipmentCompatibilityPatches.TranspilerDoEffectOn));
+            PropertyInfo? isColonistProp = AccessTools.Property(typeof(Pawn), nameof(Pawn.IsColonistPlayerControlled));
+            MethodInfo? effectPatch = AccessTools.DeclaredMethod(typeof(MiliraEquipmentCompatibilityPatches),
+                nameof(MiliraEquipmentCompatibilityPatches.PostfixDoEffectOn));
+            if (isColonistProp == null || effectPatch == null || !effectPatch.IsStatic)
+                throw new MissingMethodException(typeof(MiliraEquipmentCompatibilityPatches).FullName,
+                    nameof(MiliraEquipmentCompatibilityPatches.PostfixDoEffectOn));
+            InnerTarget effectTarget = new InnerTarget(isColonistProp, InnerTargetKind.Getter);
             Type[] effectParameters = { typeof(Pawn), typeof(Thing) };
             foreach (string typeName in new[]
             {
@@ -101,7 +121,7 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.MiliraRace
                 MethodInfo effect = ResolveInstanceMethod(mod, typeName, "DoEffectOn", typeof(void), effectParameters);
                 if (!effect.IsPublic || !typeof(CompTargetEffect).IsAssignableFrom(effect.DeclaringType))
                     throw new InvalidOperationException($"{typeName}.DoEffectOn 不再是 CompTargetEffect 的公开实例方法。");
-                bindings.Add(new PatchBinding(effect, effectPatch));
+                bindings.Add(new PatchBinding(effect, effectPatch, effectTarget));
             }
 
             MethodInfo makeToils = ResolveInstanceMethod(mod, DressDriverTypeName, "MakeNewToils",
