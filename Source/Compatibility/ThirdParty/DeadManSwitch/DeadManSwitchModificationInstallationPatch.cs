@@ -45,70 +45,18 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.DeadManSwitch
         }
 
         // 目标一：扩展 Fortified.CompTargetable_AddHediffOnTarget.DoEffect 的使用者身份门控。
-        // 仅替换方法内唯一一处 Pawn.get_IsColonistPlayerControlled 调用，保留原指令的 labels。
-        // 在 getter 调用之前插入 ldarg.0（当前 CompTargetable 实例，作为 ThingComp 传入），
-        // 使辅助方法的栈参数顺序为 (Pawn, ThingComp)。
-        internal static IEnumerable<CodeInstruction> TranspilerDoEffect(
-            IEnumerable<CodeInstruction> instructions)
+        internal static void PostfixDoEffect(
+            [HarmonyOuter] ThingComp? __instance,
+            [HarmonyOuter, HarmonyArgument(0)] Pawn? usedBy,
+            ref bool __result)
         {
-            List<CodeInstruction> codes = new List<CodeInstruction>(instructions);
-
-            MethodInfo? getter = AccessTools.PropertyGetter(
-                typeof(Pawn),
-                nameof(Pawn.IsColonistPlayerControlled));
-            MethodInfo? helper = AccessTools.Method(
-                typeof(DeadManSwitchModificationInstallationPatch),
-                nameof(IsColonistPlayerControlledOrAuthorizedDeadManSwitchMechanitor));
-
-            if (getter == null || helper == null)
+            if (__result || usedBy == null || __instance == null)
             {
-                throw new InvalidOperationException(
-                    $"{LogPrefix}无法解析 Pawn.IsColonistPlayerControlled 属性读取方法 或本 MOD 辅助方法，" +
-                    $"补丁未应用。");
+                return;
             }
 
-            int matchCount = 0;
-            int getterIndex = -1;
-            for (int i = 0; i < codes.Count; i++)
-            {
-                if (codes[i].Calls(getter))
-                {
-                    matchCount++;
-                    getterIndex = i;
-                }
-            }
-
-            if (matchCount != 1)
-            {
-                throw new InvalidOperationException(
-                    $"{LogPrefix}CompTargetable_AddHediffOnTarget.DoEffect 中 " +
-                    $"Pawn.IsColonistPlayerControlled 调用预期仅 1 处，实际找到 {matchCount} 处，" +
-                    $"结构已变化，兼容安全跳过。");
-            }
-
-            if (codes[getterIndex].blocks.Count > 0)
-            {
-                throw new InvalidOperationException(
-                    $"{LogPrefix}DoEffect 中 IsColonistPlayerControlled 调用位于 异常处理块，" +
-                    $"无法安全扩展，兼容安全跳过。");
-            }
-
-            // 在 getter 调用之前插入 ldarg.0（当前 CompTargetable_AddHediffOnTarget 实例，作为 ThingComp）。
-            // 原 getter 调用上的分支标签必须转移到新增的 ldarg.0 指令，避免分支跳过参数加载导致栈失衡。
-            // 随后把原 getter 调用替换为对辅助方法的 Call；调用前的求值栈从底到顶依次为 Pawn（原 usedBy 加载）、ThingComp（this）。
-            CodeInstruction getterCall = codes[getterIndex];
-            CodeInstruction loadThis = new CodeInstruction(OpCodes.Ldarg_0);
-            loadThis.labels.AddRange(getterCall.labels);
-            getterCall.labels.Clear();
-
-            getterCall.opcode = OpCodes.Call;
-            getterCall.operand = helper;
-
-            codes.Insert(getterIndex, loadThis);
-
-            return codes;
+            __result = IsColonistPlayerControlledOrAuthorizedDeadManSwitchMechanitor(usedBy, __instance);
         }
-
         // 目标二：在 Fortified.JobDriver_ApplyModification.MakeNewToils 状态机 MoveNext 中，
         // 将唯一一处 Toils_General.WaitWith 调用改写为本 MOD 辅助方法；
         // 辅助方法在“机械族机械师给自己安装失能机关插件”时改用普通 Wait，

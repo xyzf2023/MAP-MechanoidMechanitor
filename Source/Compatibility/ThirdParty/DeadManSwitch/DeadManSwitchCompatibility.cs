@@ -82,9 +82,9 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.DeadManSwitch
                     ModuleId, DisplayName, PackageId, resolveFailure);
             }
 
-            MethodInfo? doEffectTranspiler = typeof(DeadManSwitchModificationInstallationPatch)
+            MethodInfo? doEffectPostfix = typeof(DeadManSwitchModificationInstallationPatch)
                 .GetMethod(
-                    nameof(DeadManSwitchModificationInstallationPatch.TranspilerDoEffect),
+                    nameof(DeadManSwitchModificationInstallationPatch.PostfixDoEffect),
                     BindingFlags.Static
                     | BindingFlags.Public
                     | BindingFlags.NonPublic
@@ -96,33 +96,39 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.DeadManSwitch
                     | BindingFlags.Public
                     | BindingFlags.NonPublic
                     | BindingFlags.DeclaredOnly);
+            PropertyInfo? isColonistProp = AccessTools.Property(
+                typeof(Pawn),
+                nameof(Pawn.IsColonistPlayerControlled));
 
-            if (doEffectTranspiler == null || waitTranspiler == null)
+            if (doEffectPostfix == null || waitTranspiler == null || isColonistProp == null)
             {
                 return ThirdPartyCompatibilityResult.CreateFailed(
                     ModuleId,
                     DisplayName,
                     PackageId,
-                    "无法解析本项目的 DeadManSwitch 兼容 Transpiler。",
+                    "无法解析本项目的 DeadManSwitch 兼容补丁方法。",
                     new MissingMethodException(
                         typeof(DeadManSwitchModificationInstallationPatch).FullName,
-                        nameof(DeadManSwitchModificationInstallationPatch.TranspilerDoEffect)
+                        nameof(DeadManSwitchModificationInstallationPatch.PostfixDoEffect)
                         + " / "
                         + nameof(DeadManSwitchModificationInstallationPatch.TranspilerMakeNewToils)));
             }
 
             try
             {
-                harmony.Patch(
-                    doEffectMethod!,
-                    transpiler: new HarmonyMethod(doEffectTranspiler));
+                PatchProcessor doEffectProcessor = harmony.CreateProcessor(doEffectMethod!);
+                doEffectProcessor.AddInnerPostfix(new HarmonyMethod(doEffectPostfix)
+                {
+                    innerTarget = new InnerTarget(isColonistProp, InnerTargetKind.Getter)
+                });
+                doEffectProcessor.Patch();
                 harmony.Patch(
                     moveNextMethod!,
                     transpiler: new HarmonyMethod(waitTranspiler));
             }
             catch (Exception ex)
             {
-                UnpatchQuietly(harmony, doEffectMethod!, doEffectTranspiler);
+                UnpatchQuietly(harmony, doEffectMethod!, doEffectPostfix);
                 UnpatchQuietly(harmony, moveNextMethod!, waitTranspiler);
                 return ThirdPartyCompatibilityResult.CreateFailed(
                     ModuleId,
