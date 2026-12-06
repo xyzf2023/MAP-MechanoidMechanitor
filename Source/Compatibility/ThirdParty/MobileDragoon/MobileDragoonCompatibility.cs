@@ -54,7 +54,7 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.MobileDragoon
             MethodInfo[] patches =
             {
                 AccessTools.Method(typeof(MobileDragoonMoonPilotPatch),
-                    nameof(MobileDragoonMoonPilotPatch.TranspilerAcceptablePawnKind)),
+                    nameof(MobileDragoonMoonPilotPatch.PostfixAcceptablePawnKind)),
                 AccessTools.Method(typeof(MobileDragoonMoonPilotPatch),
                     nameof(MobileDragoonMoonPilotPatch.TranspilerReservations)),
                 AccessTools.Method(typeof(MobileDragoonMoonPilotPatch),
@@ -68,8 +68,15 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.MobileDragoon
             try
             {
                 // 驾驶、渲染方法及框架子工作器均已确认，才开始安装。
-                // Transpiler 对调用数量和异常块作严格校验，结构不符时抛出并回滚整个模块。
-                harmony.Patch(targets[0], transpiler: new HarmonyMethod(patches[0]));
+                PropertyInfo? humanlikeProp = AccessTools.Property(typeof(RaceProperties), nameof(RaceProperties.Humanlike));
+                if (humanlikeProp == null)
+                    throw new MissingMemberException(typeof(RaceProperties).FullName, nameof(RaceProperties.Humanlike));
+                PatchProcessor acceptableProcessor = harmony.CreateProcessor(targets[0]);
+                acceptableProcessor.AddInnerPostfix(new HarmonyMethod(patches[0])
+                {
+                    innerTarget = new InnerTarget(humanlikeProp, InnerTargetKind.Getter)
+                });
+                acceptableProcessor.Patch();
                 harmony.Patch(targets[1], transpiler: new HarmonyMethod(patches[1]));
                 for (int i = 2; i < targets.Length; i++)
                     harmony.Patch(targets[i], postfix: new HarmonyMethod(patches[i]));

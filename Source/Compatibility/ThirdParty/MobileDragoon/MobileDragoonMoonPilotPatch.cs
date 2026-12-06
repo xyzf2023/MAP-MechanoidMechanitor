@@ -34,9 +34,8 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.MobileDragoon
             try
             {
                 ValidateConfiguration();
-                // 预检查与实际安装共用转译路径，避免二者对上游结构的要求发生偏差。
-                TranspilerAcceptablePawnKind(
-                    PatchProcessor.GetOriginalInstructions(acceptablePawnKind)).ToList();
+                ValidateAcceptablePawnKind(
+                    PatchProcessor.GetOriginalInstructions(acceptablePawnKind));
                 TranspilerReservations(
                     PatchProcessor.GetOriginalInstructions(reservations)).ToList();
                 failure = string.Empty;
@@ -113,13 +112,32 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.MobileDragoon
                 && pawn.apparel.WornApparel.Any(apparel => IsDragoonCore(apparel));
         }
 
-        internal static IEnumerable<CodeInstruction> TranspilerAcceptablePawnKind(
-            IEnumerable<CodeInstruction> instructions)
+        private static void ValidateAcceptablePawnKind(IEnumerable<CodeInstruction> instructions)
         {
-            // 原栈保留 RaceProperties，再压入 pawn 和 bay；只替换 Humanlike getter。
-            return ReplaceGetter(instructions,
-                AccessTools.PropertyGetter(typeof(RaceProperties), nameof(RaceProperties.Humanlike)),
-                nameof(HumanlikeOrMoonPilot), 1, true);
+            MethodInfo? humanlikeGetter = AccessTools.PropertyGetter(
+                typeof(RaceProperties), nameof(RaceProperties.Humanlike));
+            if (humanlikeGetter == null)
+            {
+                throw new InvalidOperationException("月亮驾驶龙骑兵：无法解析 RaceProperties.Humanlike。");
+            }
+
+            int count = instructions.Count(code => code.Calls(humanlikeGetter));
+            if (count != 1)
+            {
+                throw new InvalidOperationException(
+                    $"月亮驾驶龙骑兵：{humanlikeGetter.Name} 预期 1 处，实际 {count} 处，目标结构已变化。");
+            }
+        }
+
+        internal static void PostfixAcceptablePawnKind(
+            [HarmonyOuter] Thing? __instance,
+            [HarmonyOuter, HarmonyArgument(0)] Pawn? pawn,
+            ref bool __result)
+        {
+            if (!__result && Enabled && IsMoon(pawn) && IsDragoonContext(__instance, pawn, true))
+            {
+                __result = true;
+            }
         }
 
         internal static IEnumerable<CodeInstruction> TranspilerReservations(
@@ -263,13 +281,6 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.MobileDragoon
             }
 
             return codes;
-        }
-
-        private static bool HumanlikeOrMoonPilot(RaceProperties race, Pawn pawn, Thing bay)
-        {
-            return race.Humanlike || (Enabled
-                && IsMoon(pawn)
-                && IsDragoonContext(bay, pawn, true));
         }
 
         private static float BodySizeForPilotCheck(Pawn pawn, JobDriver driver)
