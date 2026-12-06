@@ -89,45 +89,74 @@ namespace MAP_MechanoidMechanitor
         }
     }
 
-    /// <summary>只替换持有者级的销毁标志读取，保留各原版掉落路径的其余判断。</summary>
-    [HarmonyPatch]
+    /// <summary>只拦截持有者级的销毁标志读取，保留各原版掉落路径的其余判断。</summary>
     internal static class MechWeaponGearDestructionPatch
     {
-        private static IEnumerable<MethodBase> TargetMethods()
-        {
-            yield return AccessTools.Method(typeof(Pawn), nameof(Pawn.DropAndForbidEverything));
-            yield return AccessTools.Method(typeof(Pawn_EquipmentTracker), nameof(Pawn_EquipmentTracker.Notify_PawnSpawned));
-            yield return AccessTools.Method(typeof(Pawn_HealthTracker), "CheckForStateChange");
-            yield return AccessTools.Method(typeof(ITab_Pawn_Gear), "DrawThingRow");
-        }
-
         internal static bool DestroyGear(Pawn pawn) => pawn.kindDef.destroyGearOnDrop && !MechWeaponUtility.IsManaged(pawn);
         internal static bool LockGear(Pawn pawn, Thing thing) => GearInteractionUtility.IsGearLocked(pawn, thing);
 
-        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase __originalMethod)
+        private static readonly AccessTools.FieldRef<Pawn_HealthTracker, Pawn> HealthPawn =
+            AccessTools.FieldRefAccess<Pawn_HealthTracker, Pawn>("pawn");
+
+        private static readonly System.Func<ITab_Pawn_Gear, Pawn?> GearTabPawn =
+            AccessTools.MethodDelegate<System.Func<ITab_Pawn_Gear, Pawn?>>(
+                AccessTools.PropertyGetter(typeof(ITab_Pawn_Gear), "SelPawnForGear"));
+
+        [HarmonyPatch(typeof(Pawn), nameof(Pawn.DropAndForbidEverything))]
+        internal static class DropAndForbidPatch
         {
-            var codes = new List<CodeInstruction>(instructions);
-            FieldInfo kind = AccessTools.Field(typeof(Pawn), nameof(Pawn.kindDef));
-            FieldInfo destroy = AccessTools.Field(typeof(PawnKindDef), nameof(PawnKindDef.destroyGearOnDrop));
-            bool gearTab = __originalMethod.DeclaringType == typeof(ITab_Pawn_Gear);
-            int count = 0;
-            for (int i = 0; i + 1 < codes.Count; i++)
-                if (codes[i].LoadsField(kind) && codes[i + 1].LoadsField(destroy)) count++;
-            if (count != 1)
+            [HarmonyInfix(typeof(PawnKindDef), nameof(PawnKindDef.destroyGearOnDrop), InnerTargetKind.FieldRead)]
+            [HarmonyPostfix]
+            private static void Postfix([HarmonyOuter] Pawn? __instance, ref bool __result)
             {
-                Log.Error($"[MAP-机械族机械师] 专武适配：{__originalMethod} 的 destroyGearOnDrop 读取预期 1 处，实际 {count}，保留原方法。");
-                return codes;
+                if (__result && __instance != null && MechWeaponUtility.IsManaged(__instance))
+                    __result = false;
             }
-            for (int i = 0; i + 1 < codes.Count; i++)
+        }
+
+        [HarmonyPatch(typeof(Pawn_EquipmentTracker), nameof(Pawn_EquipmentTracker.Notify_PawnSpawned))]
+        internal static class EquipmentSpawnedPatch
+        {
+            [HarmonyInfix(typeof(PawnKindDef), nameof(PawnKindDef.destroyGearOnDrop), InnerTargetKind.FieldRead)]
+            [HarmonyPostfix]
+            private static void Postfix([HarmonyOuter] Pawn_EquipmentTracker? __instance, ref bool __result)
             {
-                if (!codes[i].LoadsField(kind) || !codes[i + 1].LoadsField(destroy)) continue;
-                // 原栈上保留 Pawn；装备栏额外读取当前行的 Thing（实例参数 3）。
-                codes[i].opcode = gearTab ? OpCodes.Ldarg_3 : OpCodes.Nop;
-                codes[i].operand = null;
-                codes[i + 1].opcode = OpCodes.Call;
-                codes[i + 1].operand = AccessTools.Method(typeof(MechWeaponGearDestructionPatch), gearTab ? nameof(LockGear) : nameof(DestroyGear));
+                if (__result && __instance?.pawn != null && MechWeaponUtility.IsManaged(__instance.pawn))
+                    __result = false;
             }
-            return codes;
+        }
+
+        [HarmonyPatch(typeof(Pawn_HealthTracker), "CheckForStateChange")]
+        internal static class HealthStateChangePatch
+        {
+            [HarmonyInfix(typeof(PawnKindDef), nameof(PawnKindDef.destroyGearOnDrop), InnerTargetKind.FieldRead)]
+            [HarmonyPostfix]
+            private static void Postfix([HarmonyOuter] Pawn_HealthTracker? __instance, ref bool __result)
+            {
+                if (__result && __instance != null)
+                {
+                    Pawn pawn = HealthPawn(__instance);
+                    if (pawn != null && MechWeaponUtility.IsManaged(pawn))
+                        __result = false;
+                }
+            }
+        }
+
+        [HarmonyPatch(typeof(ITab_Pawn_Gear), "DrawThingRow")]
+        internal static class GearTabRowPatch
+        {
+            [HarmonyInfix(typeof(PawnKindDef), nameof(PawnKindDef.destroyGearOnDrop), InnerTargetKind.FieldRead)]
+            [HarmonyPostfix]
+            private static void Postfix(
+                [HarmonyOuter] ITab_Pawn_Gear? __instance,
+                [HarmonyOuter, HarmonyArgument(2)] Thing? thing,
+                ref bool __result)
+            {
+                if (__instance == null || thing == null) return;
+                Pawn? pawn = GearTabPawn(__instance);
+                if (pawn != null)
+                    __result = LockGear(pawn, thing);
+            }
         }
     }
 
