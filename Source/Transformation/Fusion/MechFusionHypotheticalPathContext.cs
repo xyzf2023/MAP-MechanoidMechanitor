@@ -105,46 +105,29 @@ namespace MAP_MechanoidMechanitor
     [HarmonyPatch(typeof(PathRequest), "ValidateInt")]
     internal static class MechFusionHypotheticalPathValidationPatch
     {
-        private static readonly MethodInfo? OriginalCanReach = AccessTools.Method(
-            typeof(ReachabilityUtility),
-            nameof(ReachabilityUtility.CanReach),
-            new Type[]
-            {
-                typeof(Pawn),
-                typeof(LocalTargetInfo),
-                typeof(PathEndMode),
-                typeof(Danger),
-                typeof(bool),
-                typeof(bool),
-                typeof(TraverseMode)
-            });
-
-        private static readonly MethodInfo? RoutedCanReach = AccessTools.Method(
-            typeof(MechFusionHypotheticalPathContext),
-            nameof(MechFusionHypotheticalPathContext.CanReachForPathValidation));
-
-        public static IEnumerable<CodeInstruction> Transpiler(
-            IEnumerable<CodeInstruction> instructions)
+        [HarmonyInfix(typeof(ReachabilityUtility), nameof(ReachabilityUtility.CanReach),
+            typeof(Pawn), typeof(LocalTargetInfo), typeof(PathEndMode), typeof(Danger),
+            typeof(bool), typeof(bool), typeof(TraverseMode))]
+        [HarmonyPrefix]
+        public static bool Prefix(
+            [HarmonyArgument(0)] Pawn pawn,
+            [HarmonyArgument(1)] LocalTargetInfo dest,
+            [HarmonyArgument(2)] PathEndMode peMode,
+            [HarmonyArgument(3)] Danger maxDanger,
+            [HarmonyArgument(4)] bool canBashDoors,
+            [HarmonyArgument(5)] bool canBashFences,
+            [HarmonyArgument(6)] TraverseMode mode,
+            ref bool __result)
         {
-            bool replaced = false;
-            foreach (CodeInstruction instruction in instructions)
-            {
-                if (OriginalCanReach != null
-                    && RoutedCanReach != null
-                    && instruction.Calls(OriginalCanReach))
-                {
-                    instruction.operand = RoutedCanReach;
-                    replaced = true;
-                }
-
-                yield return instruction;
-            }
-
-            if (!replaced)
-            {
-                Log.Error(
-                    "[MAP-机械族机械师] 未能定位 PathRequest.ValidateInt 中的 ByPawn CanReach 调用；合体假想路径起点兼容补丁未生效。");
-            }
+            __result = MechFusionHypotheticalPathContext.CanReachForPathValidation(
+                pawn,
+                dest,
+                peMode,
+                maxDanger,
+                canBashDoors,
+                canBashFences,
+                mode);
+            return false;
         }
     }
 }
