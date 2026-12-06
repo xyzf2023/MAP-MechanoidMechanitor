@@ -98,36 +98,18 @@ namespace MAP_MechanoidMechanitor
     [HarmonyPatch(typeof(SkillRequirement), nameof(SkillRequirement.PawnSatisfies))]
     public static class MechanoidMechanitorSkillRequirementSkillRecordPatch
     {
-        [HarmonyTranspiler]
-        public static IEnumerable<CodeInstruction> Transpiler(
-            IEnumerable<CodeInstruction> instructions)
+        [HarmonyInfix(typeof(RaceProperties), nameof(RaceProperties.mechFixedSkillLevel),
+            InnerTargetKind.FieldRead)]
+        [HarmonyPostfix]
+        public static void Postfix(
+            [HarmonyOuter] SkillRequirement __instance,
+            [HarmonyOuter, HarmonyArgument(0)] Pawn pawn,
+            ref int __result)
         {
-            List<CodeInstruction> codes = new List<CodeInstruction>(instructions);
-            FieldInfo? mechSkillField = MechanoidMechanitorSkillPatchIL.MechFixedSkillLevelField;
-            FieldInfo? requirementSkillField =
-                AccessTools.Field(typeof(SkillRequirement), nameof(SkillRequirement.skill));
-            MethodInfo? resolver = MechanoidMechanitorSkillPatchIL.ResolveMechSkillLevelMethod;
-            if (mechSkillField == null || requirementSkillField == null || resolver == null)
-            {
-                Log.Error($"{MechanoidMechanitorSkillPatchIL.LogPrefix}SkillRequirement 补丁缺少目标成员，保持原版逻辑。");
-                return codes;
-            }
-
-            List<int> matches =
-                MechanoidMechanitorSkillPatchIL.FindMechFixedSkillLoads(codes, mechSkillField);
-            if (matches.Count != 1)
-            {
-                Log.Error(
-                    $"{MechanoidMechanitorSkillPatchIL.LogPrefix}SkillRequirement.PawnSatisfies 中 mechFixedSkillLevel 预期 1 处，实际 {matches.Count} 处，保持原版逻辑。");
-                return codes;
-            }
-
-            int index = matches[0];
-            codes.Insert(index + 1, new CodeInstruction(OpCodes.Ldarg_1));
-            codes.Insert(index + 2, new CodeInstruction(OpCodes.Ldarg_0));
-            codes.Insert(index + 3, new CodeInstruction(OpCodes.Ldfld, requirementSkillField));
-            codes.Insert(index + 4, new CodeInstruction(OpCodes.Call, resolver));
-            return codes;
+            __result = MechanoidMechanitorSkillUtility.ResolveMechSkillLevel(
+                __result,
+                pawn,
+                __instance.skill);
         }
     }
 
