@@ -106,15 +106,17 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.RimHUD
             }
         }
 
-        internal static IEnumerable<CodeInstruction> LayoutTranspiler(IEnumerable<CodeInstruction> instructions)
+        internal static void ValidateLayout(IEnumerable<CodeInstruction> instructions)
         {
             List<CodeInstruction> codes = instructions.ToList();
             if (IsTargetMethod == null || codes.Count(c => c.Calls(IsTargetMethod)) != 1)
                 throw new InvalidOperationException("RimHUD 布局的 IsTarget 调用点已变化，跳过技能与作息放行。");
-            CodeInstruction call = codes.Single(c => c.Calls(IsTargetMethod));
-            call.opcode = OpCodes.Call;
-            call.operand = AccessTools.DeclaredMethod(typeof(RimHUDPawnDisplayPatches), nameof(IsTarget));
-            return codes;
+        }
+
+        internal static void LayoutPostfix(object? __instance, ref bool __result)
+        {
+            if (__result || !LayoutEnabled || __instance == null) return;
+            __result = IsTarget(__instance);
         }
 
         internal static IEnumerable<CodeInstruction> RowVisibilityTranspiler(IEnumerable<CodeInstruction> instructions) =>

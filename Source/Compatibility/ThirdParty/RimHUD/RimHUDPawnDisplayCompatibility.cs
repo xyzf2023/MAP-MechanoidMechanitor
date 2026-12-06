@@ -30,12 +30,17 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.RimHUD
             internal readonly MethodInfo Target;
             internal readonly MethodInfo Patch;
             internal readonly bool Transpiler;
-            internal Binding(MethodInfo target, string patchName, bool transpiler = false)
+            internal readonly InnerTarget? InfixTarget;
+            internal readonly Action<IEnumerable<CodeInstruction>>? Validator;
+            internal Binding(MethodInfo target, string patchName, bool transpiler = false,
+                InnerTarget? infixTarget = null, Action<IEnumerable<CodeInstruction>>? validator = null)
             {
                 Target = target;
                 Patch = typeof(RimHUDPawnDisplayPatches).GetMethods(BindingFlags.Static | BindingFlags.Public
                     | BindingFlags.NonPublic | BindingFlags.DeclaredOnly).Single(m => m.Name == patchName);
                 Transpiler = transpiler;
+                InfixTarget = infixTarget;
+                Validator = validator;
             }
         }
 
@@ -53,11 +58,18 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.RimHUD
                 try
                 {
                     Resolve(mod, bindings);
-                    foreach (Binding binding in bindings.Where(b => b.Transpiler))
+                    foreach (Binding binding in bindings)
                     {
-                        // 安装前验证原始 IL，安装时再验证 Harmony 实际提供的指令。
-                        ((IEnumerable<CodeInstruction>)binding.Patch.Invoke(null,
-                            new object[] { PatchProcessor.GetOriginalInstructions(binding.Target) })!).ToList();
+                        if (binding.Validator != null)
+                        {
+                            binding.Validator(PatchProcessor.GetOriginalInstructions(binding.Target));
+                        }
+                        else if (binding.Transpiler)
+                        {
+                            // 安装前验证原始 IL，安装时再验证 Harmony 实际提供的指令。
+                            ((IEnumerable<CodeInstruction>)binding.Patch.Invoke(null,
+                                new object[] { PatchProcessor.GetOriginalInstructions(binding.Target) })!).ToList();
+                        }
                     }
                 }
                 catch (TargetInvocationException ex) when (ex.InnerException is InvalidOperationException)
@@ -74,9 +86,21 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.RimHUD
                 foreach (Binding binding in bindings)
                 {
                     attempted.Add(binding);
-                    var patch = new HarmonyMethod(binding.Patch);
-                    if (binding.Transpiler) harmony.Patch(binding.Target, transpiler: patch);
-                    else harmony.Patch(binding.Target, postfix: patch);
+                    if (binding.InfixTarget != null)
+                    {
+                        PatchProcessor processor = harmony.CreateProcessor(binding.Target);
+                        processor.AddInnerPostfix(new HarmonyMethod(binding.Patch)
+                        {
+                            innerTarget = binding.InfixTarget
+                        });
+                        processor.Patch();
+                    }
+                    else
+                    {
+                        var patch = new HarmonyMethod(binding.Patch);
+                        if (binding.Transpiler) harmony.Patch(binding.Target, transpiler: patch);
+                        else harmony.Patch(binding.Target, postfix: patch);
+                    }
                 }
                 SetEnabled(true);
             }
@@ -182,8 +206,11 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.RimHUD
             };
 
             // 修改实际调用点而非极短的 IsTarget getter，避免已内联的方法绕过修正。
+            InnerTarget isTargetInfix = new InnerTarget(isTarget);
             bindings.Add(new Binding(Method(widget, "Build", false, typeof(void)),
-                nameof(RimHUDPawnDisplayPatches.LayoutTranspiler), true));
+                nameof(RimHUDPawnDisplayPatches.LayoutPostfix),
+                infixTarget: isTargetInfix,
+                validator: RimHUDPawnDisplayPatches.ValidateLayout));
             Type container = Type(mod, "Interface.Hud.Layers.ContainerLayer`1");
             if (!container.IsGenericTypeDefinition || container.GetGenericArguments().Length != 1)
                 throw new InvalidOperationException("RimHUD ContainerLayer 泛型结构已变化。");
@@ -209,7 +236,9 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.RimHUD
                     patchName, true));
             }
             bindings.Add(new Binding(Method(stack, "IsVisible", false, typeof(bool)),
-                nameof(RimHUDPawnDisplayPatches.LayoutTranspiler), true));
+                nameof(RimHUDPawnDisplayPatches.LayoutPostfix),
+                infixTarget: isTargetInfix,
+                validator: RimHUDPawnDisplayPatches.ValidateLayout));
         }
 
         private static Type Type(ModContentPack mod, string name)
