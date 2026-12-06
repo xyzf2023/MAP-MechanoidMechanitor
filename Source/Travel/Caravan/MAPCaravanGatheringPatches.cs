@@ -39,19 +39,16 @@ namespace MAP_MechanoidMechanitor
         nameof(CaravanFormingUtility.AllItemsLoadedOntoCaravan))]
     public static class MAPCaravanAllItemsLoadedPatch
     {
-        private const int ErrorKeyMatchCount = 879348002;
-
-        [HarmonyTranspiler]
-        public static IEnumerable<CodeInstruction> Transpiler(
-            IEnumerable<CodeInstruction> instructions)
+        [HarmonyInfix(typeof(Pawn), nameof(Pawn.IsColonist), InnerTargetKind.Getter)]
+        [HarmonyPostfix]
+        public static void Postfix(Pawn? __instance, ref bool __result)
         {
-            return MAPCaravanGatheringTranspilerUtility
-                .ReplaceSingleIsColonistCall(
-                    instructions,
-                    nameof(CaravanFormingUtility)
-                        + "."
-                        + nameof(CaravanFormingUtility.AllItemsLoadedOntoCaravan),
-                    ErrorKeyMatchCount);
+            if (__result || __instance == null)
+            {
+                return;
+            }
+
+            __result = MAPTravelUtility.CanActAsCaravanCollector(__instance);
         }
     }
 
