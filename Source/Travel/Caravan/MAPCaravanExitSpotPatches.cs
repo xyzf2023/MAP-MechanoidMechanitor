@@ -16,8 +16,6 @@ namespace MAP_MechanoidMechanitor
     [HarmonyPatch]
     public static class MAPDialogFormCaravanExitSpotOuterPatch
     {
-        private const int ErrorKeyMatchCount = 879349101;
-
         private static bool Prepare()
         {
             return TargetMethod() != null;
@@ -28,16 +26,16 @@ namespace MAP_MechanoidMechanitor
             return MAPCaravanExitSpotPatchUtility.GetOuterMethod();
         }
 
-        [HarmonyTranspiler]
-        public static IEnumerable<CodeInstruction> Transpiler(
-            IEnumerable<CodeInstruction> instructions)
+        [HarmonyInfix(typeof(Pawn), nameof(Pawn.IsColonist), InnerTargetKind.Getter)]
+        [HarmonyPostfix]
+        public static void Postfix(Pawn? __instance, ref bool __result)
         {
-            return MAPCaravanExitSpotPatchUtility
-                .ReplaceIsColonistCalls(
-                    instructions,
-                    expectedCount: 1,
-                    "Dialog_FormCaravan.TryFindExitSpot 外层出口统计",
-                    ErrorKeyMatchCount);
+            if (__result || __instance == null)
+            {
+                return;
+            }
+
+            __result = MAPTravelUtility.ShouldCheckCaravanExitReachability(__instance);
         }
     }
 
