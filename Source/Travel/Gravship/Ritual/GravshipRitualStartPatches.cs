@@ -173,12 +173,6 @@ namespace MAP_MechanoidMechanitor
     [HarmonyPatch(typeof(RitualBehaviorWorker), nameof(RitualBehaviorWorker.CanStartRitualNow))]
     public static class GravshipRitualStart_CanStartRitualNow_CandidateList_Patch
     {
-        private const string LogPrefix =
-            "[MAP-机械族机械师] GravshipRitualStartPatches：";
-
-        private const int ErrorKeyResolveMembers = 879348101;
-        private const int ErrorKeyPatternMismatch = 879348102;
-
         public static void AddCurrentGravshipPilotCandidates(List<Pawn>? candidates)
         {
             if (candidates == null)
@@ -211,222 +205,22 @@ namespace MAP_MechanoidMechanitor
             }
         }
 
-        [HarmonyTranspiler]
-        public static IEnumerable<CodeInstruction> Transpiler(
-            IEnumerable<CodeInstruction> instructions)
+        [HarmonyInfix(typeof(List<Pawn>), nameof(List<Pawn>.AddRange), typeof(IEnumerable<Pawn>))]
+        [HarmonyPostfix]
+        public static void Postfix(
+            List<Pawn>? __instance,
+            [HarmonyArgument(0)] IEnumerable<Pawn>? collection)
         {
-            List<CodeInstruction> codes = new List<CodeInstruction>(instructions);
-
-            MethodInfo? freeColonistsGetter = AccessTools.PropertyGetter(
-                typeof(MapPawns),
-                nameof(MapPawns.FreeColonistsAndPrisonersSpawned));
-            MethodInfo? animalsGetter = AccessTools.PropertyGetter(
-                typeof(MapPawns),
-                nameof(MapPawns.SpawnedColonyAnimals));
-            MethodInfo? toListOpen = AccessTools.Method(
-                typeof(Enumerable),
-                nameof(Enumerable.ToList));
-            MethodInfo? addRange = AccessTools.Method(
-                typeof(List<Pawn>),
-                nameof(List<Pawn>.AddRange),
-                new[] { typeof(IEnumerable<Pawn>) });
-            MethodInfo? addCandidates = AccessTools.Method(
-                typeof(GravshipRitualStart_CanStartRitualNow_CandidateList_Patch),
-                nameof(AddCurrentGravshipPilotCandidates));
-
-            if (freeColonistsGetter == null
-                || animalsGetter == null
-                || toListOpen == null
-                || addRange == null
-                || addCandidates == null)
+            if (__instance == null || collection == null)
             {
-                Log.ErrorOnce(
-                    $"{LogPrefix}无法解析 CanStartRitualNow 候选列表 Transpiler 成员，补丁未应用。",
-                    ErrorKeyResolveMembers);
-                return codes;
+                return;
             }
 
-            List<(int AddRangeIndex, CodeInstruction LoadList)> matches =
-                new List<(int, CodeInstruction)>();
-
-            for (int i = 0; i < codes.Count; i++)
+            if (GravshipRitualStart_CanStartRitualNow_Scope_Patch.TryGetActiveGravshipTarget(
+                    out TargetInfo target)
+                && ReferenceEquals(collection, target.Map?.mapPawns?.SpawnedColonyAnimals))
             {
-                if (!codes[i].Calls(freeColonistsGetter))
-                {
-                    continue;
-                }
-
-                int toListIndex = FindToListPawnCall(codes, i + 1, Math.Min(i + 8, codes.Count), toListOpen);
-                if (toListIndex < 0 || toListIndex + 1 >= codes.Count)
-                {
-                    continue;
-                }
-
-                CodeInstruction storeList = codes[toListIndex + 1];
-                if (!TryGetLocalIndex(storeList, isStore: true, out int listLocal))
-                {
-                    continue;
-                }
-
-                int searchEnd = Math.Min(toListIndex + 24, codes.Count);
-                for (int j = toListIndex + 2; j < searchEnd; j++)
-                {
-                    if (!codes[j].Calls(addRange))
-                    {
-                        continue;
-                    }
-
-                    if (!TryFindMatchingLdlocBefore(
-                            codes,
-                            toListIndex + 2,
-                            j,
-                            listLocal,
-                            out CodeInstruction loadListTemplate))
-                    {
-                        continue;
-                    }
-
-                    if (!ContainsCallBetween(codes, toListIndex + 2, j, animalsGetter))
-                    {
-                        continue;
-                    }
-
-                    matches.Add((j, loadListTemplate));
-                    break;
-                }
-            }
-
-            if (matches.Count != 1)
-            {
-                Log.ErrorOnce(
-                    $"{LogPrefix}CanStartRitualNow 候选列表初始化锚点预期仅 1 组，实际 {matches.Count} 组，补丁未应用。",
-                    ErrorKeyPatternMismatch);
-                return codes;
-            }
-
-            int insertAt = matches[0].AddRangeIndex + 1;
-            CodeInstruction cleanLoad = new CodeInstruction(
-                matches[0].LoadList.opcode,
-                matches[0].LoadList.operand);
-            codes.Insert(insertAt, cleanLoad);
-            codes.Insert(insertAt + 1, new CodeInstruction(OpCodes.Call, addCandidates));
-            return codes;
-        }
-
-        private static int FindToListPawnCall(
-            List<CodeInstruction> codes,
-            int startInclusive,
-            int endExclusive,
-            MethodInfo toListOpen)
-        {
-            for (int i = startInclusive; i < endExclusive; i++)
-            {
-                if (codes[i].operand is not MethodInfo method)
-                {
-                    continue;
-                }
-
-                if (!method.IsGenericMethod)
-                {
-                    continue;
-                }
-
-                MethodInfo definition;
-                try
-                {
-                    definition = method.GetGenericMethodDefinition();
-                }
-                catch (InvalidOperationException)
-                {
-                    continue;
-                }
-
-                if (definition != toListOpen)
-                {
-                    continue;
-                }
-
-                Type[] args = method.GetGenericArguments();
-                if (args.Length == 1 && args[0] == typeof(Pawn))
-                {
-                    return i;
-                }
-            }
-
-            return -1;
-        }
-
-        private static bool TryFindMatchingLdlocBefore(
-            List<CodeInstruction> codes,
-            int startInclusive,
-            int addRangeIndex,
-            int listLocal,
-            out CodeInstruction loadListTemplate)
-        {
-            loadListTemplate = null!;
-            for (int i = addRangeIndex - 1; i >= startInclusive; i--)
-            {
-                if (!TryGetLocalIndex(codes[i], isStore: false, out int local)
-                    || local != listLocal)
-                {
-                    continue;
-                }
-
-                loadListTemplate = codes[i];
-                return true;
-            }
-
-            return false;
-        }
-
-        private static bool ContainsCallBetween(
-            List<CodeInstruction> codes,
-            int startInclusive,
-            int endExclusive,
-            MethodInfo target)
-        {
-            for (int i = startInclusive; i < endExclusive; i++)
-            {
-                if (codes[i].Calls(target))
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        private static bool TryGetLocalIndex(
-            CodeInstruction instruction,
-            bool isStore,
-            out int localIndex)
-        {
-            localIndex = -1;
-            if (instruction == null)
-            {
-                return false;
-            }
-
-            if (isStore)
-            {
-                if (!instruction.IsStloc())
-                {
-                    return false;
-                }
-            }
-            else if (!instruction.IsLdloc())
-            {
-                return false;
-            }
-
-            try
-            {
-                localIndex = instruction.LocalIndex();
-                return localIndex >= 0;
-            }
-            catch (Exception)
-            {
-                return false;
+                AddCurrentGravshipPilotCandidates(__instance);
             }
         }
     }
