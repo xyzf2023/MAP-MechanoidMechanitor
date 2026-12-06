@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
-using System.Reflection.Emit;
 using HarmonyLib;
 using RimWorld;
 using Verse;
@@ -132,8 +131,6 @@ namespace MAP_MechanoidMechanitor
 
         private const int ErrorKeyTargetNotFound = 879346101;
         private const int ErrorKeyAmbiguousTarget = 879346102;
-        private const int ErrorKeyResolveMembers = 879346103;
-        private const int ErrorKeyMatchCount = 879346104;
         private const int ErrorKeyReadInstructions = 879346105;
 
         private static MethodBase? cachedTargetMethod;
@@ -349,52 +346,17 @@ namespace MAP_MechanoidMechanitor
             }
         }
 
-        [HarmonyTranspiler]
-        public static IEnumerable<CodeInstruction> Transpiler(
-            IEnumerable<CodeInstruction> instructions)
+        [HarmonyInfix(typeof(Pawn), nameof(Pawn.IsColonist), InnerTargetKind.Getter)]
+        [HarmonyPostfix]
+        public static void Postfix(Pawn? __instance, ref bool __result)
         {
-            List<CodeInstruction> codes = new List<CodeInstruction>(instructions);
-
-            MethodInfo? isColonistGetter = AccessTools.PropertyGetter(
-                typeof(Pawn),
-                nameof(Pawn.IsColonist));
-            MethodInfo? helperMethod = AccessTools.Method(
-                typeof(MAPCaravanCheckForErrorsCollectorScopePatch),
-                nameof(MAPCaravanCheckForErrorsCollectorScopePatch.IsCollectorForCurrentCheck));
-
-            if (isColonistGetter == null || helperMethod == null)
+            if (__result || __instance == null)
             {
-                Log.ErrorOnce(
-                    $"{LogPrefix}无法解析 IsColonist / IsCollectorForCurrentCheck，补丁未应用。",
-                    ErrorKeyResolveMembers);
-                return codes;
+                return;
             }
 
-            int matchCount = 0;
-            int matchIndex = -1;
-            for (int i = 0; i < codes.Count; i++)
-            {
-                if (!codes[i].Calls(isColonistGetter))
-                {
-                    continue;
-                }
-
-                matchCount++;
-                matchIndex = i;
-            }
-
-            if (matchCount != 1)
-            {
-                Log.ErrorOnce(
-                    $"{LogPrefix}物资可达性 Lambda 中 IsColonist 预期仅 1 处，实际找到 {matchCount} 处，补丁未应用。",
-                    ErrorKeyMatchCount);
-                return codes;
-            }
-
-            CodeInstruction instruction = codes[matchIndex];
-            instruction.opcode = OpCodes.Call;
-            instruction.operand = helperMethod;
-            return codes;
+            __result = MAPCaravanCheckForErrorsCollectorScopePatch
+                .IsCollectorForCurrentCheck(__instance);
         }
     }
 }
