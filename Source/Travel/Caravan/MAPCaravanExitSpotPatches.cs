@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
-using System.Reflection.Emit;
 using HarmonyLib;
 using RimWorld;
 using Verse;
@@ -46,8 +45,6 @@ namespace MAP_MechanoidMechanitor
     [HarmonyPatch]
     public static class MAPDialogFormCaravanExitSpotPredicatePatch
     {
-        private const int ErrorKeyMatchCount = 879349102;
-
         private static bool Prepare()
         {
             return TargetMethod() != null;
@@ -59,16 +56,16 @@ namespace MAP_MechanoidMechanitor
                 .GetAllReachablePredicateMethod();
         }
 
-        [HarmonyTranspiler]
-        public static IEnumerable<CodeInstruction> Transpiler(
-            IEnumerable<CodeInstruction> instructions)
+        [HarmonyInfix(typeof(Pawn), nameof(Pawn.IsColonist), InnerTargetKind.Getter)]
+        [HarmonyPostfix]
+        public static void Postfix(Pawn? __instance, ref bool __result)
         {
-            return MAPCaravanExitSpotPatchUtility
-                .ReplaceIsColonistCalls(
-                    instructions,
-                    expectedCount: 1,
-                    "Dialog_FormCaravan.TryFindExitSpot 全员可达 Lambda",
-                    ErrorKeyMatchCount);
+            if (__result || __instance == null)
+            {
+                return;
+            }
+
+            __result = MAPTravelUtility.ShouldCheckCaravanExitReachability(__instance);
         }
     }
 
@@ -81,7 +78,6 @@ namespace MAP_MechanoidMechanitor
         private const int ErrorKeyPredicateMissing = 879349022;
         private const int ErrorKeyPredicateAmbiguous = 879349023;
         private const int ErrorKeyReadInstructions = 879349004;
-        private const int ErrorKeyResolveMembers = 879349005;
 
         private static MethodBase? cachedOuterMethod;
         private static bool outerMethodResolved;
@@ -283,77 +279,6 @@ namespace MAP_MechanoidMechanitor
 
                 return null;
             }
-        }
-
-        internal static IEnumerable<CodeInstruction>
-            ReplaceIsColonistCalls(
-                IEnumerable<CodeInstruction> instructions,
-                int expectedCount,
-                string targetDescription,
-                int errorKeyMatchCount)
-        {
-            List<CodeInstruction> codes =
-                new List<CodeInstruction>(instructions);
-
-            MethodInfo? isColonistGetter =
-                AccessTools.PropertyGetter(
-                    typeof(Pawn),
-                    nameof(Pawn.IsColonist));
-
-            MethodInfo? helperMethod =
-                AccessTools.Method(
-                    typeof(MAPTravelUtility),
-                    nameof(
-                        MAPTravelUtility
-                            .ShouldCheckCaravanExitReachability));
-
-            if (isColonistGetter == null
-                || helperMethod == null)
-            {
-                Log.ErrorOnce(
-                    $"{LogPrefix}无法解析 Pawn.IsColonist 或 "
-                    + "MAPTravelUtility."
-                    + "ShouldCheckCaravanExitReachability，"
-                    + $"{targetDescription} 保留原版行为。",
-                    ErrorKeyResolveMembers);
-
-                return codes;
-            }
-
-            List<int> matchIndices =
-                new List<int>();
-
-            for (int i = 0; i < codes.Count; i++)
-            {
-                if (codes[i].Calls(isColonistGetter))
-                {
-                    matchIndices.Add(i);
-                }
-            }
-
-            if (matchIndices.Count != expectedCount)
-            {
-                Log.ErrorOnce(
-                    $"{LogPrefix}{targetDescription} 中 "
-                    + "Pawn.IsColonist 属性读取方法 "
-                    + $"预期匹配 {expectedCount} 处，"
-                    + $"实际匹配 {matchIndices.Count} 处。"
-                    + "本次不进行替换并保留原版行为。",
-                    errorKeyMatchCount);
-
-                return codes;
-            }
-
-            for (int i = 0; i < matchIndices.Count; i++)
-            {
-                CodeInstruction instruction =
-                    codes[matchIndices[i]];
-
-                instruction.opcode = OpCodes.Call;
-                instruction.operand = helperMethod;
-            }
-
-            return codes;
         }
     }
 }
