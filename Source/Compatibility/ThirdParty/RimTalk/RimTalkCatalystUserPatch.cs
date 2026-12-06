@@ -30,14 +30,12 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.RimTalk
                 && ColonistLikeCompUsableUtility.IsAuthorizedMechanicalCompUsableUser(pawn, null);
         }
 
-        internal static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        internal static void ValidateStructure(IEnumerable<CodeInstruction> instructions)
         {
             List<CodeInstruction> codes = new List<CodeInstruction>(instructions);
             MethodInfo? getter = AccessTools.PropertyGetter(typeof(Pawn), nameof(Pawn.IsColonistPlayerControlled));
-            MethodInfo? helper = AccessTools.DeclaredMethod(typeof(RimTalkCatalystUserPatch),
-                nameof(IsColonistOrAuthorizedCatalystUser), new[] { typeof(Pawn) });
-            if (getter == null || helper == null || !helper.IsStatic || helper.ReturnType != typeof(bool))
-                throw new InvalidOperationException("RimTalk 催化剂：无法解析使用者身份判断或兼容 helper。");
+            if (getter == null)
+                throw new InvalidOperationException("RimTalk 催化剂：无法解析使用者身份判断。");
 
             int index = -1;
             int count = 0;
@@ -54,11 +52,17 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.RimTalk
             while (pawnLoad >= 0 && codes[pawnLoad].opcode == OpCodes.Nop) pawnLoad--;
             if (pawnLoad < 0 || codes[pawnLoad].opcode != OpCodes.Ldarg_1)
                 throw new InvalidOperationException("RimTalk 催化剂：身份判断不再直接读取 DoEffectOn 的 user 参数。");
+        }
 
-            // Pawn -> bool 的同栈替换；保留标签、异常块、目标及其余全部派工指令。
-            codes[index].opcode = OpCodes.Call;
-            codes[index].operand = helper;
-            return codes;
+        internal static void Postfix(
+            Pawn? __instance,
+            [HarmonyOuter, HarmonyArgument(0)] Pawn? user,
+            ref bool __result)
+        {
+            if (__result || __instance == null || __instance != user)
+                return;
+
+            __result = IsColonistOrAuthorizedCatalystUser(__instance);
         }
     }
 }

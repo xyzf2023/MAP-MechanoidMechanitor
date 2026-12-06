@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
 using RimWorld;
@@ -23,7 +22,7 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.RimTalk
                 return ThirdPartyCompatibilityResult.CreateInactive(ModuleId, DisplayName, PackageId);
 
             MethodInfo? target = null;
-            MethodInfo? transpiler = null;
+            MethodInfo? postfix = null;
             bool attempted = false;
             try
             {
@@ -38,10 +37,10 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.RimTalk
                     return ThirdPartyCompatibilityResult.CreateTargetChanged(
                         ModuleId, DisplayName, PackageId, "催化剂 DoEffectOn 不再是预期的 CompTargetEffect 公开非泛型重写方法。");
 
-                // 安装前验证原始 IL；实际安装时 Transpiler 再校验一次，避免误改其他 Pawn 的判断。
+                // 安装前验证原始 IL，避免误改其他 Pawn 的判断。
                 try
                 {
-                    RimTalkCatalystUserPatch.Transpiler(PatchProcessor.GetOriginalInstructions(target));
+                    RimTalkCatalystUserPatch.ValidateStructure(PatchProcessor.GetOriginalInstructions(target));
                 }
                 catch (InvalidOperationException ex)
                 {
@@ -49,23 +48,29 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.RimTalk
                         ModuleId, DisplayName, PackageId, ex.Message, target);
                 }
 
-                transpiler = AccessTools.DeclaredMethod(typeof(RimTalkCatalystUserPatch),
-                    nameof(RimTalkCatalystUserPatch.Transpiler), new[] { typeof(IEnumerable<CodeInstruction>) });
-                if (transpiler == null || !transpiler.IsStatic
-                    || transpiler.ReturnType != typeof(IEnumerable<CodeInstruction>))
-                    throw new MissingMethodException(typeof(RimTalkCatalystUserPatch).FullName, "Transpiler");
+                PropertyInfo? isColonistProp = AccessTools.Property(typeof(Pawn), nameof(Pawn.IsColonistPlayerControlled));
+                postfix = AccessTools.DeclaredMethod(typeof(RimTalkCatalystUserPatch),
+                    nameof(RimTalkCatalystUserPatch.Postfix));
+                if (isColonistProp == null || postfix == null || !postfix.IsStatic)
+                    throw new MissingMethodException(typeof(RimTalkCatalystUserPatch).FullName,
+                        nameof(RimTalkCatalystUserPatch.Postfix));
 
                 attempted = true;
-                harmony.Patch(target, transpiler: new HarmonyMethod(transpiler));
+                PatchProcessor processor = harmony.CreateProcessor(target);
+                processor.AddInnerPostfix(new HarmonyMethod(postfix)
+                {
+                    innerTarget = new InnerTarget(isColonistProp, InnerTargetKind.Getter)
+                });
+                processor.Patch();
                 RimTalkCatalystUserPatch.Enabled = true;
             }
             catch (Exception ex)
             {
                 // 即使回滚失败，残留 helper 也只执行上游身份判断。
                 RimTalkCatalystUserPatch.Enabled = false;
-                if (attempted && target != null && transpiler != null)
+                if (attempted && target != null && postfix != null)
                 {
-                    try { harmony.Unpatch(target, transpiler); }
+                    try { harmony.Unpatch(target, postfix); }
                     catch { /* 保留安装异常，仅尝试回滚本模块补丁。 */ }
                 }
                 return ThirdPartyCompatibilityResult.CreateFailed(
