@@ -17,19 +17,16 @@ namespace MAP_MechanoidMechanitor
         nameof(LordToil_PrepareCaravan_GatherItems.UpdateAllDuties))]
     public static class MAPLordToilPrepareCaravanGatherItemsPatch
     {
-        private const int ErrorKeyMatchCount = 879348021;
-
-        [HarmonyTranspiler]
-        public static IEnumerable<CodeInstruction> Transpiler(
-            IEnumerable<CodeInstruction> instructions)
+        [HarmonyInfix(typeof(Pawn), nameof(Pawn.IsColonist), InnerTargetKind.Getter)]
+        [HarmonyPostfix]
+        public static void Postfix(Pawn? __instance, ref bool __result)
         {
-            return MAPCaravanGatheringTranspilerUtility
-                .ReplaceSingleIsColonistCall(
-                    instructions,
-                    nameof(LordToil_PrepareCaravan_GatherItems)
-                        + "."
-                        + nameof(LordToil_PrepareCaravan_GatherItems.UpdateAllDuties),
-                    ErrorKeyMatchCount);
+            if (__result || __instance == null)
+            {
+                return;
+            }
+
+            __result = MAPTravelUtility.CanActAsCaravanCollector(__instance);
         }
     }
 
