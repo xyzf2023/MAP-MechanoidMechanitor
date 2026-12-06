@@ -30,50 +30,6 @@ namespace MAP_MechanoidMechanitor
         }
     }
 
-    internal static class MechanoidMechanitorSkillPatchIL
-    {
-        internal const string LogPrefix = "[MAP-机械族机械师] SkillRecord优先补丁：";
-
-        internal static FieldInfo? MechFixedSkillLevelField =>
-            AccessTools.Field(typeof(RaceProperties), nameof(RaceProperties.mechFixedSkillLevel));
-
-        internal static MethodInfo? ResolveMechSkillLevelMethod =>
-            AccessTools.Method(
-                typeof(MechanoidMechanitorSkillUtility),
-                nameof(MechanoidMechanitorSkillUtility.ResolveMechSkillLevel));
-
-        internal static List<int> FindMechFixedSkillLoads(
-            List<CodeInstruction> codes,
-            FieldInfo mechFixedSkillLevelField)
-        {
-            List<int> matches = new List<int>();
-            for (int i = 0; i < codes.Count; i++)
-            {
-                CodeInstruction instruction = codes[i];
-                if (instruction.opcode == OpCodes.Ldfld
-                    && instruction.operand is FieldInfo field
-                    && field.Equals(mechFixedSkillLevelField))
-                {
-                    matches.Add(i);
-                }
-            }
-
-            return matches;
-        }
-
-        internal static void InsertResolver(
-            List<CodeInstruction> codes,
-            int fieldLoadIndex,
-            CodeInstruction loadPawn,
-            CodeInstruction loadSkill,
-            MethodInfo resolver)
-        {
-            codes.Insert(fieldLoadIndex + 1, loadPawn);
-            codes.Insert(fieldLoadIndex + 2, loadSkill);
-            codes.Insert(fieldLoadIndex + 3, new CodeInstruction(OpCodes.Call, resolver));
-        }
-    }
-
     [HarmonyPatch(
         typeof(QualityUtility),
         nameof(QualityUtility.GenerateQualityCreatedByPawn),
@@ -119,50 +75,68 @@ namespace MAP_MechanoidMechanitor
         new Type[] { typeof(Thing), typeof(Pawn), typeof(bool), typeof(bool), typeof(JobDef) })]
     public static class MechanoidMechanitorConstructionSkillRecordPatch
     {
-        [HarmonyTranspiler]
-        public static IEnumerable<CodeInstruction> Transpiler(
-            IEnumerable<CodeInstruction> instructions)
+        private const string LogPrefix = "[MAP-机械族机械师] SkillRecord优先补丁：";
+
+        private static bool Prepare()
         {
-            List<CodeInstruction> codes = new List<CodeInstruction>(instructions);
-            FieldInfo? mechSkillField = MechanoidMechanitorSkillPatchIL.MechFixedSkillLevelField;
-            FieldInfo? constructionSkillField =
-                AccessTools.Field(typeof(SkillDefOf), nameof(SkillDefOf.Construction));
-            FieldInfo? artisticSkillField =
-                AccessTools.Field(typeof(SkillDefOf), nameof(SkillDefOf.Artistic));
-            MethodInfo? resolver = MechanoidMechanitorSkillPatchIL.ResolveMechSkillLevelMethod;
-            if (mechSkillField == null
-                || constructionSkillField == null
-                || artisticSkillField == null
-                || resolver == null)
+            MethodInfo? target = AccessTools.Method(
+                typeof(GenConstruct),
+                nameof(GenConstruct.CanConstruct),
+                new Type[] { typeof(Thing), typeof(Pawn), typeof(bool), typeof(bool), typeof(JobDef) });
+            FieldInfo? mechSkillField =
+                AccessTools.Field(typeof(RaceProperties), nameof(RaceProperties.mechFixedSkillLevel));
+            if (target == null || mechSkillField == null)
             {
-                Log.Error($"{MechanoidMechanitorSkillPatchIL.LogPrefix}建造补丁缺少目标成员，保持原版逻辑。");
-                return codes;
+                Log.Error($"{LogPrefix}建造补丁缺少目标成员，保持原版逻辑。");
+                return false;
             }
 
-            List<int> matches =
-                MechanoidMechanitorSkillPatchIL.FindMechFixedSkillLoads(codes, mechSkillField);
-            if (matches.Count != 2)
+            int matchCount = 0;
+            foreach (CodeInstruction instruction in PatchProcessor.GetOriginalInstructions(target))
+            {
+                if (instruction.opcode == OpCodes.Ldfld
+                    && instruction.operand is FieldInfo field
+                    && field.Equals(mechSkillField))
+                {
+                    matchCount++;
+                }
+            }
+
+            if (matchCount != 2)
             {
                 Log.Error(
-                    $"{MechanoidMechanitorSkillPatchIL.LogPrefix}GenConstruct.CanConstruct 中 mechFixedSkillLevel 预期 2 处，实际 {matches.Count} 处，保持原版逻辑。");
-                return codes;
+                    $"{LogPrefix}GenConstruct.CanConstruct 中 mechFixedSkillLevel 预期 2 处，实际 {matchCount} 处，保持原版逻辑。");
+                return false;
             }
 
-            // 原版顺序固定为 Construction 检查后 Artistic 检查。
-            // 从后向前插入，避免第一次插入改变前一个匹配位置。
-            MechanoidMechanitorSkillPatchIL.InsertResolver(
-                codes,
-                matches[1],
-                new CodeInstruction(OpCodes.Ldarg_1),
-                new CodeInstruction(OpCodes.Ldsfld, artisticSkillField),
-                resolver);
-            MechanoidMechanitorSkillPatchIL.InsertResolver(
-                codes,
-                matches[0],
-                new CodeInstruction(OpCodes.Ldarg_1),
-                new CodeInstruction(OpCodes.Ldsfld, constructionSkillField),
-                resolver);
-            return codes;
+            return true;
+        }
+
+        // 原版顺序固定为第 1 处 Construction 检查、第 2 处 Artistic 检查。
+        [HarmonyInfix(typeof(RaceProperties), nameof(RaceProperties.mechFixedSkillLevel),
+            InnerTargetKind.FieldRead, Positions = new[] { 1 })]
+        [HarmonyPostfix]
+        public static void ConstructionPostfix(
+            [HarmonyOuter, HarmonyArgument(1)] Pawn pawn,
+            ref int __result)
+        {
+            __result = MechanoidMechanitorSkillUtility.ResolveMechSkillLevel(
+                __result,
+                pawn,
+                SkillDefOf.Construction);
+        }
+
+        [HarmonyInfix(typeof(RaceProperties), nameof(RaceProperties.mechFixedSkillLevel),
+            InnerTargetKind.FieldRead, Positions = new[] { 2 })]
+        [HarmonyPostfix]
+        public static void ArtisticPostfix(
+            [HarmonyOuter, HarmonyArgument(1)] Pawn pawn,
+            ref int __result)
+        {
+            __result = MechanoidMechanitorSkillUtility.ResolveMechSkillLevel(
+                __result,
+                pawn,
+                SkillDefOf.Artistic);
         }
     }
 
