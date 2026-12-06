@@ -27,12 +27,42 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.GlitterworldDestroyer
             SuperFusionApplyAnchorMatched = false;
         }
 
-        internal static IEnumerable<CodeInstruction> Transpiler_MechFusionApply(
-            IEnumerable<CodeInstruction> instructions)
+        internal static bool HasUniqueMechlinkGate(IEnumerable<CodeInstruction> instructions)
         {
             List<CodeInstruction> codes = new List<CodeInstruction>(instructions);
-            FusionApplyAnchorMatched = PatchMechlinkGate(codes);
-            return codes;
+            MethodInfo? hasHediff = AccessTools.Method(
+                typeof(HediffSet),
+                nameof(HediffSet.HasHediff),
+                new[] { typeof(HediffDef), typeof(bool) });
+            if (hasHediff == null)
+            {
+                return false;
+            }
+
+            int matches = 0;
+            for (int i = 0; i < codes.Count; i++)
+            {
+                if (codes[i].Calls(hasHediff) && HasNearbyMechlinkLiteral(codes, i))
+                {
+                    matches++;
+                }
+            }
+
+            return matches == 1;
+        }
+
+        internal static void Postfix_HasHediff(
+            HediffSet? __instance,
+            [HarmonyArgument(0)] HediffDef? hediffDef,
+            ref bool __result)
+        {
+            if (__result || __instance == null || hediffDef != HediffDefOf.MechlinkImplant)
+            {
+                return;
+            }
+
+            __result = MechFusionCompatibleMechanitorUtility.IsEligibleMechanitor(
+                __instance.pawn);
         }
 
         internal static IEnumerable<CodeInstruction> Transpiler_SuperMechFusionApply(

@@ -75,13 +75,17 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.GlitterworldDestroyer
                     fusionApply!);
             }
 
-            MethodInfo? fusionTranspiler =
+            MethodInfo? fusionPostfix =
                 typeof(MechFusionCastEligibilityCompatibilityPatch).GetMethod(
-                    nameof(MechFusionCastEligibilityCompatibilityPatch.Transpiler_MechFusionApply),
+                    nameof(MechFusionCastEligibilityCompatibilityPatch.Postfix_HasHediff),
                     BindingFlags.Static
                     | BindingFlags.Public
                     | BindingFlags.NonPublic
                     | BindingFlags.DeclaredOnly);
+            MethodInfo? hasHediffMethod = AccessTools.Method(
+                typeof(HediffSet),
+                nameof(HediffSet.HasHediff),
+                new[] { typeof(HediffDef), typeof(bool) });
             MethodInfo? superFusionTranspiler =
                 typeof(MechFusionCastEligibilityCompatibilityPatch).GetMethod(
                     nameof(MechFusionCastEligibilityCompatibilityPatch.Transpiler_SuperMechFusionApply),
@@ -90,16 +94,16 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.GlitterworldDestroyer
                     | BindingFlags.NonPublic
                     | BindingFlags.DeclaredOnly);
 
-            if (fusionTranspiler == null || superFusionTranspiler == null)
+            if (fusionPostfix == null || hasHediffMethod == null || superFusionTranspiler == null)
             {
                 return ThirdPartyCompatibilityResult.CreateFailed(
                     ModuleId,
                     DisplayName,
                     PackageId,
-                    "无法解析本项目的 MechFusion 融合施放资格 Transpiler。",
+                    "无法解析本项目的 MechFusion 融合施放资格补丁方法。",
                     new MissingMethodException(
                         typeof(MechFusionCastEligibilityCompatibilityPatch).FullName,
-                        nameof(MechFusionCastEligibilityCompatibilityPatch.Transpiler_MechFusionApply)
+                        nameof(MechFusionCastEligibilityCompatibilityPatch.Postfix_HasHediff)
                         + " / "
                         + nameof(MechFusionCastEligibilityCompatibilityPatch.Transpiler_SuperMechFusionApply)),
                     fusionApply!,
@@ -110,21 +114,24 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.GlitterworldDestroyer
 
             try
             {
-                harmony.Patch(
-                    fusionApply!,
-                    transpiler: new HarmonyMethod(fusionTranspiler));
-                if (!MechFusionCastEligibilityCompatibilityPatch
-                    .FusionApplyAnchorMatched)
+                if (!MechFusionCastEligibilityCompatibilityPatch.HasUniqueMechlinkGate(
+                        PatchProcessor.GetOriginalInstructions(fusionApply!)))
                 {
-                    UnpatchQuietly(harmony, fusionApply!, fusionTranspiler);
                     return ThirdPartyCompatibilityResult.CreateTargetChanged(
                         ModuleId,
                         DisplayName,
                         PackageId,
                         "MechFusion.Comp_AbilityMechFusion.Apply 中未能唯一确认"
-                        + " MechlinkImplant → HediffSet.HasHediff 门槛，补丁已回滚。",
+                        + " MechlinkImplant → HediffSet.HasHediff 门槛，补丁已跳过。",
                         fusionApply!);
                 }
+
+                PatchProcessor fusionProcessor = harmony.CreateProcessor(fusionApply!);
+                fusionProcessor.AddInnerPostfix(new HarmonyMethod(fusionPostfix)
+                {
+                    innerTarget = new InnerTarget(hasHediffMethod)
+                });
+                fusionProcessor.Patch();
 
                 harmony.Patch(
                     superFusionApply!,
@@ -132,7 +139,7 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.GlitterworldDestroyer
                 if (!MechFusionCastEligibilityCompatibilityPatch
                     .SuperFusionApplyAnchorMatched)
                 {
-                    UnpatchQuietly(harmony, fusionApply!, fusionTranspiler);
+                    UnpatchQuietly(harmony, fusionApply!, fusionPostfix);
                     UnpatchQuietly(
                         harmony,
                         superFusionApply!,
@@ -149,7 +156,7 @@ namespace MAP_MechanoidMechanitor.Compatibility.ThirdParty.GlitterworldDestroyer
             }
             catch (Exception ex)
             {
-                UnpatchQuietly(harmony, fusionApply!, fusionTranspiler);
+                UnpatchQuietly(harmony, fusionApply!, fusionPostfix);
                 UnpatchQuietly(
                     harmony,
                     superFusionApply!,
