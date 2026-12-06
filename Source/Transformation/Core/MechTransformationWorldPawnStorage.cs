@@ -68,44 +68,41 @@ namespace MAP_MechanoidMechanitor
     {
         internal static bool Installed { get; private set; }
 
-        public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        private static bool Prepare()
         {
-            var codes = new List<CodeInstruction>(instructions);
-            // 本机 1.6 IL 使用 Thing.SetFaction 虚调用，运行时才分派到 Pawn 的重写。
-            MethodInfo target = AccessTools.Method(typeof(Thing), nameof(Thing.SetFaction),
+            Installed = false;
+            MethodInfo? outer = AccessTools.Method(typeof(Pawn), nameof(Pawn.Notify_PassedToWorld));
+            MethodInfo? target = AccessTools.Method(typeof(Thing), nameof(Thing.SetFaction),
                 new[] { typeof(Faction), typeof(Pawn) });
-            MethodInfo replacement = AccessTools.Method(typeof(MechTransformationWorldPawnFactionPatch),
-                nameof(SetFactionUnlessTransformationStorage));
+            if (outer == null || target == null)
+            {
+                Log.Error("[MAP-机械族机械师] 形态暂存阵营保护无法解析目标方法，已禁用形态世界暂存。");
+                return false;
+            }
+
+            List<CodeInstruction> codes = PatchProcessor.GetOriginalInstructions(outer);
             int count = 0;
             foreach (CodeInstruction code in codes)
                 if (code.Calls(target))
                     count++;
 
-            // 当前 1.6：额外母阵营、随机阵营、已败阵营和空阵营共四个调用。
-            // 完整匹配后才替换；其他通知及组件回调保留原样。
+            // 当前原版：额外母阵营、随机阵营、已败阵营和空阵营共四个调用。
             Installed = count == 4;
             if (!Installed)
             {
                 Log.Error("[MAP-机械族机械师] 形态暂存阵营保护目标不匹配："
                     + $"预期 4 个 SetFaction 调用，实际 {count}；已禁用形态世界暂存。");
-                return codes;
+                return false;
             }
 
-            foreach (CodeInstruction code in codes)
-            {
-                if (!code.Calls(target))
-                    continue;
-                code.opcode = OpCodes.Call;
-                code.operand = replacement;
-            }
-            return codes;
+            return true;
         }
 
-        private static void SetFactionUnlessTransformationStorage(Thing thing, Faction faction, Pawn recruiter)
+        [HarmonyInfix(typeof(Thing), nameof(Thing.SetFaction), typeof(Faction), typeof(Pawn))]
+        [HarmonyPrefix]
+        private static bool Prefix(Thing __instance)
         {
-            if (thing is Pawn pawn && MechTransformationWorldPawnStorage.IsStoring(pawn))
-                return;
-            thing.SetFaction(faction, recruiter);
+            return !(__instance is Pawn pawn && MechTransformationWorldPawnStorage.IsStoring(pawn));
         }
     }
 }
