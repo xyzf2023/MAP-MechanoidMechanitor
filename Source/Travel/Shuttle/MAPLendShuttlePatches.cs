@@ -212,9 +212,22 @@ namespace MAP_MechanoidMechanitor
     [HarmonyPatch(typeof(CompShuttle), "get_ContainedColonistCount")]
     internal static class MAPLendShuttleCountPatch
     {
-        [HarmonyTranspiler]
-        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase __originalMethod)
-            => MAPLendShuttleUtility.ReplaceIdentityCheck(instructions, __originalMethod, true, false);
+        private static bool Prepare()
+            => MAPLendShuttleUtility.ValidateIdentityCheck(
+                AccessTools.Method(typeof(CompShuttle), "get_ContainedColonistCount"), true);
+
+        [HarmonyInfix(typeof(Pawn), nameof(Pawn.IsFreeColonist), InnerTargetKind.Getter)]
+        [HarmonyPostfix]
+        private static void Postfix(
+            Pawn? __instance,
+            [HarmonyOuter, HarmonyArgument("__instance")] CompShuttle? shuttle,
+            ref bool __result)
+        {
+            if (!__result && MAPLendShuttleUtility.IsSupportedLendPassenger(__instance, shuttle))
+            {
+                __result = true;
+            }
+        }
     }
 
     [HarmonyPatch(typeof(QuestPart_LendColonistsToFaction), "Enable")]
